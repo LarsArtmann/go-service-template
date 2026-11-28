@@ -1,6 +1,6 @@
 module github.com/example/go-service-template
 
-go 1.27.4
+go 1.27
 
 require (
 	github.com/a-h/templ v0.3.1100
