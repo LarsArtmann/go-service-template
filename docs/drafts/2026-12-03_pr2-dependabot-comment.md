@@ -1,0 +1,1 @@
+red by construction: templ bump needs the committed views regenerated (go tool templ generate) and the appkit bump needs a new go-modules vendorHash, dependabot does neither. also preset v0.1.2 is not tagged yet, bumping core/cqrs alone would split the tuple. taking this by hand when preset tags, closing then.
