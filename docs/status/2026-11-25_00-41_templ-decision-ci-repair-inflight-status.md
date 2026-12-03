@@ -127,42 +127,42 @@ routing markers where they were needed for the freshness gate.
 13. T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard
     contract test.
 14. T-25.4: `pkg/version` vs ldflags decision for `app version` + test.
-15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).
-16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).
-17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.
-18. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
+    ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at 7477934 (filed upstream: go-appkit #108; #85 closed)
+    ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
+    ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
+15. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
     (nix transport not compiled in) — include the proven error + fix options.
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
-19. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).
-20. T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the
+16. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).
+17. T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the
     no-secret option) and prove one image push.
-21. T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.
+18. T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.
     ~~28. T-10.1: dprint.json committed form decision (remote URLs vs bundle) on a~~ done at a2f1f72 (remote-URL form)
     fresh clone.
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
-22. T-14.1: pre-commit hook story into CONTRIBUTING.
+19. T-14.1: pre-commit hook story into CONTRIBUTING.
     ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at df8f708 (`scripts/audit-series.py`)
     ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at df8f708 (`scripts/audit-series.py`)
     ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-23. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at df8f708 (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
+20. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at df8f708 (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
     ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
-24. T-29.1: markdown index + applicable-row counts beside every score.
-25. T-29.2: glossary entries, CHANGELOG line, index screenshot.
-26. T-30.1: group findings by owning repo from routing tags; rank severity.
-27. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
-28. T-30.3: file upstream batch B (capability gaps + routing tags).
-29. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-30. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-31. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+21. T-29.1: markdown index + applicable-row counts beside every score.
+22. T-29.2: glossary entries, CHANGELOG line, index screenshot.
+23. T-30.1: group findings by owning repo from routing tags; rank severity.
+24. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+25. T-30.3: file upstream batch B (capability gaps + routing tags).
+26. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
+27. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
+28. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-32. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+29. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
     ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
-33. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+30. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 

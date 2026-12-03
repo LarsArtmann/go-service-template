@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the audits' upstream findings are grouped by owning repo in
+  `docs/review/UPSTREAM_INTAKE.md`. The go-appkit slice is filed upstream as
+  [#108](https://github.com/LarsArtmann/go-appkit/issues/108) (no option
+  passthrough for the health probe and dashboard) and
+  [#109](https://github.com/LarsArtmann/go-appkit/issues/109) (the preset's
+  SSE streams are cut by the default 30s WriteTimeout), both verified at
+  appkit HEAD `16f23b5`; #84/#85 are closed and the go-idempotency pin is
+  fixed there. The remaining rows stay open in TODO_LIST row 30.
 - 2026-12-03: ADR 0001 "OCI images come from Nix, there is no Dockerfile"
   (`docs/decisions/0001-oci-images-from-nix.md`): the decision, its asserted
   posture, the rejected alternatives and what would reopen it. Until now it
