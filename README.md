@@ -52,24 +52,37 @@ buildflow --build-mode dev  # the full gate: build, race tests, lint, nix, docs
 
 ## What's inside
 
-| Path                 | What it carries                                                                  |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries)          |
-| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run. Whole file ~60 lines. |
-| `internal/api/`      | httpx handler example (return-(T, error), classified no-leak errors)             |
-| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD    |
-| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)    |
-| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image               |
-| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)            |
-| `.github/workflows/` | build/vet/test + golangci-lint + `nix-image` (image build + structure check)     |
-| `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)     |
-| `docs/`              | `DOMAIN_LANGUAGE.md` plus timestamped `status/` snapshots                        |
-| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off              |
-| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                           |
-| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                     |
-| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour          |
-| `SECURITY.md`        | Private vulnerability reporting path                                             |
-| `LICENSE`            | PROPRIETARY (fleet posture)                                                      |
+| Path                 | What it carries                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here              |
+| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string  |
+| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors |
+| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                        |
+| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                        |
+| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                   |
+| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                |
+| `.github/workflows/` | build/vet/test + golangci-lint + `nix-image` (image build + structure check)                         |
+| `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)                         |
+| `docs/`              | `DOMAIN_LANGUAGE.md` plus timestamped `status/` snapshots                                            |
+| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                  |
+| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                               |
+| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                                         |
+| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour                              |
+| `SECURITY.md`        | Private vulnerability reporting path                                                                 |
+| `LICENSE`            | PROPRIETARY (fleet posture)                                                                          |
+
+### Service or web app? Where each piece goes
+
+| You are adding...               | Goes into                                                                          | Adopt when the template outgrows it                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| An HTTP endpoint (JSON)         | `internal/api/routes.go` (`httpx.ResultHandler`)                                   | —                                                                           |
+| A validated command (POST body) | `internal/api/routes.go` (`ResultHandlerWithValidation`, see `POST /api/examples`) | Idempotent command handling: the go-cqrs-lite idempotency `middleware.HTTP` |
+| A page or partial               | `views/*.templ`, mounted in `internal/app`                                         | Component library: `templ-components`                                       |
+| A CLI verb or flag              | `cmd/app/main.go`                                                                  | —                                                                           |
+| A business rule                 | Next to the type it constrains                                                     | `go-business-rules` when rules multiply or need an audit trail              |
+| Event sourcing / projections    | `internal/events` (`-tags events`)                                                 | `go-cqrs-lite` / `cqrs-htmx` for a full CQRS app                            |
+| A secret, token or API key      | Env via the config module (`internal/app.Config`)                                  | `go-credentials-store` when secrets outlive a deploy                        |
+| A file-watching or daemon loop  | A preset lifecycle hook in `internal/app`                                          | `go-filewatcher`, `go-daemon`                                               |
 
 ## The framework surface you inherited
 
@@ -88,6 +101,8 @@ buildflow --build-mode dev  # the full gate: build, race tests, lint, nix, docs
 go build ./... && go test ./... -race -count=1   # the suite
 go run ./cmd/app serve &                          # boots on :8080
 curl -s localhost:8080/api/status && curl -s localhost:8080/healthz
+curl -s -X POST localhost:8080/api/examples -d '{"name":"demo"}'   # validated example route
+curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
 kill -TERM %1                                     # watch the drain phase lines
 ```
 

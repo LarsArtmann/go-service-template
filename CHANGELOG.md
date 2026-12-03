@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: `internal/api` gained the second canonical route shape: `POST
+  /api/examples` decodes into a tagged request and validates through
+  `httpx.ResultHandlerWithValidation` (400 with a classified code, no
+  internals), and `GET /api/status` is wrapped in `httpx.Conditional` so a
+  poller gets a 304 on `If-None-Match`. Tests cover both, the rendered error
+  shape and the no-leak contract. The events skeleton comments now match the
+  code (`New(ctx)`) and spell out the wiring, shutdown and retry posture; it
+  has a lifecycle test under `-tags events` (75% coverage). README gained a
+  "Service or web app?" routing table with adopter pointers.
 - 2026-12-03: the untested scaffold has tests. `cmd/app` (three verbs
   registered, `serve` + `version` output), `internal/app` (config load,
   composition root, version fallback) and `views` (rendered page) are covered
