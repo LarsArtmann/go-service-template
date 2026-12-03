@@ -1,7 +1,7 @@
 > [!NOTE]
 > This filing was drafted by GLM-5.3-Flash via Crush from an AI-run investigation, not at my request. When the failure traces to an external report, that source is linked in the body.
 >
-> - [ ] MANUALLY REVIEWED by `@Lars Artmann` at `[2026-12-03 23:30 CET]`
+> - [ ] MANUALLY REVIEWED by `@Lars Artmann` at `[<date-time>]`
 
 ## TL;DR
 
@@ -53,7 +53,7 @@ if r.Header.Get("If-None-Match") == sdkETag {
 	w.WriteHeader(http.StatusNotModified)
 	return
 }
-w.Header().Set("Etag", sdkETag)
+w.Header().Set("ETag", sdkETag)
 w.Header().Set("Cache-Control", "public, max-age=86400")
 ```
 
