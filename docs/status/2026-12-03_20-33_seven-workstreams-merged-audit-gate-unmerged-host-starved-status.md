@@ -133,38 +133,38 @@ removal of merged worktrees, a closing pass over `docs/review/libs/index.html`.
 
 1. Fix the T-27 annotations in `wt/misc` (three reports, `~~item~~ done at 83e10ab (...)`), `dprint-format`, `docs-gates run .`, rebase, `git merge --ff-only wt/misc` in the main checkout. Closes row 27.
 2. Run `buildflow --build-mode dev` on master when the 15-minute load is below ~30 and record the result in the closing report.
-3. Add `docs-command-smoke` and `audit-series` flake checks to CI's `nix-image` job (e5).
-4. Post the row 22 diagnosis as a comment on Dependabot PR #2 (terse, no footer). Routed: TODO_LIST row 35.
-5. Decide the Dependabot policy (e4) and apply it to `dependabot.yml`. Routed: TODO_LIST row 36.
-6. Row 28: QC of the 21 reports with at most 3 read-only agents once flash is back (22:23) or on another model; re-verify 10 citations per report, recount scores (the new gate already recounts), cross-report contradiction pass.
-7. Row 30: group the `[LIB-UPSTREAM]` and `[PRESET-UPSTREAM]` findings by owning repo, verify each at HEAD, draft and file in batches (go-appkit #84/#85 exist; check for fixes before re-filing).
-8. Row 25.2: check the cmdguard skill for a describe surface; write the test or purge the row.
-9. Row 26.1: annotate the cqrs-htmx status cells and the go-retry paragraph in place.
-10. Row 29.1: A counts beside every score, H1 normalization, flip triggers, DOMAIN_LANGUAGE entries, screenshot.
-11. Row 11: write the ADR "OCI images from Nix, no Dockerfile" under `docs/decisions/`.
-12. Row 24: preset passthroughs once preset v0.1.2 / core fix tags; otherwise file upstream if not already.
-13. Row 22: when `preset/v0.1.2` tags, `go get` the tuple, `go tool templ generate`, `buildflow -s nix-hash-fix --fix`, stamp table, dogfood probe, close PR #2.
-14. Row 21: `buildflow upgrade` after the binary freshness warning clears; `--profile-io` run; lychee token decision; APP_LOG_LEVEL validation (invalid value fails late in Serve, see `internal/app/service.go` `Load` comment).
-15. Row 21: state DB 1.23 GB; VACUUM when no BuildFlow process runs (not mine alone to decide).
-16. Row 3: darwin build of `nix flake check` on a macOS host.
-17. TODO_LIST rows 33 and 34: (repo: go-nix-helpers) treefmt's goimports vs templ freshness, and (repo: containers/image) `skopeo copy` docker-archive staging.
-18. Shrink AGENTS.md to the 220-line bar (e2). Routed: TODO_LIST row 37.
-19. FEATURES count by script (e6); annotation example in CONTRIBUTING (e7).
-20. Errata notes for the 16 stale line citations (e8).
-21. `internal/app`: `BuildVersion` falls back to the toolchain VCS stamp; confirm the systemd unit and the image still show the ldflags stamp only (image smoke asserts the exact rev; re-run after the next image build).
-22. `README.md` Install block still calls the dev gate "the full gate: build, race tests, lint, nix, docs" and CONTRIBUTING says it wraps "the Nix build (including the OCI image)" — verify against `buildflow --dry-run` in dev mode and correct whichever is wrong.
-23. `buildflow docs --check` on this repo: 19 warnings remain, 17 are #134 and 1 is #135; after they are fixed upstream the count should drop to 1 (the gotcha-anchor). Re-check at the next BuildFlow bump.
-24. `gotcha-anchor AGENTS.md:56` cites upstream `preset/preset.go:109`; consider dropping the line number or marking it upstream-qualified so the warning is honest.
-25. Image publish: prove the `v*` tag trigger once the owner allows a throwaway tag (question 3), or record it as unproven in FEATURES (it already says so).
-26. `ghcr.io/larsartmann/app` naming decision (generic, public): keep, rename via `pname`, or delete (carried over from the previous report).
-27. Remove merged worktrees (`wt/docs`, `wt/tests`, `wt/api`, `wt/series-content`, `wt/decisions`, `wt/publish`, `wt/systemd`, `wt/readme`, `wt/series-gates` after checking they are clean and merged); keep `wt/misc` until step 1 lands.
-28. Daemon commits with heuristic messages: `44bc440`, `fdeab4f` carry real content (the previous report, three issue drafts). Decide whether drafts belong in the repo at all (question 1 touches this).
-29. Closing status report after steps 1-5 and a green local gate.
-30. Roadmap theme 1 (signing, SBOM, attestation) is untouched direction; nothing to do until an owner picks it.
-31. Re-read `docs/review/libs/index.html` end to end once; I only read its diff.
-32. Row 28 will likely surface score-table issues the new gate cannot see (unreadable status cells are counted but bold-wrapped variants pass as canonical); extend the gate if QC finds more.
-33. Consider a `scripts/audit-series.py --strict-citations` mode once reports carry errata notes.
-34. Check whether Dependabot reopens PR #2 after the next templ release regardless of the policy decision; if so, the ignore list in step 5 is the only quiet path.
+   ~~3. Add `docs-command-smoke` and `audit-series` flake checks to CI's `nix-image` job (e5).~~ done at c764b1c (PR #2 comment 7392071526; `.github/dependabot.yml`; `.github/workflows/ci.yml`)
+   ~~4. Post the row 22 diagnosis as a comment on Dependabot PR #2 (terse, no footer). Routed: TODO_LIST row 35.~~ done at c764b1c (PR #2 comment 7392071526; `.github/dependabot.yml`; `.github/workflows/ci.yml`)
+   ~~5. Decide the Dependabot policy (e4) and apply it to `dependabot.yml`. Routed: TODO_LIST row 36.~~ done at c764b1c (PR #2 comment 7392071526; `.github/dependabot.yml`; `.github/workflows/ci.yml`)
+3. Row 28: QC of the 21 reports with at most 3 read-only agents once flash is back (22:23) or on another model; re-verify 10 citations per report, recount scores (the new gate already recounts), cross-report contradiction pass.
+4. Row 30: group the `[LIB-UPSTREAM]` and `[PRESET-UPSTREAM]` findings by owning repo, verify each at HEAD, draft and file in batches (go-appkit #84/#85 exist; check for fixes before re-filing).
+5. Row 25.2: check the cmdguard skill for a describe surface; write the test or purge the row.
+6. Row 26.1: annotate the cqrs-htmx status cells and the go-retry paragraph in place.
+7. Row 29.1: A counts beside every score, H1 normalization, flip triggers, DOMAIN_LANGUAGE entries, screenshot.
+8. Row 11: write the ADR "OCI images from Nix, no Dockerfile" under `docs/decisions/`.
+9. Row 24: preset passthroughs once preset v0.1.2 / core fix tags; otherwise file upstream if not already.
+10. Row 22: when `preset/v0.1.2` tags, `go get` the tuple, `go tool templ generate`, `buildflow -s nix-hash-fix --fix`, stamp table, dogfood probe, close PR #2.
+11. Row 21: `buildflow upgrade` after the binary freshness warning clears; `--profile-io` run; lychee token decision; APP_LOG_LEVEL validation (invalid value fails late in Serve, see `internal/app/service.go` `Load` comment).
+12. Row 21: state DB 1.23 GB; VACUUM when no BuildFlow process runs (not mine alone to decide).
+13. Row 3: darwin build of `nix flake check` on a macOS host.
+14. TODO_LIST rows 33 and 34: (repo: go-nix-helpers) treefmt's goimports vs templ freshness, and (repo: containers/image) `skopeo copy` docker-archive staging.
+15. Shrink AGENTS.md to the 220-line bar (e2). Routed: TODO_LIST row 37.
+16. FEATURES count by script (e6); annotation example in CONTRIBUTING (e7).
+17. Errata notes for the 16 stale line citations (e8).
+18. `internal/app`: `BuildVersion` falls back to the toolchain VCS stamp; confirm the systemd unit and the image still show the ldflags stamp only (image smoke asserts the exact rev; re-run after the next image build).
+19. `README.md` Install block still calls the dev gate "the full gate: build, race tests, lint, nix, docs" and CONTRIBUTING says it wraps "the Nix build (including the OCI image)" — verify against `buildflow --dry-run` in dev mode and correct whichever is wrong.
+20. `buildflow docs --check` on this repo: 19 warnings remain, 17 are #134 and 1 is #135; after they are fixed upstream the count should drop to 1 (the gotcha-anchor). Re-check at the next BuildFlow bump.
+21. `gotcha-anchor AGENTS.md:56` cites upstream `preset/preset.go:109`; consider dropping the line number or marking it upstream-qualified so the warning is honest.
+22. Image publish: prove the `v*` tag trigger once the owner allows a throwaway tag (question 3), or record it as unproven in FEATURES (it already says so).
+23. `ghcr.io/larsartmann/app` naming decision (generic, public): keep, rename via `pname`, or delete (carried over from the previous report).
+24. Remove merged worktrees (`wt/docs`, `wt/tests`, `wt/api`, `wt/series-content`, `wt/decisions`, `wt/publish`, `wt/systemd`, `wt/readme`, `wt/series-gates` after checking they are clean and merged); keep `wt/misc` until step 1 lands.
+25. Daemon commits with heuristic messages: `44bc440`, `fdeab4f` carry real content (the previous report, three issue drafts). Decide whether drafts belong in the repo at all (question 1 touches this).
+26. Closing status report after steps 1-5 and a green local gate.
+27. Roadmap theme 1 (signing, SBOM, attestation) is untouched direction; nothing to do until an owner picks it.
+28. Re-read `docs/review/libs/index.html` end to end once; I only read its diff.
+29. Row 28 will likely surface score-table issues the new gate cannot see (unreadable status cells are counted but bold-wrapped variants pass as canonical); extend the gate if QC finds more.
+30. Consider a `scripts/audit-series.py --strict-citations` mode once reports carry errata notes.
+31. Check whether Dependabot reopens PR #2 after the next templ release regardless of the policy decision; if so, the ignore list in step 5 is the only quiet path.
 
 ## g) Questions I cannot answer myself
 
