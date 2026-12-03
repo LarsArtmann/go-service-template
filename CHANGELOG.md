@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: CI's `nix-image` job builds the `docs-command-smoke` and
+  `audit-series` flake checks, so a red docs check is visible in CI instead
+  of only in the local gate (the smoke check sat red on master for days).
+- 2026-12-03: Dependabot ignores `templ` and the `go-appkit` modules. Both
+  move by hand through the stamp ritual (regenerate views, recompute the
+  `vendorHash`, keep the preset tuple together); the bot's PR #2 for them was
+  red by construction.
 - 2026-12-03: the library audit series has a mechanical gate.
   `scripts/audit-series.py` (flake check `checks.<system>.audit-series`)
   asserts the report count, the provenance headers, that all 21 header

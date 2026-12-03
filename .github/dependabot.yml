@@ -10,6 +10,15 @@ updates:
         update-types:
           - minor
           - patch
+    # templ and go-appkit move only through the stamp ritual in AGENTS.md:
+    # a templ bump needs the committed views regenerated, an appkit bump
+    # needs a new go-modules vendorHash, and the preset tuple must move as
+    # one. Dependabot cannot do either, so its PRs for them are red by
+    # construction (PR #2, 2026-12-03).
+    ignore:
+      - dependency-name: github.com/a-h/templ
+      - dependency-name: github.com/larsartmann/go-appkit
+      - dependency-name: github.com/larsartmann/go-appkit/*
   - package-ecosystem: github-actions
     directory: /
     schedule:

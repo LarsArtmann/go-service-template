@@ -121,6 +121,12 @@ jobs:
       - name: Package the image (OCI layout, daemonless)
         run: nix build .#checks.x86_64-linux.image-smoke-archive
 
+      - name: Docs and audit-series checks
+        # The docs-command-smoke check was red on master for days while CI
+        # stayed green, because no job built it. Both checks are cheap
+        # (no Go build) and catch doc drift and report-gate regressions.
+        run: nix build .#checks.x86_64-linux.docs-command-smoke .#checks.x86_64-linux.audit-series
+
       - name: Boot, probe and drain the image
         # The runner has a real docker daemon; the smoke script turns the
         # layout into a docker archive (docker loads a tarred OCI layout
