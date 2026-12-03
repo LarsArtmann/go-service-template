@@ -147,7 +147,7 @@ removal of merged worktrees, a closing pass over `docs/review/libs/index.html`.
 14. Row 21: `buildflow upgrade` after the binary freshness warning clears; `--profile-io` run; lychee token decision; APP_LOG_LEVEL validation (invalid value fails late in Serve, see `internal/app/service.go` `Load` comment).
 15. Row 21: state DB 1.23 GB; VACUUM when no BuildFlow process runs (not mine alone to decide).
 16. Row 3: darwin build of `nix flake check` on a macOS host.
-17. TODO_LIST rows 33 and 34 as written.
+17. TODO_LIST rows 33 and 34: (repo: go-nix-helpers) treefmt's goimports vs templ freshness, and (repo: containers/image) `skopeo copy` docker-archive staging.
 18. Shrink AGENTS.md to the 220-line bar (e2). Routed: TODO_LIST row 37.
 19. FEATURES count by script (e6); annotation example in CONTRIBUTING (e7).
 20. Errata notes for the 16 stale line citations (e8).
