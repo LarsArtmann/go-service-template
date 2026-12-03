@@ -5,9 +5,9 @@ go 1.27.4
 require (
 	github.com/a-h/templ v0.3.1100
 	github.com/larsartmann/cmdguard/v5 v5.1.0
-	github.com/larsartmann/go-appkit v0.12.0
+	github.com/larsartmann/go-appkit v0.13.1
 	github.com/larsartmann/go-appkit/config v0.1.1
-	github.com/larsartmann/go-appkit/cqrs v0.9.0
+	github.com/larsartmann/go-appkit/cqrs v0.10.0
 	github.com/larsartmann/go-appkit/httpx v0.2.0
 	github.com/larsartmann/go-appkit/preset v0.1.1
 	github.com/larsartmann/go-error-family v0.12.0
@@ -83,11 +83,11 @@ require (
 	github.com/larsartmann/go-cqrs-lite/dedup/v4 v4.3.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.4 // indirect
+	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.6.0 // indirect
-	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.20.0 // indirect
+	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.26.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
@@ -96,7 +96,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.1 // indirect
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0 // indirect
-	github.com/larsartmann/go-cqrs-lite/system/v4 v4.16.0 // indirect
+	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-datastar v0.6.2 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
