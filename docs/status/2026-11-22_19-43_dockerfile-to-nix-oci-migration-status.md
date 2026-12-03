@@ -112,7 +112,7 @@
 17. AGENTS.md gotcha: templ regen ↔ treefmt interplay (committed generated files get formatter-fixed; regen may re-drift). — Low/S/Documentation
 18. CONTRIBUTING.md, .editorconfig, .gitattributes (LF), README installation section — the four go-structure-linter gaps. — Low/S/Documentation
 19. Create ROADMAP.md (multi-arch images, publish automation, smoke checks) or explicitly decide the template keeps none. — Low/S/Documentation
-~~20. Run docs-health HARVEST: route section (f) items into TODO_LIST.md / ROADMAP.md. — Medium/S/Process~~ done at c77027e (the open items are routed rows in TODO_LIST.md and ROADMAP.md; docs-gates routing is green)
+    ~~20. Run docs-health HARVEST: route section (f) items into TODO_LIST.md / ROADMAP.md. — Medium/S/Process~~ done at c77027e (the open items are routed rows in TODO_LIST.md and ROADMAP.md; docs-gates routing is green)
 
 **Quality / cleanup:**
 
