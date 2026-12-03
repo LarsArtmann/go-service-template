@@ -207,26 +207,12 @@ no tags); only the manual dispatch has been observed.
   (repairs report without writing; `--fix` applies them), and `go-mod-normalize`
   transiently rewrites a live `go.mod` (BuildFlow #124). Prefer a targeted
   `buildflow -s <step> --fix`, used here for `dprint-format`.
-- **Pre-commit hook: optional, and not in the main checkout.**
-  `buildflow precommit install` writes a hook that builds/vets the touched
-  modules, runs `buildflow docs --check` and the `pre-commit` lane with
-  auto-fix on the staged files (12-16 s per commit). Known behavior, mapped
-  2026-12-03: the lane has no gofmt step, so badly formatted Go is accepted;
-  Go that does not compile is refused with the tree intact. When an
-  auto-fixed staged file coexists with an unstaged tracked edit or an
-  untracked file, the hook stashes those, fixes, and the stash restore
-  conflicts (`CONFLICT (add/add)` or `(content)`), the commit fails with
-  `error: Error building trees`, the unrelated change ends up staged and the
-  stash is kept (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133)).
-  That is why it is not installed in the main checkout, where
-  the auto-commit daemon commits every ~2 min. Recovery after that failure:
-  `git restore --ours --worktree -- <file>`, `git add <file>`,
-  `git restore --staged <unrelated-file>`; `git stash pop` is not the remedy.
-- **Work with one worktree per task and fast-forward master.** The daemon
-  commits the main checkout every few minutes with heuristic messages, so
-  edit in `git worktree add ../wt-<task> -b wt/<task> master`, commit there
-  with a real message, rebase onto master, then `git merge --ff-only wt/<task>`
-  in the main checkout.
+- **Pre-commit hook: optional, not in the main checkout.** Behaviour, the
+  stash-restore conflict (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133))
+  and the recovery recipe: CONTRIBUTING "Pre-commit hook". With the
+  auto-commit daemon active, `git stash pop` is not the remedy.
+- **One worktree per task, fast-forward master** (the daemon commits the main
+  checkout with heuristic messages). Recipe: CONTRIBUTING "Worktree workflow".
 - `.dockerignore` was a Dockerfile-era leftover, not posture — removed
   2026-12-03. BuildFlow's gitignore-upserter only writes one when a
   Dockerfile exists, and it did not regenerate after removal (verified). A

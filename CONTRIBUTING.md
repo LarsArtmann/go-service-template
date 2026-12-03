@@ -64,9 +64,20 @@ command lands in exactly one class in `scripts/docs-command-smoke.sh`.
 of the touched modules, the docs check and BuildFlow's `pre-commit` mode with
 auto-fix, 12-16 s per commit. The merge bar stays CI plus
 `buildflow --build-mode dev`. Do not install it in the main checkout: with
-unstaged or untracked files present, its stash restore conflicts after an
-auto-fix and the commit fails (the recovery recipe is in AGENTS.md). Use it
-in a clean clone or a per-task worktree.
+the auto-commit daemon active the tree is rarely clean. Use it in a clean
+clone or a per-task worktree.
+
+Mapped 2026-12-03:
+
+- The lane has no gofmt step: badly formatted Go is accepted; Go that does
+  not compile is refused with the tree intact.
+- When an auto-fixed staged file coexists with an unstaged tracked edit or
+  an untracked file, the hook stashes those, fixes, and the stash restore
+  conflicts (`CONFLICT (add/add)` or `(content)`). The commit fails with
+  `error: Error building trees`, the unrelated change ends up staged and the
+  stash is kept ([BuildFlow #133](https://github.com/LarsArtmann/BuildFlow/issues/133)).
+- Recovery: `git restore --ours --worktree -- <file>`, `git add <file>`,
+  `git restore --staged <unrelated-file>`. `git stash pop` is not the remedy.
 
 ## Worktree workflow
 
