@@ -18,3 +18,8 @@ tool_options:
   # version auto-configurer and the go.mod normalizer) to leave it alone.
   go-version-auto-configure:
     respect_patch_floor: true
+
+error_rules:
+  # Enforce the no-Dockerfile posture: a planted Dockerfile fails the gate
+  # (exit 69, proven 2026-12-03 in a throwaway clone).
+  no-dockerfile: [prefer-nix-docker-image]

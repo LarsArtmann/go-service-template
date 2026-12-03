@@ -171,9 +171,11 @@ they are not layered.
   the remote plugins and nothing more: BuildFlow generates `dprint.json`
   only when the file is absent and never rewrites an existing one (verified
   2026-11-26 against `ff4aaa4`), so the committed form is stable.
-- `.dockerignore` is a BuildFlow regeneration artifact kept despite the
-  `hasDockerfile` gate. It is inert (no Dockerfile by policy); do not treat
-  its presence as Docker posture. Upstream investigation: TODO_LIST row 7.
+- `.dockerignore` was a Dockerfile-era leftover, not posture — removed
+  2026-12-03. BuildFlow's gitignore-upserter only writes one when a
+  Dockerfile exists, and it did not regenerate after removal (verified). A
+  planted Dockerfile is refused by the `no-dockerfile` error rule in
+  `.buildflow.yml`.
 - **`nix-checker` warns "goTarballHash is inlined in goTarballHash.nix"** —
   a self-referential false positive: the hash IS in that file because the
   checker asked for it to move out of `flake.nix`. Do not "fix" it again by

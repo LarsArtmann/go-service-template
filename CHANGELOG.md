@@ -6,6 +6,25 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the no-Dockerfile posture is enforced, not merely un-generated.
+  `.buildflow.yml` elevates BuildFlow's `no-dockerfile` step to a gate error
+  (`error_rules: no-dockerfile: [prefer-nix-docker-image]`), so a planted
+  Dockerfile fails the gate — proven in a throwaway clone (`buildflow -s
+  no-dockerfile --format finding`, exit 69). Closes TODO row 8: the rule
+  already existed upstream (trigger `**/Dockerfile`); only the escalation
+  was missing.
+- 2026-12-03: `.dockerignore` deleted as a leftover. TODO row 7 does not
+  reproduce: BuildFlow's gitignore-upserter regenerates the file only when a
+  Dockerfile exists, and none does — the committed copy was inert debris of
+  the Dockerfile era. The AGENTS gotcha now says so; the original upstream
+  question (why the `hasDockerfile` gate missed it on 2026-11-22) stays
+  recorded in the status reports, nothing filed.
+- 2026-12-03: TODO row 9 refuted — nothing to file upstream. `go version -m`
+  on the `buildflow` and `golangci-lint` binaries shows both are compiled
+  with go1.27.4, and BuildFlow pins 1.27.4 in its own flake, so the analyzer
+  toolchain already satisfies the workspace floor 1.27.4. The row's premise
+  (a go1.27.3-compiled binary) is stale; `GOTOOLCHAIN` in `.buildflow.yml`
+  stays for the auto-derived fleet floor, not the binaries.
 - 2026-11-26: generated templ code has one owner again, and that fixed the
   red `build-vet-test` job. Root cause (runs 45478490139, 45541569014, red
   since `a310619`): treefmt's goimports merges the two `import` lines templ

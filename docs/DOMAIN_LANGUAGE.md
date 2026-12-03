@@ -78,9 +78,9 @@ Terms that mean different things depending on where you stand:
 
 ## Deprecated terms
 
-| Old term                                            | Current term                        | Why changed                                                                        |
-| --------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| Dockerfile / Docker build arg                       | flake `container` option, `ldflags` | OCI images must come from Nix (2026-11-22); a Dockerfile is a posture regression   |
-| `.dockerignore`                                     | (none)                              | Inert without a Dockerfile; only a BuildFlow regeneration artifact (open upstream) |
-| "ROADMAP.md: none — this template keeps no roadmap" | `ROADMAP.md`                        | Long-term fuel was rotting inside a timestamped report; the file now exists        |
-| "Generate a service"                                | Scaffold a service / adopter        | The verb is the mechanical rename flow, not codegen                                |
+| Old term                                            | Current term                        | Why changed                                                                                     |
+| --------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Dockerfile / Docker build arg                       | flake `container` option, `ldflags` | OCI images must come from Nix (2026-11-22); a Dockerfile is a posture regression                |
+| `.dockerignore`                                     | (none)                              | Dockerfile-era leftover; BuildFlow only writes one when a Dockerfile exists; removed 2026-12-03 |
+| "ROADMAP.md: none — this template keeps no roadmap" | `ROADMAP.md`                        | Long-term fuel was rotting inside a timestamped report; the file now exists                     |
+| "Generate a service"                                | Scaffold a service / adopter        | The verb is the mechanical rename flow, not codegen                                             |

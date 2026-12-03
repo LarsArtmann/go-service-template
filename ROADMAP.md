@@ -73,8 +73,9 @@ Raw ideas:
 ### 4. Fleet posture propagation
 
 Direction: a posture change made here should be observable fleet-wide, not
-rediscovered service by service. The positive `no-dockerfile` gate is TODO_LIST
-row 8; the rest is fleet-level direction.
+rediscovered service by service. The positive `no-dockerfile` gate shipped
+here on 2026-12-03 (`.buildflow.yml` `error_rules`); the rest is fleet-level
+direction.
 
 Raw ideas:
 
