@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: seven more upstream findings filed after verification at each
+  owning repo's HEAD: templ-components
+  [#106](https://github.com/LarsArtmann/templ-components/issues/106),
+  go-health-dashboard [#40](https://github.com/LarsArtmann/go-health-dashboard/issues/40),
+  go-daemon [#12](https://github.com/LarsArtmann/go-daemon/issues/12),
+  go-business-rules [#25](https://github.com/LarsArtmann/go-business-rules/issues/25),
+  go-output [#36](https://github.com/LarsArtmann/go-output/issues/36),
+  go-sse [#19](https://github.com/LarsArtmann/go-sse/issues/19) and
+  go-nix-helpers [#12](https://github.com/LarsArtmann/go-nix-helpers/issues/12)
+  (treefmt must leave generated templ output alone by default).
 - 2026-12-03: the audits' upstream findings are grouped by owning repo in
   `docs/review/UPSTREAM_INTAKE.md`. The go-appkit slice is filed upstream as
   [#108](https://github.com/LarsArtmann/go-appkit/issues/108) (no option

@@ -41,23 +41,23 @@ report cited at the audited HEAD and are not re-verified.
 No finding is owned by go-health: every gap in `go-health.md` is preset-side
 (`[PRESET-UPSTREAM]`).
 
-## Other owning repositories (all `open`, none re-verified at HEAD)
+## Other owning repositories
 
-| Repo                 | Finding                                                                                                         | Report                           | Sev    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------ |
-| go-health-dashboard  | Zero-config default is the Tailwind Play CDN (no embedded baseline stylesheet)                                  | go-health-dashboard              | high   |
-| go-health-dashboard  | `embeddedSDKHandler` serves an unversioned URL under `max-age=86400`, no ETag/304                               | go-health-dashboard, go-datastar | medium |
-| go-error-family      | `(*Error).ExitCode()` returns 0 when unset, so family BSD codes never reach `os.Exit`                           | go-error-family                  | high   |
-| templ-components     | Standalone error documents ship no CSS; the lib should embed `errorpage.css`                                    | templ-components                 | high   |
-| go-daemon            | sd_notify engine duplicated against appkit `systemd`; Accept-negotiation engine duplicated against appkit httpx | go-daemon                        | high   |
-| go-business-rules    | Nested modules (`adapters/cqrslite`, `listeners/otel`) unpublished                                              | go-business-rules                | high   |
-| cmdguard             | Root-only binaries hit an empty renderer registry                                                               | go-output                        | high   |
-| go-sse               | `Replay` returns `(int, error)`, forcing mediators to reimplement the loop                                      | go-sse                           | medium |
-| go-output            | Root module registers no formats although the README matrix claims json at root                                 | go-output                        | medium |
-| go-retry             | Unreleased HEAD `go.mod` drift violates its own guard test                                                      | go-retry                         | medium |
-| go-cqrs-lite         | No per-module CHANGELOGs; mid-train tag-scheme change                                                           | go-cqrs-lite                     | low    |
-| cmdguard             | `schema/README.md` still shows the `v4` import path                                                             | cmdguard                         | low    |
-| go-sse               | No "server requirements" note naming write deadlines as the caller's job                                        | go-sse                           | low    |
-| go-business-rules    | `doc.go` Version const stale; v2.2.1 has no CHANGELOG section                                                   | go-business-rules                | low    |
-| go-credentials-store | CHANGELOG `[Unreleased]` lists shipped work                                                                     | go-credentials-store             | low    |
-| go-filewatcher       | README `GOEXPERIMENT=jsonv2` requirement unsourced                                                              | go-filewatcher                   | low    |
+| Repo | Finding | Report | Sev State |
+| -------------------- | --------------------------------------------------------------------------------------------------------- | ------------------- | ------ | ------------------------------------ |
+| go-health-dashboard | Zero-config default is the Tailwind Play CDN (no embedded baseline stylesheet) | go-health-dashboard | high | filed [#40](https://github.com/LarsArtmann/go-health-dashboard/issues/40) |
+| go-health-dashboard | `embeddedSDKHandler` serves an unversioned URL under `max-age=86400`, no ETag/304 | go-health-dashboard, go-datastar | medium | filed [#40](https://github.com/LarsArtmann/go-health-dashboard/issues/40) |
+| go-error-family | `(*Error).ExitCode()` returns 0 when unset, so family BSD codes never reach `os.Exit` | go-error-family | high | tracked upstream [#15](https://github.com/LarsArtmann/go-error-family/issues/15) (open; the behavior change is not in it) |
+| templ-components | Standalone error documents ship no CSS; the lib should embed `errorpage.css` | templ-components | high | filed [#106](https://github.com/LarsArtmann/templ-components/issues/106) |
+| go-daemon | sd_notify engine duplicated against appkit `systemd`; Accept-negotiation engine duplicated against appkit httpx | go-daemon | high | filed [#12](https://github.com/LarsArtmann/go-daemon/issues/12) |
+| go-business-rules | Nested modules (`adapters/cqrslite`, `listeners/otel`) unpublished | go-business-rules | high | filed [#25](https://github.com/LarsArtmann/go-business-rules/issues/25) |
+| cmdguard | Root-only binaries hit an empty renderer registry | go-output | high | filed [#12](https://github.com/LarsArtmann/go-nix-helpers/issues/12) |
+| go-sse | `Replay` returns `(int, error)`, forcing mediators to reimplement the loop | go-sse | medium | filed [#19](https://github.com/LarsArtmann/go-sse/issues/19) |
+| go-output | Root module registers no formats although the README matrix claims json at root | go-output | medium | filed [#36](https://github.com/LarsArtmann/go-output/issues/36) |
+| go-retry | Unreleased HEAD `go.mod` drift violates its own guard test | go-retry | medium | open |
+| go-cqrs-lite | No per-module CHANGELOGs; mid-train tag-scheme change | go-cqrs-lite | low | open |
+| cmdguard | `schema/README.md` still shows the `v4` import path | cmdguard | low | filed [#12](https://github.com/LarsArtmann/go-nix-helpers/issues/12) |
+| go-sse | No "server requirements" note naming write deadlines as the caller's job | go-sse | low | filed [#19](https://github.com/LarsArtmann/go-sse/issues/19) |
+| go-business-rules | `doc.go` Version const stale; v2.2.1 has no CHANGELOG section | go-business-rules | low | filed [#25](https://github.com/LarsArtmann/go-business-rules/issues/25) |
+| go-credentials-store | CHANGELOG `[Unreleased]` lists shipped work | go-credentials-store | low | open |
+| go-filewatcher | README `GOEXPERIMENT=jsonv2` requirement unsourced | go-filewatcher | low | open |

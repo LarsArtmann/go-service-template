@@ -13,7 +13,7 @@ Re-verified at go-output HEAD `d5aa4bd` (2026-12-03).
 
 - `render_tabledata.go:37-39` (go-output): `// All format renderers (Markdown, Tree, CSV, JSON, etc.) self-register from` / `// their respective sub-modules via init(). Root provides the registry but` / `// registers no format itself.`
 - `serialization/json.go:18-20` (go-output): `func init() {` ... `output.RegisterTableMarshaler(output.FormatJSON, renderJSONTable)` — JSON registration lives in a submodule, not root.
-- `README.md:253` (go-output): `| `json`     |  ✅   |  ✅  |  ✅   | root          | Shape-agnostic serialization                            |` — claims root serves json.
+- `README.md:253` (go-output): `|`json`|  ✅   |  ✅  |  ✅   | root          | Shape-agnostic serialization                            |` — claims root serves json.
 
 ## Minimal change
 

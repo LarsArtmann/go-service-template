@@ -14,16 +14,16 @@ Two independent issues, both at HEAD `242f0b3a`:
 1. Play CDN default, no embedded CSS. `view.templ:176-192`:
 
 ```templ
-	if data.CSSPath == "" {
-		...
-			<script src="https://cdn.tailwindcss.com"></script>
-			<script>
-				tailwind.config = {
-					darkMode: 'class'
-				}
-			</script>
-		...
-	}
+if data.CSSPath == "" {
+	...
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			tailwind.config = {
+				darkMode: 'class'
+			}
+		</script>
+	...
+}
 ```
 
 The only non-CDN escape is `WithCSSPath` (`options.go:448`), which requires the consumer to run a Tailwind pipeline. The repo embeds no stylesheet at all — its only `go:embed` is `favicon.go:8`. The Play CDN is a dev tool by Tailwind's own labeling, injects a runtime `<style>` (needs `style-src 'unsafe-inline'` under CSP), and makes the fleet's `/health` page depend on a third party.
