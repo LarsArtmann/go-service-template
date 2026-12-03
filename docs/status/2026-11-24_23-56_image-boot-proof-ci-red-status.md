@@ -226,8 +226,8 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
 32. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
-33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
-34. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+    ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
+33. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 

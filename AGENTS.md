@@ -14,6 +14,7 @@ in the appkit READMEs (this repo contains no framework code).
 | `CHANGELOG.md`            | Dated history of what changed                                                             |
 | `docs/DOMAIN_LANGUAGE.md` | The archetype's vocabulary (verify terms against code)                                    |
 | `docs/status/`            | Timestamped reports — annotate, never rewrite                                             |
+| `docs/decisions/`         | Architecture decision records: decision, alternatives, reopen conditions                  |
 | `docs/review/libs/`       | Fleet library audits — 21 per-lib .md + index.html (snapshot semantics, like docs/status) |
 
 Doctrine: a completed TODO leaves `TODO_LIST.md` for `CHANGELOG.md`; a fact
@@ -43,42 +44,31 @@ dependency drift loud, not to date-stamp every commit.
 
 ## Fleet library audits (2026-11-23)
 
-`docs/review/libs/` holds 21 library-utilization audits (one .md per
-LarsArtmann library; `index.html` is the series dashboard and `README.md`
-the markdown index with every score re-derived). Durable outcomes:
-the composition root is canonical and the default binary carries zero
-event-sourcing weight (verified); five libs are correctly ABSENT
-(business-rules, filewatcher, daemon, credentials-store, cqrs-htmx —
-cqrs-htmx composes ON TOP of the preset via `setup.RunWithAppkit`, never
-inside a service); the biggest "not to the max" items are UPSTREAM, not
-template-local: preset `APPKIT_SECURITY=strict` via env silently degrades
-(runtime-reproduced 2026-11-24), `NoDashboard`
-panics at boot (reproduced twice; root cause: the preset never stamps the
-probe, the fix is `health.WithVersion(cfg.Version)` at preset/preset.go:109),
-default WriteTimeout cuts all SSE at 30s (incl. the dashboard spine), the
-dashboard serves CDN assets while embedded ones sit unserved, and
-error-family BSD exit codes never reach os.Exit. All are routed as TODO_LIST
-rows 22-30; rows 23 filed upstream 2026-11-24 as go-appkit issues [#84](https://github.com/LarsArtmann/go-appkit/issues/84) (env-strict degradation, runtime-reproduced) and [#85](https://github.com/LarsArtmann/go-appkit/issues/85) (NoDashboard panic, reproduced + tuple-traced to go-health v0.9+). Remaining rows 24 (preset option passthroughs) wait on those fixes. Re-review trigger: the next appkit
-preset train or any preset/dashboard release landing the routed fixes (full
-findings + routing in `docs/review/libs/index.html`; the index's finding-2
-Fix callout is wrong, TODO_LIST row 26).
+`docs/review/libs/` holds 21 library-utilization audits (`index.html` is
+the dashboard, `README.md` the markdown index). Durable outcomes: the
+composition root is canonical, the default binary carries zero
+event-sourcing weight, five libs are correctly ABSENT (business-rules,
+filewatcher, daemon, credentials-store, cqrs-htmx, which composes ON TOP
+of the preset via `setup.RunWithAppkit`), and the big "not to the max"
+items are UPSTREAM (SSE cut by the 30s WriteTimeout, CDN assets over the
+embedded SDK, error-family exit codes never reaching os.Exit). go-appkit
+[#84](https://github.com/LarsArtmann/go-appkit/issues/84) and
+[#85](https://github.com/LarsArtmann/go-appkit/issues/85) are closed;
+the open items are TODO_LIST rows 22, 24 and 30. Re-review trigger: the
+next appkit preset train or a preset/dashboard release.
 
-**Re-running the audit:** follow the library-deep-dive skill's Fleet Runs
-runbook (it sits below the single-library phases; read the skill to the end):
-cap concurrency at 3, dispatch sequentially and resume failures in place, a
-QC subagent per report, a mechanical citation sweep, and the orchestrator
-re-derives every stamped number. The 2026-11-23 run skipped that section and
-paid for it (`docs/status/2026-11-23_20-13_fleet-library-utilization-audit-status.md`).
-
-**The series has a mechanical gate:** `scripts/audit-series.py`, wired as
-the flake check `checks.<system>.audit-series`. It asserts 21 reports,
-provenance headers, that every header score equals the score re-derived from
-the report's own inventory table, that `index.html` shows those scores, and
-that no verify block carries a display-replace typo. Run it after any edit
-to `docs/review/libs/`; reports are snapshots, so a failing score means
-the table or the header is wrong as written and needs an errata note, not a
-silent rewrite. Line-number citations into this repo are printed as notes,
-not failures (they describe the audited HEAD).
+- **Re-running the audit:** follow the library-deep-dive skill's Fleet Runs
+  runbook (read the skill to the end): concurrency 3, sequential dispatch,
+  a QC subagent per report, a citation sweep, orchestrator re-derives every
+  number. The 2026-11-23 run skipped it and paid
+  (`docs/status/2026-11-23_20-13_fleet-library-utilization-audit-status.md`).
+- **The series has a gate:** `scripts/audit-series.py` = flake check
+  `checks.<system>.audit-series` (21 reports, headers, every score
+  re-derived from its own table, dashboard agreement, verify-block lint).
+  Reports are snapshots: a failing score needs an errata note, never a
+  silent rewrite. Stale in-repo `path:line` citations are notes, not
+  failures. A 2026-12-03 QC pass left an "Errata" section in each affected
+  report.
 
 ## Build & verify
 

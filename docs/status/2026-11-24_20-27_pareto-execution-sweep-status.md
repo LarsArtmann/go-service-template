@@ -163,23 +163,23 @@ five docs-gates runs this session were 10/10 PASS.
 20. T-8.1: positive `no-dockerfile` gate proposal upstream
 21. T-9.1: BuildFlow's analyzer Go pin vs workspace floor (the doctor warning is live: binary go1.27.3 vs floor 1.27.4)
 22. T-10.1/T-10.2: dprint.json committed form (remote URLs vs bundle) + regeneration-proof
-23. T-11.1: Nix-OCI ADR (decision + reopen conditions)
-24. T-14.1: pre-commit hook story for fresh clones
-25. T-20.1: doctor-scoping issue (28 checks for a Go-only repo)
+    ~~23. T-11.1: Nix-OCI ADR (decision + reopen conditions)~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
+23. T-14.1: pre-commit hook story for fresh clones
+24. T-20.1: doctor-scoping issue (28 checks for a Go-only repo)
     ~~37. T-20.2: erraudit vocabulary issue~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-26. T-21.1: isolate `nix-hash-fix` (it failed 14/14 AGAIN in this session's full gate — the exclusion decision is overdue)
-27. T-21.2: the buildflow state DB (1.10 GB in this session's gate log, up from 1.06)
-28. T-21.3: small debts (APP_LOG_LEVEL probe, buildflow upgrade — binary-freshness warning says HEAD is ahead, one --profile-io pass)
-29. T-22.2: stamp ritual the day preset/v0.1.2 tags
-30. AGENTS gotcha: nix-sandbox store-path cp basenames (from this session)
-31. AGENTS gotcha: never `go build -o <binary>` into the repo root (daemon blob risk)
-32. AGENTS gotcha: `nix build --no-link` does not relink `result/`
-33. Consider wiring probe.sh into docs-command-smoke's RUN_SAFE list or the gate
-34. FlakeHub auth annotation on nix-image (advisory, observed twice) — decide investigate/ignore and record
-35. templ generator/runtime alignment note: committed views carry 0.3.1123 shape while go.mod pins the runtime at v0.3.1100 — next appkit train should move both
-36. Extend the README rename proof (step 5) with "run scripts/probe.sh on the renamed copy"
-37. Re-run the library-deep-dive Fleet-Runs runbook compliance note into the audit index once T-27.x gates land
-38. Close the session-loop item: the two failed CI pushes deserve a CHANGELOG line recording the failure classes (module path, PATH) so the next CI change has the pattern
+25. T-21.1: isolate `nix-hash-fix` (it failed 14/14 AGAIN in this session's full gate — the exclusion decision is overdue)
+26. T-21.2: the buildflow state DB (1.10 GB in this session's gate log, up from 1.06)
+27. T-21.3: small debts (APP_LOG_LEVEL probe, buildflow upgrade — binary-freshness warning says HEAD is ahead, one --profile-io pass)
+28. T-22.2: stamp ritual the day preset/v0.1.2 tags
+29. AGENTS gotcha: nix-sandbox store-path cp basenames (from this session)
+30. AGENTS gotcha: never `go build -o <binary>` into the repo root (daemon blob risk)
+31. AGENTS gotcha: `nix build --no-link` does not relink `result/`
+32. Consider wiring probe.sh into docs-command-smoke's RUN_SAFE list or the gate
+33. FlakeHub auth annotation on nix-image (advisory, observed twice) — decide investigate/ignore and record
+34. templ generator/runtime alignment note: committed views carry 0.3.1123 shape while go.mod pins the runtime at v0.3.1100 — next appkit train should move both
+35. Extend the README rename proof (step 5) with "run scripts/probe.sh on the renamed copy"
+36. Re-run the library-deep-dive Fleet-Runs runbook compliance note into the audit index once T-27.x gates land
+37. Close the session-loop item: the two failed CI pushes deserve a CHANGELOG line recording the failure classes (module path, PATH) so the next CI change has the pattern
 
 ## g) Questions for the owner
 

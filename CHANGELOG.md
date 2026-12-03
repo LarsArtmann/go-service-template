@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: ADR 0001 "OCI images come from Nix, there is no Dockerfile"
+  (`docs/decisions/0001-oci-images-from-nix.md`): the decision, its asserted
+  posture, the rejected alternatives and what would reopen it. Until now it
+  lived only in changelog prose.
 - 2026-12-03: the 21 library audit reports passed an independent QC pass
   (three read-only reviewers; 42 citations re-verified at the pinned HEAD and
   at HEAD, every score recounted). No fabricated citation, no score error.
