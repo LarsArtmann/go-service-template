@@ -70,6 +70,16 @@ QC subagent per report, a mechanical citation sweep, and the orchestrator
 re-derives every stamped number. The 2026-11-23 run skipped that section and
 paid for it (`docs/status/2026-11-23_20-13_fleet-library-utilization-audit-status.md`).
 
+**The series has a mechanical gate:** `scripts/audit-series.py`, wired as
+the flake check `checks.<system>.audit-series`. It asserts 21 reports,
+provenance headers, that every header score equals the score re-derived from
+the report's own inventory table, that `index.html` shows those scores, and
+that no verify block carries a display-replace typo. Run it after any edit
+to `docs/review/libs/`; reports are snapshots, so a failing score means
+the table or the header is wrong as written and needs an errata note, not a
+silent rewrite. Line-number citations into this repo are printed as notes,
+not failures (they describe the audited HEAD).
+
 ## Build & verify
 
 ```bash
@@ -91,6 +101,7 @@ scripts/probe.sh result/bin/app          # dogfood probe: endpoint matrix, exact
 scripts/image-smoke.sh result/layout     # boot the OCI image (podman or docker) and probe it
 scripts/systemd-smoke.sh                # transient systemd unit: READY, watchdog, STOPPING, drain
 scripts/docs-command-smoke.sh            # every documented command is classified (also a flake check)
+python3 scripts/audit-series.py          # the library audit series is internally consistent (also a flake check)
 ```
 
 The three smoke/probe scripts are the repeatable forms of the claims below;

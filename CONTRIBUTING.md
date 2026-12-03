@@ -51,6 +51,7 @@ bash scripts/image-smoke.sh result/layout    # daemonless form: boot the OCI lay
 scripts/systemd-smoke.sh                    # systemd: transient unit, READY, watchdog, STOPPING, drain (uses systemd-run)
 bash scripts/docs-command-smoke.sh          # every command the living docs name is classified or runs clean
 bash scripts/docs-command-smoke.sh --self-test
+python3 scripts/audit-series.py                 # the 21 library audit reports: count, headers, scores, dashboard, verify lint
 ```
 
 The docs-command smoke is also a flake check, so a command added to a living

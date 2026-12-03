@@ -97,6 +97,7 @@ run_safe "go tool templ --version"
 run_safe "golangci-lint --version"
 run_safe "nix flake show --all-systems --json"
 run_safe "docs-gates run ."
+run_safe "python3 scripts/audit-series.py"
 
 # --- MUTATING: proven present, deliberately not executed --------------------
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"

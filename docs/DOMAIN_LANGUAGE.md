@@ -57,15 +57,16 @@
 
 ## Documentation terms
 
-| Term           | Definition                                                                                                             | Where used (code or doc)           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Living doc     | A doc rewritten in place as reality changes (README, AGENTS, FEATURES, TODO_LIST, ROADMAP, DOMAIN_LANGUAGE, CHANGELOG) | this file, `docs-health` skill     |
-| Snapshot       | A point-in-time report under `docs/status/`; annotated, never rewritten                                                | `docs/status/2026-11-22_19-43_…md` |
-| Harvest        | Pulling forward-looking items from a snapshot into TODO_LIST / ROADMAP so they do not die with the report              | `docs-gates freshness`; this sweep |
-| Battery        | The five docs gates run as one command: freshness, audit-all, annotate, routing, cadence                               | `docs-gates run .`                 |
-| Routed item    | An open snapshot item represented in the living docs by an arrow naming the TODO_LIST / ROADMAP row, left unstruck     | `docs-gates routing` (strict)      |
-| Feature status | The FEATURES vocabulary: `FULLY_FUNCTIONAL`, `PARTIALLY_FUNCTIONAL`, `BROKEN`, `DISABLED`, `PLANNED`                   | `FEATURES.md` legend               |
-| Work status    | The TODO_LIST vocabulary: `TODO`, `IN_PROGRESS`, `BLOCKED`; completed work leaves the file for CHANGELOG               | `TODO_LIST.md` legend              |
+| Term              | Definition                                                                                                                                  | Where used (code or doc)                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Living doc        | A doc rewritten in place as reality changes (README, AGENTS, FEATURES, TODO_LIST, ROADMAP, DOMAIN_LANGUAGE, CHANGELOG)                      | this file, `docs-health` skill                                |
+| Snapshot          | A point-in-time report under `docs/status/`; annotated, never rewritten                                                                     | `docs/status/2026-11-22_19-43_…md`                            |
+| Harvest           | Pulling forward-looking items from a snapshot into TODO_LIST / ROADMAP so they do not die with the report                                   | `docs-gates freshness`; this sweep                            |
+| Audit-series gate | `scripts/audit-series.py` (flake check `checks.<system>.audit-series`): the mechanical consistency checks over the 21 library audit reports | `flake.nix` (`auditSeries`); AGENTS.md "Fleet library audits" |
+| Battery           | The five docs gates run as one command: freshness, audit-all, annotate, routing, cadence                                                    | `docs-gates run .`                                            |
+| Routed item       | An open snapshot item represented in the living docs by an arrow naming the TODO_LIST / ROADMAP row, left unstruck                          | `docs-gates routing` (strict)                                 |
+| Feature status    | The FEATURES vocabulary: `FULLY_FUNCTIONAL`, `PARTIALLY_FUNCTIONAL`, `BROKEN`, `DISABLED`, `PLANNED`                                        | `FEATURES.md` legend                                          |
+| Work status       | The TODO_LIST vocabulary: `TODO`, `IN_PROGRESS`, `BLOCKED`; completed work leaves the file for CHANGELOG                                    | `TODO_LIST.md` legend                                         |
 
 ## Bounded contexts
 

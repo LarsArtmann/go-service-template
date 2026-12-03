@@ -84,9 +84,32 @@
                     }
                     touch $out
                   '';
+
+              # The library audit series under docs/review/libs/ is a set of
+              # snapshots nobody rewrites, so its internal consistency needs a
+              # mechanical gate: report count, provenance headers, every score
+              # re-derived from its own inventory table, the dashboard's
+              # ranking, and the verify-block lint (scripts/audit-series.py).
+              auditSeries =
+                pkgs.runCommand "audit-series"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                  }
+                  ''
+                    cp -r ${./docs/review/libs} ./libs
+                    mkdir -p docs/review scripts
+                    ln -s ../../libs docs/review/libs
+                    cp ${./scripts/audit-series.py} scripts/audit-series.py
+                    python3 scripts/audit-series.py || {
+                      echo "audit-series gate failed"
+                      exit 1
+                    }
+                    touch $out
+                  '';
             in
             lib.mkMerge [
               { docs-command-smoke = docsCommandSmoke; }
+              { audit-series = auditSeries; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
                 # The daemonless half of the image smoke: turn the nix2container
                 # spec into an OCI layout that scripts/image-smoke.sh loads

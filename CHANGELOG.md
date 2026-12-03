@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the library audit series has a mechanical gate.
+  `scripts/audit-series.py` (flake check `checks.<system>.audit-series`)
+  asserts the report count, the provenance headers, that all 21 header
+  scores equal the score re-derived from each report's inventory table, that
+  the dashboard shows them, and that no verify block carries a
+  display-replace typo. Clean on the current series; a tampered score, a
+  typo and a missing header each turn it red.
 - 2026-12-03: the living docs now describe what shipped in late November.
   README, AGENTS.md and CONTRIBUTING cover the three smoke scripts
   (`scripts/probe.sh`, `scripts/image-smoke.sh`, `scripts/systemd-smoke.sh`),

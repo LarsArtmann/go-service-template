@@ -71,7 +71,7 @@ merge bar is CI plus the dev gate either way.
 | `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                              |
 | `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR) |
 | `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)                                                       |
-| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`                                          |
+| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate)  |
 | `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                          |
 | `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                |
 | `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                             |
@@ -125,6 +125,7 @@ nix build .#app-image                             # the image (packages shorthan
 nix build .#checks.<system>.container-structure   # posture gate: user, ports, entrypoint
 nix build .#checks.<system>.image-smoke-archive   # daemonless: OCI layout at result/layout
 bash scripts/image-smoke.sh result/layout         # boot + endpoint matrix + SIGTERM drain (docker or podman)
+python3 scripts/audit-series.py                 # library audit series: 21 reports, scores, dashboard (also a flake check)
 skopeo copy oci:result/layout docker-archive:/tmp/app.tar:app:latest   # docker tags only a docker archive
 docker load -i /tmp/app.tar                       # manual load
 docker run --rm -p 8080:8080 app:latest           # manual boot once loaded
