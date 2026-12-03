@@ -38,3 +38,56 @@ scripts/probe.sh --edge result/bin/app    # just bind-failure + drain-under-load
 
 A `/version` stamp mismatch fails the probe - that is the point: a binary
 whose stamp does not name the commit under test is not evidence.
+
+## The three smoke rituals
+
+The dogfood probe is one of three repeatable proofs; each owns one deploy
+path. Run the one your change touches, all three after a preset train.
+
+```bash
+scripts/image-smoke.sh                       # OCI image: build, boot under podman/docker, endpoint matrix, SIGTERM drain
+nix build .#checks.$(nix eval --raw --impure --expr 'builtins.currentSystem').image-smoke-archive
+bash scripts/image-smoke.sh result/layout    # daemonless form: boot the OCI layout
+scripts/systemd-smoke.sh                    # systemd: transient unit, READY, watchdog, STOPPING, drain (uses systemd-run)
+bash scripts/docs-command-smoke.sh          # every command the living docs name is classified or runs clean
+bash scripts/docs-command-smoke.sh --self-test
+```
+
+The docs-command smoke is also a flake check, so a command added to a living
+doc without an inventory row turns the gate red. Its upkeep rule: a new
+command lands in exactly one class in `scripts/docs-command-smoke.sh`.
+
+## Pre-commit hook (optional)
+
+`buildflow precommit install` gives a clone a pre-commit lane: go build/vet
+of the touched modules, the docs check and BuildFlow's `pre-commit` mode with
+auto-fix, 12-16 s per commit. The merge bar stays CI plus
+`buildflow --build-mode dev`. Do not install it in the main checkout: with
+unstaged or untracked files present, its stash restore conflicts after an
+auto-fix and the commit fails (the recovery recipe is in AGENTS.md). Use it
+in a clean clone or a per-task worktree.
+
+## Worktree workflow
+
+The auto-commit daemon commits the main checkout every few minutes. Work in
+a worktree so your commits carry real messages:
+
+```bash
+git worktree add ../go-service-template-<task> -b wt/<task> master
+# ... edit, buildflow --build-mode dev, docs-gates run ., git commit ...
+git rebase master                            # inside the worktree
+git merge --ff-only wt/<task>                # in the main checkout
+```
+
+## Publishing the image
+
+Publishing is explicit: push a `v*` tag, or run
+`gh workflow run image-push.yml`. The workflow pushes to
+`ghcr.io/larsartmann/app` under the content-hash tag and the 12-character
+commit sha, using the built-in `GITHUB_TOKEN`. To verify a publish, pull the
+sha tag back and boot it:
+
+```bash
+skopeo copy docker://ghcr.io/larsartmann/app:<12-char-sha> oci:/tmp/pulled-layout
+bash scripts/image-smoke.sh /tmp/pulled/layout <full-sha>
+```

@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the living docs now describe what shipped in late November.
+  README, AGENTS.md and CONTRIBUTING cover the three smoke scripts
+  (`scripts/probe.sh`, `scripts/image-smoke.sh`, `scripts/systemd-smoke.sh`),
+  the `image-push.yml` publish path (content-hash tag plus 12-character sha
+  tag, built-in `GITHUB_TOKEN`) and the optional `buildflow precommit install`
+  hook with its stash-conflict caveat. The docs-command inventory lists the
+  new commands, which turned its flake check green again. ROADMAP drops the
+  two owner questions that were decided (publish path, Go floor).
 - 2026-12-03: the library audit series under `docs/review/libs/` got its
   markdown index (`README.md`, GitHub-renderable, every score re-derived from
   its inventory table) and a provenance header in all 21 reports (consumer

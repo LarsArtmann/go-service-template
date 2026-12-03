@@ -52,7 +52,7 @@ event-sourcing weight (verified); five libs are correctly ABSENT
 cqrs-htmx composes ON TOP of the preset via `setup.RunWithAppkit`, never
 inside a service); the biggest "not to the max" items are UPSTREAM, not
 template-local: preset `APPKIT_SECURITY=strict` via env silently degrades
-(code-traced 2026-11-23, NOT yet runtime-reproduced or filed), `NoDashboard`
+(runtime-reproduced 2026-11-24), `NoDashboard`
 panics at boot (reproduced twice; root cause: the preset never stamps the
 probe, the fix is `health.WithVersion(cfg.Version)` at preset/preset.go:109),
 default WriteTimeout cuts all SSE at 30s (incl. the dashboard spine), the
@@ -86,7 +86,15 @@ go test ./... -race -count=1
 go tool templ generate     # regenerate committed views with the pinned generator
 golangci-lint run ./...        # config copied from the appkit fleet standard
 nix build                      # vendorHash.nix + goTarballHash.nix are filled; a floor bump prints the new hash
+
+scripts/probe.sh result/bin/app          # dogfood probe: endpoint matrix, exact stamp, drain phases, edge cases
+scripts/image-smoke.sh result/layout     # boot the OCI image (podman or docker) and probe it
+scripts/systemd-smoke.sh                # transient systemd unit: READY, watchdog, STOPPING, drain
+scripts/docs-command-smoke.sh            # every documented command is classified (also a flake check)
 ```
+
+The three smoke/probe scripts are the repeatable forms of the claims below;
+run them instead of hand-walking a matrix.
 
 Verified 2026-11-22 on the Nix-built binary (`result/bin/app`): boot via
 `APP_ADDR=:18089`, `/healthz` + `/readyz` + `/startupz` + `/api/status` +
@@ -155,7 +163,19 @@ watchdog) pairs with the preset's sd_notify spine for bare-metal/systemd
 hosts. Inside the OCI container there is no systemd — the preset detects the
 missing `NOTIFY_SOCKET` and the sd_notify calls degrade to no-ops, so the
 same binary runs in both without flags. Pick one path per deploy target;
-they are not layered.
+they are not layered. `scripts/systemd-smoke.sh` proves the unit's notify
+contract (READY before the first request, watchdog pings, STOPPING, five
+drain phases) as a transient user unit; the shipped unit file itself has
+never booted as a system unit (that needs root).
+
+**Publishing.** `.github/workflows/image-push.yml` runs on a `v*` tag or on
+`gh workflow run image-push.yml`, never on a plain push. It runs
+`nix run .#app-image-push` (content-hash tag) and re-tags the same image
+with the 12-character commit sha through the built-in `GITHUB_TOKEN`. The
+package `ghcr.io/larsartmann/app` is public: an anonymous `skopeo inspect`
+and a pull-back were proven 2026-12-03, and the pulled image passed
+`scripts/image-smoke.sh`. The `v*` tag trigger has never fired (the repo has
+no tags); only the manual dispatch has been observed.
 
 ## Gotchas
 
@@ -172,6 +192,29 @@ they are not layered.
   the remote plugins and nothing more: BuildFlow generates `dprint.json`
   only when the file is absent and never rewrites an existing one (verified
   2026-11-26 against `ff4aaa4`), so the committed form is stable.
+- **`buildflow --fix` is not a blanket repair.** Dev mode is dry by default
+  (repairs report without writing; `--fix` applies them), and `go-mod-normalize`
+  transiently rewrites a live `go.mod` (BuildFlow #124). Prefer a targeted
+  `buildflow -s <step> --fix`, used here for `dprint-format`.
+- **Pre-commit hook: optional, and not in the main checkout.**
+  `buildflow precommit install` writes a hook that builds/vets the touched
+  modules, runs `buildflow docs --check` and the `pre-commit` lane with
+  auto-fix on the staged files (12-16 s per commit). Known behavior, mapped
+  2026-12-03: the lane has no gofmt step, so badly formatted Go is accepted;
+  Go that does not compile is refused with the tree intact. When an
+  auto-fixed staged file coexists with an unstaged tracked edit or an
+  untracked file, the hook stashes those, fixes, and the stash restore
+  conflicts (`CONFLICT (add/add)` or `(content)`), the commit fails with
+  `error: Error building trees`, the unrelated change ends up staged and the
+  stash is kept. That is why it is not installed in the main checkout, where
+  the auto-commit daemon commits every ~2 min. Recovery after that failure:
+  `git restore --ours --worktree -- <file>`, `git add <file>`,
+  `git restore --staged <unrelated-file>`; `git stash pop` is not the remedy.
+- **Work with one worktree per task and fast-forward master.** The daemon
+  commits the main checkout every few minutes with heuristic messages, so
+  edit in `git worktree add ../wt-<task> -b wt/<task> master`, commit there
+  with a real message, rebase onto master, then `git merge --ff-only wt/<task>`
+  in the main checkout.
 - `.dockerignore` was a Dockerfile-era leftover, not posture — removed
   2026-12-03. BuildFlow's gitignore-upserter only writes one when a
   Dockerfile exists, and it did not regenerate after removal (verified). A

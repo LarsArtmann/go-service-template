@@ -50,26 +50,35 @@ nix develop                 # toolchain + golangci-lint/gopls/govulncheck, no lo
 buildflow --build-mode dev  # the full gate: build, race tests, lint, nix, docs
 ```
 
+**Pre-commit hook (optional).** `buildflow precommit install` adds a hook that
+builds and vets the touched Go packages, checks the docs and runs the fast
+BuildFlow lane on the staged files, refusing a commit that breaks them. It
+costs 12-16 s per commit. Install it in a clean clone or worktree; it is not
+installed in the main checkout, where the auto-commit daemon would hit its
+known stash-conflict on every tick (details in [AGENTS.md](AGENTS.md)). The
+merge bar is CI plus the dev gate either way.
+
 ## What's inside
 
-| Path                 | What it carries                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here              |
-| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string  |
-| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors |
-| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                        |
-| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                        |
-| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                   |
-| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                |
-| `.github/workflows/` | build/vet/test + golangci-lint + `nix-image` (image build + structure check)                         |
-| `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)                         |
-| `docs/`              | `DOMAIN_LANGUAGE.md` plus timestamped `status/` snapshots                                            |
-| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                  |
-| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                               |
-| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                                         |
-| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour                              |
-| `SECURITY.md`        | Private vulnerability reporting path                                                                 |
-| `LICENSE`            | PROPRIETARY (fleet posture)                                                                          |
+| Path                 | What it carries                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                            |
+| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string                                |
+| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors                               |
+| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                                                      |
+| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                      |
+| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                 |
+| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                              |
+| `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR) |
+| `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)                                                       |
+| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`                                          |
+| `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                          |
+| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                |
+| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                             |
+| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                                                                       |
+| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour                                                            |
+| `SECURITY.md`        | Private vulnerability reporting path                                                                                               |
+| `LICENSE`            | PROPRIETARY (fleet posture)                                                                                                        |
 
 ### Service or web app? Where each piece goes
 
@@ -93,7 +102,8 @@ buildflow --build-mode dev  # the full gate: build, race tests, lint, nix, docs
 - Legs: `APPKIT_OTEL=on|off`, `APPKIT_REALTIME=on|off` (SSE hub at `/events`),
   `APPKIT_SECURITY=none|standard|strict` (frozen env grammar; explicit code wins)
 - SIGINT/SIGTERM → full graceful drain with one grep-able log line per phase
-- sd_notify READY/STOPPING/watchdog when running under the systemd unit
+- sd_notify READY/STOPPING/watchdog when running under the systemd unit (proven
+  by `scripts/systemd-smoke.sh` against a real user manager)
 
 ## Verify
 
@@ -103,6 +113,8 @@ go run ./cmd/app serve &                          # boots on :8080
 curl -s localhost:8080/api/status && curl -s localhost:8080/healthz
 curl -s -X POST localhost:8080/api/examples -d '{"name":"demo"}'   # validated example route
 curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
+scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
+scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
 kill -TERM %1                                     # watch the drain phase lines
 ```
 
@@ -118,6 +130,13 @@ docker load -i /tmp/app.tar                       # manual load
 docker run --rm -p 8080:8080 app:latest           # manual boot once loaded
 curl -s localhost:8080/version                    # the git rev, stamped via flake ldflags
 ```
+
+Publishing: `image-push.yml` pushes the image to
+`ghcr.io/larsartmann/app` on a `v*` tag or on `gh workflow run image-push.yml`,
+under two tags: the content-hash tag and the 12-character commit sha. It
+authenticates with the built-in `GITHUB_TOKEN`, so no secret is configured.
+The package is public; anyone can pull it with `skopeo copy
+docker://ghcr.io/larsartmann/app:<sha> oci:layout`.
 
 `<system>` is your Nix system (`x86_64-linux`, `aarch64-linux`, …). `checks`
 is a per-system attrset, so the `.#name` shorthand that works for

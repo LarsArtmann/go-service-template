@@ -134,8 +134,8 @@
 36. Check whether `no-dockerfile` buildflow step (saw it in dry-run) should assert the no-Dockerfile policy (a positive gate: fail if a Dockerfile ever appears). — Low/S/Quality
 37. Sweep `SECURITY.md`, `dprint.json`, `.golangci.yml` (all rewritten mid-session by tooling) for content correctness — read them once as owner. — Low/S/Cleanup
 38. Template stamp block: decide whether the 2026-11-21 "Generated" stamp needs a bump note for this posture change (ritual says bump on appkit trains; this was posture, not preset). — Low/S/Policy
-39. Ensure `checks.container-structure` also runs in CI (currently only local). — Low/S/Feature
-40. Explore nix2container `maxLayers`/layer-sharing benefits vs the fleet registry (the module header claims cross-image layer sharing — confirm in practice). — Low/M/Quality
+    ~~39. Ensure `checks.container-structure` also runs in CI (currently only local). — Low/S/Feature~~ done at 7b7f6f8 (`.github/workflows/ci.yml` nix-image job runs the check)
+39. Explore nix2container `maxLayers`/layer-sharing benefits vs the fleet registry (the module header claims cross-image layer sharing — confirm in practice). — Low/M/Quality
 
 **Roadmap fuel (bigger, later):**
 

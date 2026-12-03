@@ -25,12 +25,13 @@ file.
 
 Direction: an image is a first-class release artifact — built hermetically,
 published, signed, and attested, with no Docker daemon anywhere in the path.
-The near-term pieces (boot-smoke, publish wiring) are already bounded in
-[TODO_LIST.md](TODO_LIST.md) rows 1 and 5; what remains here is direction.
+The near-term pieces (boot-smoke, publish workflow) shipped in November
+2026; what remains here is direction.
 
 Raw ideas:
 
-- Multi-arch images (aarch64 alongside x86_64) so adopters targeting ARM
+- Multi-arch: try `nix build .#packages.aarch64-linux.app-image` for arm64
+  (aarch64 alongside x86_64) so adopters targeting ARM
   hosts do not fork the flake.
 - Image signing (cosign) and SBOM attestation, ideally produced by the same
   flake output that builds the image.
@@ -53,8 +54,8 @@ Raw ideas:
 ### 3. Template adoption ergonomics
 
 Direction: the rename step is the only manual work — and it should be
-impossible to do half of it. The portable-`dprint.json` decision is TODO_LIST
-row 10; the ideas below are the larger shape of the problem.
+impossible to do half of it; the ideas below are the larger shape of the
+problem.
 
 Raw ideas:
 
@@ -68,7 +69,8 @@ Raw ideas:
 - Archetype routing signposts: a "which starting point?" box (service on the
   preset spine vs cqrs-htmx web app vs go-daemon socket daemon) plus one
   adopter pointer per correctly-absent library, so a team clones the right
-  repo first (TODO_LIST row 25; from the 2026-11-23 library audit).
+  repo first (the README routing table landed 2026-12-03; from the
+  2026-11-23 library audit).
 
 ### 4. Fleet posture propagation
 
@@ -110,26 +112,19 @@ Raw ideas:
 
 ## Open questions (owner decisions)
 
-Five fleet-level calls are blocked on the owner, not on work. They are tracked
+Three fleet-level calls are blocked on the owner, not on work. They are tracked
 as rows so they cannot disappear, but the question belongs here:
 
-1. **Image publishing:** CI pushes to `ghcr.io/larsartmann/<name>` (needs
-   registry credentials in CI) or publishing stays a manual
-   `nix run .#app-image-push`? Decides [TODO_LIST.md](TODO_LIST.md) row 5.
-2. **Go floor shape:** keep the patch-pinned `go 1.27.4` (fleet floor ritual,
-   mirrored by the flake tarball pin) or adopt BuildFlow's major.minor-only
-   rule? Two fleet standards disagree here. Decides
-   [TODO_LIST.md](TODO_LIST.md) row 6.
-3. **Commit policy under Crush:** the project AGENTS.md says "commit coherent
+1. **Commit policy under Crush:** the project AGENTS.md says "commit coherent
    work yourself before the daemon tick"; Crush's harness rule and the
    status-report skill say never commit manually, the auto-commit daemon picks
    it up. Three sessions have now blurred attribution in this repo (last:
    the 2026-11-23 library audit, 22 files in 17 heuristic commits). Which
    rule wins? Decides whether the AGENTS.md gotcha is rewritten.
-4. **Upstream intake form:** the library audit's upstream findings (issues vs
+2. **Upstream intake form:** the library audit's upstream findings (issues vs
    TODO_LIST rows in each library repo vs direct fixes). Decides
    [TODO_LIST.md](TODO_LIST.md) row 30.
-5. **Fleet rollout of the library audit:** run the same 21-library audit on
+3. **Fleet rollout of the library audit:** run the same 21-library audit on
    other repos (same `docs/review/libs/` convention), and should the procedure
    become a standing skill? If yes, which repos first?
 

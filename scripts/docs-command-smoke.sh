@@ -76,6 +76,9 @@ if [ "${1:-}" = "--self-test" ]; then
 		"docs-gates run ." \
 		"docker load" \
 		"scripts/image-smoke.sh" \
+		"scripts/systemd-smoke.sh" \
+		"gh workflow run image-push.yml" \
+		"buildflow precommit install" \
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
 	done
@@ -99,6 +102,7 @@ run_safe "docs-gates run ."
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"
 command -v go >/dev/null 2>&1 || bail "MUTATING binary missing: go (go mod tidy, go tool templ generate)"
 command -v buildflow >/dev/null 2>&1 || bail "MUTATING binary missing: buildflow (buildflow --fix)"
+classified MUTATING "buildflow precommit install"
 
 # --- NEEDS_RUNTIME: classified skips, each with its documented reason -------
 if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
@@ -110,7 +114,9 @@ classified NEEDS_RUNTIME "docker load"
 classified NEEDS_RUNTIME "docker run --rm -p 8080:8080"
 classified NEEDS_RUNTIME "scripts/image-smoke.sh"
 classified NEEDS_RUNTIME "nix run .#app-image-push"
+classified NEEDS_RUNTIME "gh workflow run image-push.yml"   # also needs a pushed commit
 classified NEEDS_RUNTIME "systemd-run"
+classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
 
 if [ "$failures" -eq 0 ]; then
 	note "docs-command smoke: clean"
