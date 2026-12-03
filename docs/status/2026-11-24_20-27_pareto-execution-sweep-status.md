@@ -132,54 +132,54 @@ five docs-gates runs this session were 10/10 PASS.
 
 1. Record the T-1.1 decision (podman-from-nix + skopeo copy path) in AGENTS + TODO row 1
 2. T-1.2: convert/load the nix2container JSON into podman (`skopeo copy` from the spec or a docker-archive derivation), boot, probe matrix, SIGTERM drain
-3. T-1.3: `checks.image-smoke` flake check + CI job wiring
-4. Purge the 38 MB blob from local objects (`git gc --prune` after confirming ref independence) + add `/app`, `/result*` to .gitignore
-5. T-26.2: bring cqrs-htmx.md back to the series schema (heading 2, canonical status tokens, no body em dashes)
-6. T-26.3: index errata (finding-2 Fix callout = WithVersion stamp, finding 4, Method sentence) + provenance stamps → close row 26
-7. T-19.1: systemd-run transient unit from the Nix binary; record READY in journal
-8. T-19.2: watchdog pings + STOPPING assertions → close row 19
-9. T-15.1: cmd/app CLI test (verbs registered, serve documented)
-10. T-15.2: internal/app config test (defaults, env override, Rejection path)
-11. T-15.3: views test (version interpolated, mounted at / only)
-12. T-25.1: README "service or web app?" routing box + adopter pointers
-13. T-25.2: POST validation example + rendered-error-shape test
-14. T-25.3: events/nolint comment drift + cmdguard contract test
-15. T-25.4: pkg/version vs ldflags decision + test
-16. T-24.1: upstream HealthOptions passthrough + the #85 WithVersion stamp fix + NoDashboard boot test
-17. T-24.2: DashboardOptions passthrough (+ embedded SDK test)
-18. T-24.3: HubOptions + settle the SSE/WriteTimeout pairing
-19. Flip probe.sh POST /healthz expectation to 405 once the method-guard passthrough lands
-20. T-27.1: score reconciliation script (inventory vs score tables)
-21. T-27.2: citation sweep over the ~1,116 path:line tokens
-22. T-27.3: verify-block conformance lints (the rg trap class becomes mechanical)
-23. T-28.1-T-28.3: independent QC batches over all 21 reports <!-- fresh:skip: routed to TODO_LIST row 28 -->
-24. T-29.1: markdown index from report headers + applicable-row counts
-25. T-29.2: glossary entries + CHANGELOG line + screenshot
-26. T-30.1: group upstream findings by owning repo
-27. T-30.2/T-30.3: verify + file upstream batches A/B
-28. T-5.1/T-5.2: publish-path owner decision + wiring
-29. T-6.1/T-6.2: Go-floor owner ruling + application
-30. T-7.1/T-7.2: reproduce `.dockerignore` regeneration, file the BuildFlow issue
-31. T-8.1: positive `no-dockerfile` gate proposal upstream
-32. T-9.1: BuildFlow's analyzer Go pin vs workspace floor (the doctor warning is live: binary go1.27.3 vs floor 1.27.4)
-33. T-10.1/T-10.2: dprint.json committed form (remote URLs vs bundle) + regeneration-proof
-34. T-11.1: Nix-OCI ADR (decision + reopen conditions)
-35. T-14.1: pre-commit hook story for fresh clones
-36. T-20.1: doctor-scoping issue (28 checks for a Go-only repo)
-37. T-20.2: erraudit vocabulary issue
-38. T-21.1: isolate `nix-hash-fix` (it failed 14/14 AGAIN in this session's full gate — the exclusion decision is overdue)
-39. T-21.2: the buildflow state DB (1.10 GB in this session's gate log, up from 1.06)
-40. T-21.3: small debts (APP_LOG_LEVEL probe, buildflow upgrade — binary-freshness warning says HEAD is ahead, one --profile-io pass)
-41. T-22.2: stamp ritual the day preset/v0.1.2 tags
-42. AGENTS gotcha: nix-sandbox store-path cp basenames (from this session)
-43. AGENTS gotcha: never `go build -o <binary>` into the repo root (daemon blob risk)
-44. AGENTS gotcha: `nix build --no-link` does not relink `result/`
-45. Consider wiring probe.sh into docs-command-smoke's RUN_SAFE list or the gate
-46. FlakeHub auth annotation on nix-image (advisory, observed twice) — decide investigate/ignore and record
-47. templ generator/runtime alignment note: committed views carry 0.3.1123 shape while go.mod pins the runtime at v0.3.1100 — next appkit train should move both
-48. Extend the README rename proof (step 5) with "run scripts/probe.sh on the renamed copy"
-49. Re-run the library-deep-dive Fleet-Runs runbook compliance note into the audit index once T-27.x gates land
-50. Close the session-loop item: the two failed CI pushes deserve a CHANGELOG line recording the failure classes (module path, PATH) so the next CI change has the pattern
+   ~~3. T-1.3: `checks.image-smoke` flake check + CI job wiring~~ done at 7ff6c8e (CI run 45809437610, nix-image job green)
+3. Purge the 38 MB blob from local objects (`git gc --prune` after confirming ref independence) + add `/app`, `/result*` to .gitignore
+4. T-26.2: bring cqrs-htmx.md back to the series schema (heading 2, canonical status tokens, no body em dashes)
+5. T-26.3: index errata (finding-2 Fix callout = WithVersion stamp, finding 4, Method sentence) + provenance stamps → close row 26
+6. T-19.1: systemd-run transient unit from the Nix binary; record READY in journal
+   ~~8. T-19.2: watchdog pings + STOPPING assertions → close row 19~~ done at 10e5447 (scripts/systemd-smoke.sh)
+7. T-15.1: cmd/app CLI test (verbs registered, serve documented)
+8. T-15.2: internal/app config test (defaults, env override, Rejection path)
+9. T-15.3: views test (version interpolated, mounted at / only)
+10. T-25.1: README "service or web app?" routing box + adopter pointers
+11. T-25.2: POST validation example + rendered-error-shape test
+12. T-25.3: events/nolint comment drift + cmdguard contract test
+13. T-25.4: pkg/version vs ldflags decision + test
+14. T-24.1: upstream HealthOptions passthrough + the #85 WithVersion stamp fix + NoDashboard boot test
+15. T-24.2: DashboardOptions passthrough (+ embedded SDK test)
+16. T-24.3: HubOptions + settle the SSE/WriteTimeout pairing
+17. Flip probe.sh POST /healthz expectation to 405 once the method-guard passthrough lands
+18. T-27.1: score reconciliation script (inventory vs score tables)
+19. T-27.2: citation sweep over the ~1,116 path:line tokens
+20. T-27.3: verify-block conformance lints (the rg trap class becomes mechanical)
+21. T-28.1-T-28.3: independent QC batches over all 21 reports <!-- fresh:skip: routed to TODO_LIST row 28 -->
+22. T-29.1: markdown index from report headers + applicable-row counts
+23. T-29.2: glossary entries + CHANGELOG line + screenshot
+24. T-30.1: group upstream findings by owning repo
+25. T-30.2/T-30.3: verify + file upstream batches A/B
+    ~~28. T-5.1/T-5.2: publish-path owner decision + wiring~~ done at 7b7f6f8 (image-push run 45918411494)
+    ~~29. T-6.1/T-6.2: Go-floor owner ruling + application~~ done at a2f1f72 (patch pin kept, respect_patch_floor set)
+26. T-7.1/T-7.2: reproduce `.dockerignore` regeneration, file the BuildFlow issue
+27. T-8.1: positive `no-dockerfile` gate proposal upstream
+28. T-9.1: BuildFlow's analyzer Go pin vs workspace floor (the doctor warning is live: binary go1.27.3 vs floor 1.27.4)
+29. T-10.1/T-10.2: dprint.json committed form (remote URLs vs bundle) + regeneration-proof
+30. T-11.1: Nix-OCI ADR (decision + reopen conditions)
+31. T-14.1: pre-commit hook story for fresh clones
+32. T-20.1: doctor-scoping issue (28 checks for a Go-only repo)
+    ~~37. T-20.2: erraudit vocabulary issue~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
+33. T-21.1: isolate `nix-hash-fix` (it failed 14/14 AGAIN in this session's full gate — the exclusion decision is overdue)
+34. T-21.2: the buildflow state DB (1.10 GB in this session's gate log, up from 1.06)
+35. T-21.3: small debts (APP_LOG_LEVEL probe, buildflow upgrade — binary-freshness warning says HEAD is ahead, one --profile-io pass)
+36. T-22.2: stamp ritual the day preset/v0.1.2 tags
+37. AGENTS gotcha: nix-sandbox store-path cp basenames (from this session)
+38. AGENTS gotcha: never `go build -o <binary>` into the repo root (daemon blob risk)
+39. AGENTS gotcha: `nix build --no-link` does not relink `result/`
+40. Consider wiring probe.sh into docs-command-smoke's RUN_SAFE list or the gate
+41. FlakeHub auth annotation on nix-image (advisory, observed twice) — decide investigate/ignore and record
+42. templ generator/runtime alignment note: committed views carry 0.3.1123 shape while go.mod pins the runtime at v0.3.1100 — next appkit train should move both
+43. Extend the README rename proof (step 5) with "run scripts/probe.sh on the renamed copy"
+44. Re-run the library-deep-dive Fleet-Runs runbook compliance note into the audit index once T-27.x gates land
+45. Close the session-loop item: the two failed CI pushes deserve a CHANGELOG line recording the failure classes (module path, PATH) so the next CI change has the pattern
 
 ## g) Questions for the owner
 

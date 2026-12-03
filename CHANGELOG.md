@@ -147,6 +147,72 @@ All notable changes to this project are documented in this file.
   drift check (reworked in `7ff6c8e` to the byte-exact `go tool templ`
   form). The rows leave TODO_LIST with this entry.
 
+- 2026-11-27 (TODO row 19): the systemd deploy path stopped being a doc
+  claim. `scripts/systemd-smoke.sh` booted the Nix-built binary as a
+  transient `Type=notify` unit under the user's systemd manager (no root,
+  systemd 262) and asserted the sd_notify contract end to end: two control
+  units failed as designed (no `READY=1` gave `Result=timeout`, alive but
+  silent gave `Result=watchdog`), then the app unit's `READY=1`, four
+  `WATCHDOG=1` receipts at 1.50 s gaps across two watchdog intervals and
+  `STOPPING=1` 5.00 s before a clean exit were all logged by the manager,
+  the endpoint matrix answered with the commit's stamp, and all five drain
+  phases reached the journal on `systemctl stop`. A wrong expected stamp
+  exited 1 with a FAIL line. The shipped `systemd/app.service` itself was
+  still not booted as a system unit.
+- 2026-11-27 (TODO row 5): the image publish path is wired and proven.
+  `.github/workflows/image-push.yml` logs in with the built-in
+  `GITHUB_TOKEN` (`packages: write`, no secret configured), pushes through
+  the module's own `nix run .#app-image-push` under the reproducible
+  content-hash tag, and adds the commit's short sha as a second tag. It is
+  explicit by design (a `v*` tag or a manual dispatch), so the template's
+  placeholder image is not republished on every push. Proof: dispatch run
+  45918411494 pushed `ghcr.io/larsartmann/app:7ni89vl8q0jiq361ng90ww8njmxmi5f0`
+  and `ghcr.io/larsartmann/app:7b7f6f8913be`. Not verified: an anonymous
+  pull of that tag (the dev machine could not resolve `ghcr.io` at the
+  time), so the package visibility is unknown.
+- 2026-11-27 (TODO row 6): the Go floor stays patch-pinned (`go 1.27.4`)
+  and BuildFlow is told so through
+  `tool_options.go-version-auto-configure.respect_patch_floor` in
+  `.buildflow.yml`. The `go-directive-patch-form` warning is gone, and the
+  first `buildflow --fix` after the change ended exit 0 (the race filed as
+  BuildFlow #124 is narrower with the option but still open). A later pair
+  of commits (`134478f`, reverted in `20f2456` on 2026-11-28) shows the
+  major.minor form being tried and rolled back again.
+- 2026-11-27 (TODO row 10): `dprint.json` now pins its four plugins by
+  remote URL, byte for byte the default BuildFlow generates on a machine
+  without its plugin bundle, so a fresh clone formats on any machine. The
+  premise of the row was wrong: BuildFlow generates `dprint.json` only when
+  the file is absent and never rewrites an existing one (source plus a live
+  test against `ff4aaa4`), so the committed form is stable.
+- 2026-11-27 (TODO row 20): both BuildFlow issues are filed with doctor and
+  erraudit evidence: #125 (`buildflow doctor` fails tool checks for stacks a
+  Go-only repo does not contain, 28 of them) and #126 (erraudit's
+  `stdlib_constructor` reports "project enforces samber/oops" in repos
+  without oops). The CLI wording the row originally complained about no
+  longer exists in the embedded lane.
+- 2026-11-27 (TODO row 21, first half): `buildflow --fix` exiting 69 on a
+  clean tree is explained and filed. A 10 ms md5 watcher showed
+  `go-mod-normalize` rewriting the live `go.mod` to `go 1.27` for about
+  120 ms to probe a downgrade before restoring it; `go-generate` and
+  `govalid-generate` read the file inside that window and failed with
+  "updates to go.mod needed". And `nix-hash-fix` force-rebuilt the Go
+  toolchain tarball after every dependency change because the lock-drift
+  heuristic pairs any hash attribute containing `go` with `go.sum`. Filed
+  as BuildFlow #124 and #123 with source quotes at `7aff44cc3`. The four
+  issue drafts passed the voice checker and live in `docs/drafts/`.
+- 2026-11-27: `scripts/probe.sh` no longer hangs on a machine without
+  python3. Its bind-failure case used a python squatter; when python3 was
+  missing the second boot simply served forever. The binary itself now
+  holds the port and the second boot is bounded by `timeout`. Proven with a
+  PATH that has no python3: the full probe is clean in 16 s and a wrong
+  expected stamp fails with exit 1. `shellcheck` is clean for all three
+  scripts (`SC2164`, `SC2034` and `SC2329` fixed) and `flake.nix` uses
+  `stdenv.hostPlatform.isLinux`, so the deprecation warning is gone.
+- 2026-11-27: the pre-commit hook question (TODO row 14) has its answer,
+  not yet its paragraph: in a scratch clone `buildflow precommit install`
+  refused a commit with a badly formatted staged file. The hook is
+  recommended, not required; CI and the dev gate stay the merge bar.
+
 ### Fixed
 
 - 2026-11-26: CI red since `a310619` (runs 45478490139, 45541569014,
