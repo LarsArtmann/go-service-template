@@ -66,9 +66,7 @@ next appkit preset train or a preset/dashboard release.
   `checks.<system>.audit-series` (21 reports, headers, every score
   re-derived from its own table, dashboard agreement, verify-block lint).
   Reports are snapshots: a failing score needs an errata note, never a
-  silent rewrite. Stale in-repo `path:line` citations are notes, not
-  failures. A 2026-12-03 QC pass left an "Errata" section in each affected
-  report.
+  silent rewrite; stale in-repo `path:line` citations are notes only.
 
 ## Build & verify
 
@@ -94,19 +92,10 @@ scripts/docs-command-smoke.sh            # every documented command is classifie
 python3 scripts/audit-series.py          # the library audit series is internally consistent (also a flake check)
 ```
 
-The three smoke/probe scripts are the repeatable forms of the claims below;
-run them instead of hand-walking a matrix.
-
-Verified 2026-11-22 on the Nix-built binary (`result/bin/app`): boot via
-`APP_ADDR=:18089`, `/healthz` + `/readyz` + `/startupz` + `/api/status` +
-`/version` + `/health` + `/` all 200, `/nope` 404, five-phase SIGTERM drain,
-`version` prints the git rev, `doctor` 2/2. Also green the same day: the
-full-mode gate (0 failed; 62 steps on the final run), `.#app-image` +
-`.#checks.<system>.container-structure` + `.#checks.<system>.vendor-hash`, and
-the docs battery.
-
-The IMAGE itself has now been booted (2026-11-24, TODO row 1 — see the
-image-smoke ritual below for the repeatable check).
+The smoke/probe scripts are the repeatable forms of the claims below; run
+them instead of hand-walking a matrix. Last full verification 2026-11-22/24
+(Nix-built binary, `.#app-image`, `container-structure`, `vendor-hash`, docs
+battery, booted image); the repeatable checks are the scripts above.
 
 ## Image smoke ritual (runtime + load path, proven 2026-11-24)
 
@@ -141,23 +130,16 @@ No daemon ever runs on the dev machine. The proven pipeline:
    the ref before running it (an untagged load fails with that diagnosis
    instead of `pull access denied`).
 
-`scripts/image-smoke.sh` wraps steps 2-3; CI runs it with docker (proven
-2026-11-26 on the docker branch through podman's docker-compatible CLI: all
-endpoints 200, rev-identical stamp, 404, five phases). Podman evidence
-2026-11-24: all endpoints 200, version `a406d8f…` (rev-identical), 404, five
-phases (`ready_flip` → `shutdown_hooks`) in `podman logs`.
+`scripts/image-smoke.sh` wraps steps 2-3; CI runs it with docker, the dev
+machine with rootless podman (both proven 2026-11-24/26: all endpoints 200,
+rev-identical stamp, 404, five drain phases).
 
 ## OCI image (no Dockerfile, by policy)
 
-The image is assembled by the go-standard `container` option (nix2container,
-auto-wired by the composite flakeModule) directly from the flake — the
-Dockerfile was deleted because OCI images must come from Nix. Equivalent
-posture to the old Dockerfile: non-root `65532:65532`, cacert included,
-`app serve` entrypoint, `8080/tcp` exposed, content-hash tag. Outputs
-(Linux only): `packages.app-image`, `apps.app-image-load` (pipe into a local
-docker/podman), `apps.app-image-push` (skopeo to `ghcr.io/larsartmann/app`),
-`checks.<system>.container-structure`. The `Version` stamp rides the flake's `ldflags`
-(`-X .../internal/app.Version=${self.rev...}`), not a Docker build arg.
+Decision, asserted posture and reopen conditions: ADR 0001 in
+`docs/decisions/`. Outputs (Linux only): `packages.app-image`,
+`apps.app-image-load`, `apps.app-image-push` (skopeo to
+`ghcr.io/larsartmann/app`), `checks.<system>.container-structure`.
 
 **systemd vs container deploy paths.** `systemd/app.service` (`Type=notify` +
 watchdog) pairs with the preset's sd_notify spine for bare-metal/systemd
