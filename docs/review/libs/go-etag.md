@@ -8,6 +8,8 @@
 | Latest tag      | root v0.7.1; nested train server/entitytag/client/metrics v0.6.2                                                                                                                                                        |
 | Adoption score  | 0/100 (low), 0 of 5 applicable capabilities leveraged                                                                                                                                                                   |
 | Verdict         | Graph-only: the mediated surface (httpx.Conditional) ships inside the template's pinned httpx, but neither the template nor the preset ever wraps a handler with it, so no response this service emits carries an ETag. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                              |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                     |
 
 ## Verdict
 

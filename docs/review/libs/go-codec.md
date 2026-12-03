@@ -8,6 +8,8 @@
 | Latest tag      | v0.3.4 (HEAD is exactly the tag; nothing unreleased beyond it)                                                                                                                                                                                              |
 | Adoption score  | 25/100 (low) - 2 of 4 applicable capabilities leveraged, both partially                                                                                                                                                                                     |
 | Verdict         | The default binary executes zero go-codec code: the JSON path (httpx.ResultHandler) serializes with stdlib encoding/json/v2 directly, and the one real consumer surface (the build-gated events skeleton, CBOR payloads via go-cqrs-lite) is off by design. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                  |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                         |
 
 ## Verdict
 
@@ -53,6 +55,7 @@ Ranked by impact x ease, highest first.
 1. POST/PUT example through the blessed decode path. The lib-adjacent offer: httpx already ships the complete body path, `ResultHandlerWithValidation` (appkit httpx/bind.go:58) with body cap, `bind.*` Rejection codes, and the `Validator` hook (bind.go:31), sketched in httpx's own doc.go:22-28. The template instead demonstrates only `GET /api/status` (routes.go:25), so every adopter meets the trickiest codec-adjacent footgun (the doc's own warning: json/v2 matches field names case-sensitively, bind.go:50-53; decode with a tagged adapter type, never an untagged domain struct) with no example to copy. Impact: high (request bodies are the one serialization thing every adopter writes); ease: high (~25 lines + one test). Sketch:
 
    ```go
+   // skip-validate
    type echoRequest struct {
        Message string `json:"message"`
    }

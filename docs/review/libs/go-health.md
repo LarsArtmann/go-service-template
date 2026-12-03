@@ -8,6 +8,8 @@
 | Latest tag      | v0.10.0                                                                                                                                                                                                                                                                                                                                     |
 | Adoption score  | 36/100 (low) — 5 of 14 applicable capabilities leveraged                                                                                                                                                                                                                                                                                    |
 | Verdict         | The lifecycle half (three probes, background cache, drain flip, dashboard bridge) is mediated superbly and verified live; the semantic half (checks, criticality, identity, hooks) is dormant: the template registers zero checks and the preset structurally cannot mark one critical, so readiness can never 503 on a failing dependency. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                                                                  |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                                                                         |
 
 ## Verdict
 
@@ -58,6 +60,7 @@ Scoring: N=20, N/A=6, A=14. Fully leveraged 4×1 + Partially used 2×0.5 = 5.0. 
 1. **The preset cannot pass a single go-health Option; criticality is the headline loss.** What the lib offers: `WithCriticalServices` gates readiness 503 on named checks (README:270-272), and all 14 direct fleet consumers use it (`docs/adoption-matrix.md` row 1). What the template gets instead: `health.NewProbe(cfg.HealthChecks)` with zero options (`preset/preset.go:109`), so every preset-registered check is non-critical and a failing dependency degrades to warn, readiness stays 200, the pod stays in rotation (go-health `handlers.go:90-93`). Impact: high, it silently inverts the meaning of readiness for every preset adopter who registers a check. Concrete sketch, one field plus one line:
 
    ```go
+   // skip-validate
    // preset/config.go
    HealthOptions []health.Option // forwarded verbatim; WithCriticalServices lands here
 

@@ -8,6 +8,8 @@
 | Latest tag      | v0.13.3 (2026-11-12), so current on tag; HEAD is 79 commits past it                                                                                                                                                                                          |
 | Adoption score  | 50/100 (moderate), 6 of 11 applicable capabilities leveraged (5 fully, 1 partially, 5 missed)                                                                                                                                                                |
 | Verdict         | The preset-mediated spine is wired flawlessly and runtime-verified end to end, but the preset passes zero of the lib's ~35 options, so the flagship page runs on two third-party CDNs, its SSE stream is cut every 30s, and its Version card says "unknown". |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                   |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                          |
 
 ## Verdict
 

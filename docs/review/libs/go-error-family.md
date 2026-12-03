@@ -8,6 +8,8 @@
 | Latest tag      | v0.12.0                                                                                                                                                                                                                                                          |
 | Adoption score  | 59/100 (moderate) — 6.5 of 11 applicable capabilities leveraged                                                                                                                                                                                                  |
 | Verdict         | The template's entire error story runs on this library at runtime, with zero template-direct imports: correct archetype posture, but the producer side is untaught and two seam capabilities (family exit codes, classified logging) silently die at boundaries. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                       |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                              |
 
 ## Verdict
 

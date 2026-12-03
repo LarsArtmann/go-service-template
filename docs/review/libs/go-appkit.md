@@ -8,6 +8,8 @@
 | Latest tag      | core v0.13.0, cqrs v0.10.0, security v0.3.0 (drift); preset v0.1.1, httpx v0.2.0, config v0.1.1, errorpages v0.1.3, health v0.3.2, otel v0.4.0, realtime v0.2.0, systemd v0.2.0 (current)                 |
 | Adoption score  | 53/100 (moderate) — 9 of 17 applicable capabilities leveraged                                                                                                                                             |
 | Verdict         | Canonical preset consumer in shape, drifted in pins and thin in test/doc posture; one refresh train plus a few lines of docs separate it from max.                                                        |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                       |
 
 ## Verdict
 

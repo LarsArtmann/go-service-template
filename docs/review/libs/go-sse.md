@@ -8,6 +8,8 @@
 | Latest tag      | v0.7.0 (root); sseparse v0.2.1; ssetest v0.5.0                                                                                                                                                                                                                                                                    |
 | Adoption score  | 77/100 (high) — 10 of 13 applicable capabilities leveraged                                                                                                                                                                                                                                                        |
 | Verdict         | The template consumes go-sse exactly the way the library wants to be consumed: zero template code, two mediated runtime paths (dashboard spine + optional realtime leg), and the missing "max" is all preset- and library-side (hub options not surfaced, Replay API forcing mediators to hand-roll, v0.6.2 pin). |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                                        |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                                               |
 
 ## Verdict
 

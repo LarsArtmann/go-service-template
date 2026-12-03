@@ -8,6 +8,8 @@
 | Latest tag      | v5.1.0 (root module)                                                                                                                                                                                                                                                                                       |
 | Adoption score  | 50/100 (moderate), 6.5 of 13 applicable capabilities leveraged                                                                                                                                                                                                                                             |
 | Verdict         | The thin slice used is used flawlessly (exit codes, batteries, signals all verified live); the breadth is deliberately near-zero because the archetype routes config and lifecycle through go-appkit, which leaves the flagship typed-flag grammar, middleware, and contract-pinning testutil unexercised. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                                 |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                                        |
 
 ## Verdict
 

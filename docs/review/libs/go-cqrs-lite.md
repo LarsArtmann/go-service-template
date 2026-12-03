@@ -8,6 +8,8 @@
 | Latest tag      | per-module trains; headline: system/v4/v4.19.0, metaengine/v4/v4.26.0, metaengine/sqliteengine/v4/v4.9.1 (all 2026-11-15)                                                                                                                      |
 | Adoption score  | 30/100 (low) — 2 of 10 applicable capabilities fully leveraged, 2 partial                                                                                                                                                                      |
 | Verdict         | Correct archetype posture (zero default-binary weight, canonical system.New path behind a build tag), but the gated skeleton misdescribes its own wiring and rides an appkit train that is one release behind a set of real concurrency fixes. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                     |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                            |
 
 ## Verdict
 

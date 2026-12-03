@@ -8,6 +8,8 @@
 | Latest tag      | v0.7.0 (released 2026-11-23, same day as this audit; drift)                                                                                                                                                                          |
 | Adoption score  | 50/100 (moderate), 3 of 3 applicable capabilities leveraged (all partially: one dormant cmdguard-mediated export path)                                                                                                               |
 | Verdict         | Nothing in the fleet chain executes go-atomic-write for this template: the default binary writes zero files, the linker drops the package entirely (0 symbols in `go tool nm`), and GRAPH-ONLY is the correct posture, not a defect. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                           |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                  |
 
 ## Verdict
 

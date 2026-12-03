@@ -8,6 +8,8 @@
 | Latest tag      | v1.27.2 (all seven published modules tagged in lockstep)                                                                                                                                                                        |
 | Adoption score  | 59/100 (moderate), Σ = 6.5 of 11 applicable capabilities leveraged (3 fully, 7 partially)                                                                                                                                       |
 | Verdict         | Preset-mediated adoption is real and runtime-verified (404 page + /health dashboard); template-direct usage is exactly zero, correctly so for an archetype, but the inherited error page ships unstyled and as a bare fragment. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                      |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                             |
 
 ## Verdict
 

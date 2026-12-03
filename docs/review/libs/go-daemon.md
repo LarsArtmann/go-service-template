@@ -8,6 +8,8 @@
 | Latest tag      | v0.4.0 (2026-10-03)                                                                                                                                                                                                                                                                         |
 | Adoption score  | 0/100 (low): 0 of 0 applicable capabilities leveraged: all 17 inventory rows are Not applicable by design, so the denominator A is zero and the number is formal, not substantive (see Verdict)                                                                                             |
 | Verdict         | Do not adopt: this is a unix-socket daemon building-block library (socket lifecycle, sd_notify, negotiation, SSE parse, flight recorder), not a daemonizer, and every capability it offers is either the wrong shape for this archetype or already preset-mediated by go-appkit equivalents |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                  |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                         |
 
 ## Verdict
 

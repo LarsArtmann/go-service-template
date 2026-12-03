@@ -8,6 +8,8 @@
 | Latest tag      | v0.38.7 (2026-10-19); tag family bdd/d2/daghtml/delimited/escape/graph/markdown/markup/nom/plantuml/serialization/table/testhelpers/testhelpers-graphtest/tree/tui all at /v0.38.7; examples + integration untagged by design                                                                                            |
 | Adoption score  | 14/100 (low), 1 of 7 applicable capabilities leveraged                                                                                                                                                                                                                                                                   |
 | Verdict         | Graph-only by way of cmdguard, and even cmdguard's runtime surface is dormant in this binary: version, doctor, and the hidden describe verb all print with fmt/encoding-json, not go-output, so zero output bytes flow through go-output today; for an HTTP service archetype that is the correct posture, not a defect. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                                               |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                                                      |
 
 ## Verdict
 

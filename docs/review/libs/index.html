@@ -1016,7 +1016,11 @@
           <p>
             Ordered by impact. Each finding names the routing the audits gave it:
             fix it in the library, in the go-appkit preset, in this template, or
-            deliberately not now.
+            deliberately not now. The severity labels (Blocking, Important,
+            Nice to have) are the index author's editorial calls, not ratings
+            the reports gave (note added 2026-11-26); where a report states an
+            impact it wins, for example go-health.md rates the NoDashboard boot
+            panic medium.
           </p>
 
           <div class="issue issue-critical" id="issue-1">
@@ -1057,12 +1061,18 @@
               template's graph resolves v0.10.0 (MVS). At v0.10.0 the probe
               handler guards against unstamped probes and panics; at the floored
               v0.8.1 the same code boots fine. The dashboard opt-out, a documented
-              posture, is therefore broken by pure version skew.
+              posture, is therefore broken by pure version skew. Severity note
+              added 2026-11-26: the Blocking label is the index author's
+              editorial call; go-health.md Gaps 2 rates the impact medium.
             </p>
             <div class="callout callout-teal">
               <strong>Fix [PRESET-UPSTREAM]</strong>
-              Bump appkit health's go-health floor to v0.10.0; harden the guard in
-              go-health to error instead of panic. Cross-file: go-health.md.
+              Stamp the probe from the caller's version: one
+              health.WithVersion(cfg.Version) call where preset.New builds the
+              probe (preset/preset.go:109), or blank Routes.Version; then re-pin
+              the module to v0.10.0. Cross-file: go-health.md Gaps 2. (Fix
+              corrected 2026-11-26.)
+              <!-- corrected 2026-11-26: this Fix first read "Bump appkit health's go-health floor to v0.10.0; harden the guard in go-health to error instead of panic". A floor bump is not the fix: v0.10.0 is the version that panics. Evidence per the status report of 2026-11-23 (d5): a sandbox with the template's exact go.mod and go.sum exits 2 with "panic: health: Routes.Version mounts the build-version endpoint, but the probe has no build stamp" at go-health@v0.10.0/handlers.go:160, reached from appkit/health@v0.3.2/mount.go:122,105; the panic names the missing WithVersion stamp, the same root cause as finding 8's Version card. -->
             </div>
           </div>
 
@@ -1112,8 +1122,13 @@
             </p>
             <div class="callout callout-teal">
               <strong>Fix [TEMPLATE]</strong>
-              One refresh ritual; the ten other drifted pins (see the refresh
-              train table) ride their owners' next releases.
+              Not now: wait for the staged preset tag (preset/v0.1.2), then
+              stamp the whole tuple in one refresh ritual; the ten other drifted
+              pins (see the refresh train table) ride their owners' next
+              releases. Hand-editing the core or cqrs pins before that tag
+              breaks the template's own ritual rule (no hand-edits between
+              stamps). (Fix corrected 2026-11-26.)
+              <!-- corrected 2026-11-26: this Fix first read "One refresh ritual; the ten other drifted pins (see the refresh train table) ride their owners' next releases." and leaned do-now, as did the refresh-train cells for core and cqrs. Authority: go-appkit.md Version currency ("Cheapest correct move: wait for the staged preset tag and stamp the whole tuple in one ritual"), the README refresh ritual (no hand-edits between stamps), and the status report of 2026-11-23 (d4; the ritual is blocked until preset/v0.1.2 tags). -->
             </div>
           </div>
 
@@ -1295,14 +1310,22 @@
                   <td>v0.12.0</td>
                   <td class="no">v0.13.0</td>
                   <td>Listener + LogHandler seams, additive</td>
-                  <td class="no">TEMPLATE, now</td>
+                  <td class="no">
+                    <!-- corrected 2026-11-26: first read "TEMPLATE, now" -->
+                    TEMPLATE, once preset/v0.1.2 tags; one ritual for the whole
+                    tuple (corrected 2026-11-26)
+                  </td>
                 </tr>
                 <tr>
                   <td>go-appkit/cqrs</td>
                   <td>v0.9.0</td>
                   <td class="no">v0.10.0</td>
                   <td>EnforceCap deadlock fix, SSE 400 hardening, system.Standard</td>
-                  <td class="no">TEMPLATE, now</td>
+                  <td class="no">
+                    <!-- corrected 2026-11-26: first read "TEMPLATE, now" -->
+                    TEMPLATE, once preset/v0.1.2 tags; one ritual for the whole
+                    tuple (corrected 2026-11-26)
+                  </td>
                 </tr>
                 <tr>
                   <td>go-appkit/security</td>
@@ -1628,8 +1651,14 @@
             Gates the series passed before shipping: structure check (nine schema
             headings per report), score reconciliation (every claimed score
             re-derived from its inventory table; three drifts found and fixed),
-            and command replay (294 verify commands executed, the remaining
-            expected-empty greps and runtime probes verified by their auditors).
+            and command replay (301 of 362 logical verify commands executed
+            read-only by the orchestrator with 0 unexpected non-zero exits, 28
+            of them expected-empty, rc 1 with no output; the other 61 were
+            skipped: heredoc bodies, builds and runtime probes, and the probes
+            ran only under their authors). Corrected 2026-11-26: this sentence
+            first claimed "294 verify commands executed"; 294 was a premature
+            count, re-measured 2026-11-23 20:15 over all 21 reports.
+            <!-- corrected 2026-11-26: first read "294 verify commands executed, the remaining expected-empty greps and runtime probes verified by their auditors". Authority: the status report of 2026-11-23, evidence row "Verify blocks replay" (362 logical commands, 301 read-only executed, 0 unexpected non-zero exits, 28 expected-empty (rc 1, no output), 61 skipped (heredoc bodies, builds, runtime probes)) and d6. -->
             The working tree stayed green throughout: one leaked scratch file
             from a replayed heredoc was removed and go build plus go vet pass.
           </p>
@@ -1644,7 +1673,10 @@
               <tbody>
                 <tr>
                   <td>Report count</td>
-                  <td><code>ls docs/review/libs/*.md | wc -l</code> (expect 21)</td>
+                  <td><code>ls docs/review/libs/*.md | wc -l</code> (expect 21;
+                  note added 2026-11-26: README.md, the markdown index, now
+                  sits beside the reports, so the same command prints 22; count
+                  the reports without it and the answer is 21)</td>
                 </tr>
                 <tr>
                   <td>Claimed scores</td>
@@ -1681,6 +1713,12 @@
             Generated 2026-11-23 &middot; Each library audited at its checkout
             HEAD recorded in the per-library report &middot; All scores
             re-derived from capability inventories; verify commands replayed
+            &middot; Errata applied 2026-11-26, each marked in place: finding 2
+            Fix and severity, finding 4 Fix, the refresh-train cells for core
+            and cqrs, the Method replay counts, the report-count row, and the
+            editorial note on all severity labels &middot; Consumer audited:
+            go-service-template at d6475c8, stamped in every report header
+            &middot; README.md is the markdown index of the series
           </p>
         </footer>
       </main>

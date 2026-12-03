@@ -8,6 +8,8 @@
 | Latest tag      | v0.7.0 root (four-module lockstep, 2026-11-07); static v0.8.0 is the newest submodule tag                                                                                                                                                                                                                           |
 | Adoption score  | 67/100 (moderate), 5 of 6 applicable capabilities leveraged (3 fully, 2 partially; 1 missed)                                                                                                                                                                                                                        |
 | Verdict         | The dashboard spine runs real go-datastar patches over SSE for every adopter with zero template code, but the lib's central selling point (the pinned, embedded JS client) is linked into the binary and never served: the browser gets jsdelivr CDN datastar@1.0.3 because the preset passes no dashboard options. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                                                                                                          |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                                                                                                                 |
 
 ## Verdict
 

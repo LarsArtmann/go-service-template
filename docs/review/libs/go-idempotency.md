@@ -8,6 +8,8 @@
 | Latest tag      | v0.6.0 (root), idemtest/v0.1.1 (submodule)                                                                                              |
 | Adoption score  | 0/100 (low), 0 of 3 applicable capabilities leveraged                                                                                   |
 | Verdict         | GRAPH-ONLY for the default binary: three shipped minors of drift, zero imports, zero runtime wiring anywhere in the template or appkit. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                              |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)     |
 
 ## Verdict
 

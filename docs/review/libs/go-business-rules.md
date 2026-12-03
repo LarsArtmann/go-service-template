@@ -8,6 +8,8 @@
 | Latest tag      | v2.2.1 (2026-11-04)                                                                                                                                                                                                          |
 | Adoption score  | 0/100 (low), 0 of 1 applicable capabilities leveraged                                                                                                                                                                        |
 | Verdict         | Do not adopt: a severity-aware business-rules layer is domain machinery, and this archetype deliberately has no domain; absence is the correct posture, not an oversight.                                                    |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                                   |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                                          |
 
 This is an ADOPTION ANALYSIS, not a utilization audit: the library is entirely absent from the template's module graph, so the score measures the (near-empty) set of applicable capabilities for a domainless archetype, while the adopt/don't-adopt judgment below carries the real weight.
 

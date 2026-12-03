@@ -44,7 +44,8 @@ dependency drift loud, not to date-stamp every commit.
 ## Fleet library audits (2026-11-23)
 
 `docs/review/libs/` holds 21 library-utilization audits (one .md per
-LarsArtmann library, `index.html` is the series dashboard). Durable outcomes:
+LarsArtmann library; `index.html` is the series dashboard and `README.md`
+the markdown index with every score re-derived). Durable outcomes:
 the composition root is canonical and the default binary carries zero
 event-sourcing weight (verified); five libs are correctly ABSENT
 (business-rules, filewatcher, daemon, credentials-store, cqrs-htmx —

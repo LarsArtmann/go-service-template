@@ -8,6 +8,8 @@
 | Latest tag      | v0.9.0                                                                                                                                                                                                           |
 | Adoption score  | 75/100 (high), 1.5 of 2 applicable capabilities leveraged (1 fully, 1 partial)                                                                                                                                   |
 | Verdict         | GRAPH-ONLY is the correct posture: an archetype with zero outbound calls has nothing to retry, the pin is current, and the mediated redelivery surface on the events leg is exactly where adopter retry belongs. |
+| Consumer HEAD   | go-service-template at `d6475c8` (pre-audit HEAD of 2026-11-23 02:56; addendum 2026-11-26)                                                                                                                       |
+| Auditor         | one auditor subagent of the 21-auditor fan-out run of 2026-11-23 (model not recorded); no QC subagent read it (addendum 2026-11-26)                                                                              |
 
 ## Verdict
 

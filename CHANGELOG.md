@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the library audit series under `docs/review/libs/` got its
+  markdown index (`README.md`, GitHub-renderable, every score re-derived from
+  its inventory table) and a provenance header in all 21 reports (consumer
+  HEAD, auditor). The dashboard's errata are applied in place and marked:
+  the NoDashboard fix is the `health.WithVersion` stamp, not a floor bump;
+  the core/cqrs pin refresh waits for the preset tag; the Method sentence
+  counts 301 of 362 verify commands executed; severity labels are marked as
+  editorial. Five `rg -rn` display-replace typos are corrected.
 - 2026-12-03: `internal/api` gained the second canonical route shape: `POST
   /api/examples` decodes into a tagged request and validates through
   `httpx.ResultHandlerWithValidation` (400 with a classified code, no
