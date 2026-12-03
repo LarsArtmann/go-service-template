@@ -148,3 +148,11 @@ git -C /home/lars/projects/httputil log --oneline v1.9.0..HEAD -- endpoints/ | h
 | github.com/larsartmann/httputil/server_timing        | Yes (indirect, go.mod:120) | Outermost middleware of the appkit default stack, on by default; auto `total` metric only                                                 | v1.0.3              | Current; sub-phase API (Measure/Record/FromContext) has zero callers chain-wide                                                              |
 | github.com/larsartmann/httputil/endpoints            | No                         | Absent; brand-new submodule (2026-11-06), first consumer is the CV repo                                                                   | endpoints/v0.1.0    | PRESET-UPSTREAM candidate after v0.2 (per-route hiding, unreleased Accept-lines fix); template-local wiring would under-report preset mounts |
 | github.com/larsartmann/httputil/testdata/otelinterop | No                         | Fixture module proving the otel interop docs compile against real SDK middlewares; "nothing here ships to consumers" (its go.mod comment) | none (never tagged) | Not a distribution surface; excluded from capability scoring                                                                                 |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line citations describe d6475c8: `routes.go:25-29` is now `:53`, go.mod entries at `:124-125`. Claims stand: zero httputil imports.

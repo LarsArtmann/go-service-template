@@ -98,3 +98,11 @@ rg -ci 'business.?rule|validation' /home/lars/projects/go-service-template/READM
 | github.com/LarsArtmann/go-business-rules/adapters/cqrslite | No                | Nothing          | none (unpublished, local replace) | publishes validation events onto a go-cqrs-lite bus; the bridge an events-skeleton adopter would use for validation audit trails, if it ever gets published |
 | github.com/LarsArtmann/go-business-rules/listeners/otel    | No                | Nothing          | none (unpublished, local replace) | OTel spans/metrics for validation runs; nothing to instrument in a repo with no runs                                                                        |
 | github.com/LarsArtmann/go-business-rules/examples/sse      | No                | Nothing          | none (unpublished, local replace) | Datastar live-feed demo of validation events; educational only, no adopter-relevance for a template                                                         |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Gap 1 (routing signpost) is implemented since 2026-12-03: `README.md` routes adopters with business rules to go-business-rules.

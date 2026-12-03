@@ -116,3 +116,12 @@ The template repo itself has exactly ONE go.mod (no submodules of its own); ever
 | .../go-error-family/diagnose/git       | No                        | None                                                                              | diagnose/git/v0.5.4      | N/A: repo-state/merge-conflict/remote rules; meaningless for an HTTP service                                                                                                                |
 | .../go-error-family/diagnose/postgres  | No                        | None                                                                              | diagnose/postgres/v0.5.4 | N/A for the template (no postgres; the cqrs skeleton uses sqlite behind the `events` tag). Adopters who add postgres MAY want it in their own ops CLI, adopter-specific, never preset spine |
 | .../go-error-family/examples           | No                        | None                                                                              | examples/v0.3.2          | N/A: runnable demo programs (CLI/HTTP/custom-rule/bridge), a documentation module, not a dependency                                                                                         |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Lines 7, 68 and 112 ("indirect, go.mod:97") predate commit `280805d`, which made go-error-family a direct require (`go.mod:13`; `internal/api/routes.go` imports it).
+- Gap 2 (no producer-side example, no rendered-shape test) is closed since `280805d`: `TestRegister_ExampleRouteRendersRejections` and `TestHTTPXErrorResponsesDoNotLeakInternals` in `internal/api/routes_test.go`.

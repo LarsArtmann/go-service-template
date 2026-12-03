@@ -50,11 +50,16 @@ Notes:
   neglect; each report's Verdict section says which.
 - cqrs-htmx.md writes four status cells in a non-canonical form (bold-wrapped Fully
   leveraged and Missed opportunity, one Not applicable cell with a trailing
-  parenthetical); they are read as their canonical tokens here, as the status report
-  did by hand.
+  parenthetical); they are read as their canonical tokens here. Annotated in the
+  report on 2026-12-03.
 - go-retry.md's Scoring reconciliation paragraph says 15 rows and 13 Not applicable;
-  its table has 16 and 14. A is 2 either way, so the 75 stands (noticed 2026-11-26,
-  left as written because reports are snapshots).
+  its table has 16 and 14. A is 2 either way, so the 75 stands. Annotated in the
+  report on 2026-12-03.
+- A QC pass on 2026-12-03 (three read-only reviewers, 42 citations re-checked at
+  `d6475c8` and at HEAD, every score recounted) found no fabricated citation and no
+  score error. Five citations were wrong when written and several findings were
+  overtaken by commits `955a833` and `280805d`; each affected report ends with an
+  "Errata (QC pass 2026-12-03)" section.
 
 - Every score above was re-derived from its inventory table on 2026-11-26 and equals
   the score in the report header and in index.html.

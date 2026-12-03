@@ -46,6 +46,8 @@ ABSENT, and for once "absent" is the correct end state, not a backlog item: the 
 
 Scoring: N=13, Not-applicable=10, A=3. Fully leveraged=1 (row 11), Missed opportunity=2 (rows 12, 13). Score = round(100 × 1.0/3) = 33. The number measures signpost readiness, not runtime leverage; the runtime posture (absence) is already correct by design and this review recommends zero code changes.
 
+> Errata 2026-12-03: the bold-wrapped status cells above read as their canonical tokens (Fully leveraged, Missed opportunity, Not applicable).
+
 ## Gaps and opportunities
 
 1. **Add a "Service or web app?" routing box to the README.** [TEMPLATE, docs-only] Impact: high (wrong-template is the multi-week mistake). Ease: trivial. What to say, in substance: this template scaffolds a JSON-API service on the appkit preset spine. If the project is a server-rendered web app needing users/login/admin (HTMX or Datastar UI), do NOT start here: start from cqrs-htmx (`github.com/larsartmann/cqrs-htmx/v4`, MIT): Path A (root `App` only) for CQRS+HTMX endpoints, `setup.New()`/`examples/admin-demo` for the full users+admin stack. One paragraph + link; no code. Placement: README "Start" section, before the rename steps, because it filters before the clone.
@@ -154,3 +156,12 @@ grep -n 'go-appkit' /home/lars/projects/cqrs-htmx/setup/go.mod          # v0.13.
 | `examples/*` (13 demos) | untagged (repo-internal) | basic, admin-demo, setup-demo, middleware-demo/showcase, datastar-demo, sync-demo, catalog-demo, dashboard-demo, observability-demo, samber-do-demo, system-demo, async-startup-demo, each a separate module, two of which demo the appkit composition |
 | `e2e/` + `e2e/server`   | untagged                 | Playwright browser battery over a real composed server (usermgmt+webauthn+loginpage+dashboardui+auditlog+health): 245 specs green on chromium AND firefox, axe accessibility, visual goldens                                                           |
 | `integration_test`      | untagged                 | Cross-module integration module; also the fleet's guard consumer for tag/pin hygiene (verify-tag testdata lives beside it)                                                                                                                             |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Three status cells are written bold-wrapped (`**Fully leveraged**`, `**Missed opportunity**`); read them as the canonical tokens.
+- Gaps 1-3 (routing signpost, boundary note, grow-path doc) were implemented on 2026-12-03: `README.md` "Service or web app?" table, AGENTS.md two-archetype boundary, ROADMAP.

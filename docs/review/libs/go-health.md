@@ -167,3 +167,11 @@ curl -s -w '\n[%{http_code}]\n' 127.0.0.1:18234/readyz      # 503 fail shutting_
 | github.com/larsartmann/go-health (root, incl. `aggregate`/`checks`/`federation` packages) | Yes: v0.10.0 indirect (`go.mod:101`) | Runtime, fully preset-mediated: NewChecks probe + lifecycle + drain via appkit/health v0.3.2; cache accessors + CoerceValidUTF8 via dashboard v0.13.3; sub-packages unused | v0.10.0                | Current; 5 infra/docs commits past tag; the appkit floor (v0.8.1) is the stale edge behind the verified NoDashboard panic |
 | github.com/larsartmann/go-health/testdata/httputil-interop                                | No                                   | Fixture module proving the httputil composition recipes against the published release (its own go.mod header)                                                              | none (not publishable) | Lib-internal CI proof (`nix run .#interop`); replaces root with `../..`                                                   |
 | github.com/larsartmann/go-health/tools/doanalyzerv2                                       | No                                   | Lib-author analysis tooling over the source tree                                                                                                                           | none (not publishable) | Dev tooling; local replace to go-design-smells                                                                            |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line citations into `internal/app/service.go` and `README.md` describe d6475c8: the preset Config now lives at `service.go:89-92` and the probe endpoints at `README.md:98-99`. The claim (no health options passed) was true at d6475c8.

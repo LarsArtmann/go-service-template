@@ -172,3 +172,11 @@ The library has 105 go.mod files (91 excluding example/, scratch/, testdata fixt
 | catalog/v4                        | no                             | AsyncAPI/EventCatalog/OpenAPI/D2 exporters + docserver       | v4.15.0    | appkit already wraps docserver in its own `docs` module (not in template graph) |
 | benchkit/v4                       | no                             | benchmark suite, `FactoryFromSystem`                         | v4.7.0     | EXPERIMENTAL; prefer the cqrs-bench CLI at arm's length                         |
 | prometheus/v4                     | no                             | OTel-to-Prometheus bridge with /metrics handler              | v4.3.4     | If an adopter's ops stack is Prometheus-native                                  |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Both headline template findings predate commit `280805d` (2026-12-03), which rewrote `internal/events/events.go` (now 73 lines): the example call is `events.New(ctx)`, the "wired into the service's logger" comment is gone, `ConfigPath`/`CQRS_` overrides are documented at `events.go:61-62`, and the ReadyCheck/ShutdownHooks composition the Readiness row calls missing is documented at `events.go:23-26`.

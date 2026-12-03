@@ -99,3 +99,11 @@ cd /home/lars/projects/go-service-template && go build -o /tmp/tpl ./cmd/app && 
 | Module path                            | In template graph                                                              | How used                                                                                                                                                         | Latest tag | Note                                                                                                                                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-atomic-write | Yes, indirect (go.mod:69, via cmdguard/v5 v5.1.0 → samber-do-auditlog v0.12.3) | Module graph only: sole fleet call site is samber-do-auditlog's export path (dormant for this template); package is dead-code-eliminated from the default binary | v0.7.0     | Single module: one go.mod at the repo root, no submodules. The template repo itself is also single-module (one go.mod), so there is exactly one pin to track, and it is not the template's to move. |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line 21 cites `cmd/app/main.go:35-44` for the `WithCLIVersion` + `WithBatteries` wiring; at d6475c8 those calls sit at `main.go:51-52` (35-44 is the serve handler). Wrong when written, found by the 2026-12-03 QC.

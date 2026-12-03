@@ -149,3 +149,11 @@ grep -rn 'testkit' /home/lars/projects/go-service-template --include='*.go' | wc
 | .../go-appkit/flightrecorderhealth      | Absent            | Not preset-wired, not imported                                              | v0.1.7     | Same posture as flightrecorder                                                   |
 | .../go-appkit/integration               | Absent            | Appkit-internal E2E suite; pins published tags, never a consumer dependency | untagged   | By design (root README Development section)                                      |
 | .../go-appkit/docs                      | Absent            | Would need a command/event catalog; archetype has no domain                 | v0.3.4     | Revisit alongside the events skeleton                                            |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Structural drift since d6475c8: `internal/app/service.go` grew a `BuildVersion` helper and `internal/api/routes_test.go` grew to 306 lines, so composition-root line citations describe d6475c8 only.

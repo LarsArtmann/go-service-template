@@ -138,3 +138,11 @@ kill %1
 | …/templ-components/charts/echarts              | no (absent from go.mod) | nothing imports `EChart`; module-graph edge of the root module only                                                         | v1.27.2    | opt-in tier for chart-heavy adopter apps; adopter-relevance: nil for the archetype, high for real dashboards |
 | …/templ-components/visualtest                  | no                      | repo-local, never published (ADR-0034; pin-policy comment in its go.mod)                                                    | none       | chromedp pixel-golden harness; adopters cannot import it, its value is lib-internal quality                  |
 | …/templ-components/website                     | no                      | repo-local SSG docs site (templcomponents.lars.software)                                                                    | none       | the documentation adopters read; not a dependency                                                            |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line citations describe d6475c8: `views/views.go:17` is now `:13`, the go.mod block at `:127-132`. Claims stand: zero templ-components imports.

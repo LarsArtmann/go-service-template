@@ -103,3 +103,12 @@ rg -n 'func \(s \*System\) Dedup' /home/lars/projects/go-cqrs-lite/system/v4/ded
 | ---------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-idempotency (root)   | Yes, indirect (go.mod:103) via go-appkit/cqrs v0.9.0 | GRAPH-ONLY: zero imports in template and appkit; not compiled in the default binary; compiled but never invoked under `-tags events` via cqrs-lite middleware/v4     | v0.6.0          | Largest drift in the audit (v0.4.0/v0.5.0/v0.6.0 all post-date the pin); the bump is appkit/cqrs's to make, after cqrs-lite cuts the tags whose HEAD already requires v0.6.0 |
 | github.com/larsartmann/go-idempotency/idemtest | No, absent from graph                                | Not used; it is the consumer test kit (drills, doubles, HTTP 409/400/503 contract tests) an adopter wires alongside a real integration, per the fleet companion rule | idemtest/v0.1.1 | Add together with the first real integration (G2 recipe); requires root v0.6.0, so it also gates on the G1 train                                                             |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line 50 says the direct `go-appkit/cqrs` require is `go.mod` line 8; it is line 10 at d6475c8 and at HEAD (line 8 is go-appkit core). Wrong when written; go-appkit.md has it right.
+- Line 30 ("the template API layer is GET-only") predates `POST /api/examples` (commit `280805d`, 2026-12-03). The idempotency verdict is unchanged: the POST is a create with no retry path.

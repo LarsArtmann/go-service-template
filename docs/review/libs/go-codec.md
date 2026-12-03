@@ -127,3 +127,11 @@ The lib repo is single-module: exactly one go.mod at the repo root (verified by 
 | Module path                     | In template graph                                                                              | How used                                                                                                                                                                         | Latest tag | Note                                                                            |
 | ------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-codec | Yes, indirect (go.mod:71, via go-appkit/httpx v0.2.0 direct-require and go-appkit/cqrs v0.9.0) | Compiled into the default binary through httpx's negotiation battery (negotiate.go:8), executed nowhere; CBOR payload codec for the build-gated events skeleton via go-cqrs-lite | v0.3.4     | No submodules, no tag prefixes; single semantic version line (v0.1.0 to v0.3.4) |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Gap 1 (a typed inbound contract) is implemented since commit `280805d`: `POST /api/examples` through `httpx.ResultHandlerWithValidation` with a `Validate` hook.

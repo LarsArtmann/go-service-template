@@ -106,3 +106,11 @@ rg -n 'go-sse' /home/lars/projects/go-appkit/cqrs --glob '*.go' || echo 'no matc
 | github.com/larsartmann/go-sse          | Yes, v0.6.2 indirect (`go.mod:118`) | Runtime via two preset-mediated paths: dashboard spine `GET /health/sse` (always-on) + `APPKIT_REALTIME` leg `GET /events` (off by default); zero template-direct imports | v0.7.0     | DRIFT, but the bump rides the appkit train (all graph edges pin v0.6.2); drift's only consumer-visible item (`DefaultSubscriberBuffer`) is appkit-facing                                                    |
 | github.com/larsartmann/go-sse/sseparse | No                                  | Nothing in the template or its runtime mediators parses SSE; conformance corpus + zero-dependency parser for non-HTTP consumers                                           | v0.2.1     | Absent is correct; would enter only if the template consumed SSE client-side                                                                                                                                |
 | github.com/larsartmann/go-sse/ssetest  | No                                  | Not used by the template (no SSE endpoint to test); used upstream by appkit's own preset/integration tests and the dashboard's tests                                      | v0.5.0     | Adopter test story only: pair with appkit testkit (`testkit.Serve`, full chain, `testkit/testkit.go:136,157`) for boot + ssetest for wire assertions; the JSON-route test in `routes_test.go` needs neither |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- go.mod citation drift only: the v0.6.2 pin now sits at `go.mod:123`. Claims and score verified at d6475c8 and at HEAD (2026-12-03 QC).

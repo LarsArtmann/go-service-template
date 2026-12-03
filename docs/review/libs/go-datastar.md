@@ -140,3 +140,12 @@ pkill -f gst-ds
 | …/go-datastar/static                      | yes, indirect v0.8.0 (MVS max over dashboard's v0.6.1, root v0.6.2's v0.6.1, templ-components' v0.8.0) | Bytes linked into every binary via dashboard `handlers.go:359` but never served by default (404); templ-components/datastar uses only the Version constants | v0.8.0 (current) | Zero-dep embed of DataStar client 1.0.4; the module split's purpose (v0.1.0 changelog) is exercised for real by templ-components                                          |
 | …/go-datastar/broadcast                   | no (absent from go.mod)                                                                                | Fleet adopter instead: cqrs-htmx v5 `setup/sse.go:60` (`NewBroadcasterFromHub`), pinned v0.7.0                                                              | v0.7.0           | Fan-out + replay + heartbeat endpoint; appkit's realtime Hub covers the endpoint role for the template, without replay                                                    |
 | …/go-datastar/datastartest                | no (absent from go.mod)                                                                                | No consumer in the template graph; go-datastar dogfoods it (`datastartest/e2e_test.go`)                                                                     | v0.7.0           | Becomes relevant the moment an adopter authors datastar handlers; the template's example handler is JSON and tested with plain httptest                                   |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Lines 27 and 80 cite `go.mod:170-171` for the two go-datastar entries; at d6475c8 they sit at `go.mod:95-96`. Wrong when written.
+- Line 39 cites `internal/api/routes.go:13` for the inbound contract; at d6475c8 the contract comment and import are at `routes.go:2-3` and `:9`.

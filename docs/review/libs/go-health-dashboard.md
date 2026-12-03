@@ -151,3 +151,13 @@ rg -n 'func WithOIDC|func ValidateOIDC' /home/lars/projects/go-health-dashboard/
 | Module path                                                    | In template graph                    | How used                                                                                                                                                                                                           | Latest tag | Note                                                                                                                                                                                        |
 | -------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-health-dashboard (root, only module) | Yes, v0.13.3 indirect (`go.mod:102`) | PRESET-MEDIATED spine: the always-on `/health` HTML + JSON + `/health/sse` surface and the `/healthz` `/readyz` `/startupz` probe routes, wired by `go-appkit/preset` + `go-appkit/health` with zero template code | v0.13.3    | Current on tag; the template's own require is the MVS floor (appkit tags still at v0.12.2); HEAD stages OIDC + observability for v0.13.4+ and fixes none of the three cross-report findings |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line 31 cites `docs/DOMAIN_LANGUAGE.md:181-183`; that file has never been that long. The probe routes are described at `docs/DOMAIN_LANGUAGE.md:34` and `:73-78`. Wrong when written.
+- Line 85 says `README.md:89` curls `/healthz` only; at d6475c8 that line also curls `/api/status`. The point (no `/health` curl) stands.
+- Addendum drift: go-appkit now stamps the probe version (`gohealth.WithVersion(cfg.Version)` in `preset/preset.go`), so gap 5's "Version: unknown" is fixed at appkit HEAD.

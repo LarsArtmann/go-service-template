@@ -134,3 +134,11 @@ Not in template graph:
 | …/go-output/testhelpers (+ graphtest) | No                | N/A      | testhelpers/v0.38.7 | Renderer test helpers; only independently consumable submodule per ROADMAP         |
 | …/go-output/examples                  | No                | N/A      | untagged            | Example programs; excluded from auto-tagging (CHANGELOG v0.38.0)                   |
 | …/go-output/integration               | No                | N/A      | untagged            | Cross-module integration tests; excluded from auto-tagging                         |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Line citations describe d6475c8: `cmd/app/main.go:51-52` is now `:54-55`, `internal/api/routes.go:25-27` is now `:53-58`, the go.mod block moved to `:110-121`. Claims stand: no go-output import in any template file.

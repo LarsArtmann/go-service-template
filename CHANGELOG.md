@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the 21 library audit reports passed an independent QC pass
+  (three read-only reviewers; 42 citations re-verified at the pinned HEAD and
+  at HEAD, every score recounted). No fabricated citation, no score error.
+  Five citations were wrong when written and a dozen findings were overtaken
+  by later commits; each affected report now ends with an "Errata (QC pass
+  2026-12-03)" section. The go-retry row count and the cqrs-htmx status cells
+  are annotated in place.
 - 2026-12-03: CI's `nix-image` job builds the `docs-command-smoke` and
   `audit-series` flake checks, so a red docs check is visible in CI instead
   of only in the local gate (the smoke check sat red on master for days).

@@ -140,3 +140,11 @@ cd /home/lars/projects/cmdguard/lint && GOWORK=off go run ./cmd/cmdguard-lint li
 | github.com/larsartmann/cmdguard/spinner        | no                  | Absent                                                                                                                                                | spinner/v0.3.0        | Spinner for a blocking serve would spin forever; fits finite verbs                                                                          |
 | github.com/larsartmann/cmdguard/telemetry      | no                  | Absent; service tracing is the preset's env-switched otel leg                                                                                         | telemetry/v0.3.0      | Per-command span is the wrong unit for a multi-hour serve                                                                                   |
 | github.com/larsartmann/cmdguard/schema         | no                  | Absent                                                                                                                                                | schema/v0.1.0         | Emits from cmdguard tag grammar; `app.Config` uses appkit/config tags, so FromConfig would emit a near-empty document                       |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- Gap 4 (adopt `pkg/version`) is implemented since commit `955a833`: `app.BuildVersion()` falls back to the cmdguard version stamp and `main.go` passes it.

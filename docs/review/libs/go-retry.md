@@ -46,6 +46,8 @@ Not used at runtime, anywhere, and that is the right answer for this repo. Verif
 
 Scoring reconciliation: 15 rows, 13 Not applicable, A = 2 applicable. Version/graph currency Fully leveraged (1), CQRS redelivery mediation Partially used (0.5). Σ = 1.5, score = round(100 × 1.5 / 2) = 75, high band (70-84). The N/A-heavy table is the point, not an escape: with zero outbound calls, retry has no call site in this repo, so the score measures mediation posture (current pin, reachable surface, correct boundaries) rather than feature coverage.
 
+> Errata 2026-12-03: 16 rows and 14 Not applicable, not 15 and 13; A = 2 either way, the 75 stands.
+
 ## Gaps and opportunities
 
 1. **The events skeleton should name the redelivery extension point** [TEMPLATE]. The skeleton's doc comment (internal/events/events.go:3-17) teaches wiring, projections, DLQ, and the shutdown hook, but never says that command/query/event retry is one append away. Impact: an adopter enabling the events leg rediscovers `middleware.CommandRetry` from appkit docs instead of from the scaffold that exists to teach exactly this; ease: two comment lines, zero runtime weight, no code duplication of anything the preset owns. Sketch (append to events.go's wiring comment, or as a commented field if the adopter wires `New`):
@@ -124,3 +126,12 @@ rg -n 'const want' /home/lars/projects/go-retry/retry_test.go                   
 | -------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-retry (root) | Yes, indirect v0.9.0 (go.mod:117 via go-appkit/cqrs v0.9.0) | Graph-only; packages link only when the events leg is compiled, and the retry loop executes only after an adopter appends cqrs middleware | v0.9.0          | Single consumer surface (Do/DoWithValue/Config/options/sentinels); zero runtime use in the default binary, by correct design |
 | github.com/larsartmann/go-retry/tools  | No                                                          | Dev-only nested module pinning actionlint + govulncheck via Go `tool` directives for the lib's own CI (tools/go.mod, tools/tools.go)      | none (untagged) | Consumers download none of it (documented in tools/tools.go); nothing for the template to adopt or track                     |
+
+## Errata (QC pass 2026-12-03)
+
+Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
+2026-12-03 HEAD. Everything not listed here held; every headline score
+re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
+
+- The Scoring reconciliation paragraph says 15 rows and 13 Not applicable; the table has 16 rows and 14 Not applicable. A = 2 either way, so 75 stands.
+- Lines 16 and 30 ("the one handler returns a static struct") predate `POST /api/examples` (commit `280805d`). Still true: no http.Client, database/sql or net.Dial in the template.

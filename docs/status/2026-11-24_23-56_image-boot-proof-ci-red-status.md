@@ -211,23 +211,23 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
 23. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at df8f708 (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
-24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
-25. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
-26. T-28.3: QC reports 15-21 + cross-report contradiction pass.
-27. T-29.1: markdown index + applicable-row counts beside every score.
-28. T-29.2: glossary entries, CHANGELOG line, index screenshot.
-29. T-30.1: group findings by owning repo from routing tags; rank severity.
-30. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
-31. T-30.3: file upstream batch B (capability gaps + routing tags).
-32. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-33. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-34. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+    ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+    ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+    ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+24. T-29.1: markdown index + applicable-row counts beside every score.
+25. T-29.2: glossary entries, CHANGELOG line, index screenshot.
+26. T-30.1: group findings by owning repo from routing tags; rank severity.
+27. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+28. T-30.3: file upstream batch B (capability gaps + routing tags).
+29. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
+30. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
+31. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-35. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+32. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
-36. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
-37. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
+34. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 
