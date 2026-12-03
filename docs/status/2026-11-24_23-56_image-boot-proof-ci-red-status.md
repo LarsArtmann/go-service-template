@@ -206,11 +206,11 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     fresh clone.
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
 22. T-14.1: pre-commit hook story into CONTRIBUTING.
-    ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at 3ebf9be (`scripts/audit-series.py`)
-    ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at 3ebf9be (`scripts/audit-series.py`)
-    ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at 3ebf9be (`scripts/audit-series.py`)
+    ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at df8f708 (`scripts/audit-series.py`)
+    ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at df8f708 (`scripts/audit-series.py`)
+    ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-23. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at 3ebf9be (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
+23. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at df8f708 (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
 24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
 25. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
 26. T-28.3: QC reports 15-21 + cross-report contradiction pass.
