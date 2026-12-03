@@ -119,50 +119,50 @@ routing markers where they were needed for the freshness gate.
 8. Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.
 9. T-19.1: transient systemd unit from the Nix binary, READY in journal.
 10. T-19.2: watchdog pings ×2 intervals, SIGTERM → STOPPING + clean exit.
-11. T-15.1: `cmd/app` CLI wiring test (three verbs registered).
-12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.
-13. T-15.3: views render + version interpolation + `/`-only mount test.
-14. T-25.1: README "service or web app?" routing box + adopter pointers.
-15. T-25.2: POST validation example + rendered-error-shape test.
-16. T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard
+    ~~11. T-15.1: `cmd/app` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+11. T-25.1: README "service or web app?" routing box + adopter pointers.
+12. T-25.2: POST validation example + rendered-error-shape test.
+13. T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard
     contract test.
-17. T-25.4: `pkg/version` vs ldflags decision for `app version` + test.
-18. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).
-19. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).
-20. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.
-21. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
+14. T-25.4: `pkg/version` vs ldflags decision for `app version` + test.
+15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).
+16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).
+17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.
+18. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
     (nix transport not compiled in) — include the proven error + fix options.
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
-22. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).
-23. T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the
+19. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).
+20. T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the
     no-secret option) and prove one image push.
-24. T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.
+21. T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.
     ~~28. T-10.1: dprint.json committed form decision (remote URLs vs bundle) on a~~ done at a2f1f72 (remote-URL form)
     fresh clone.
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
-25. T-14.1: pre-commit hook story into CONTRIBUTING.
-26. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).
-27. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).
-28. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +
+22. T-14.1: pre-commit hook story into CONTRIBUTING.
+23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).
+24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).
+25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-29. Wire T-27.x scripts as a flake check (`checks.audit-series`).
-30. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
-31. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
-32. T-28.3: QC reports 15-21 + cross-report contradiction pass.
-33. T-29.1: markdown index + applicable-row counts beside every score.
-34. T-29.2: glossary entries, CHANGELOG line, index screenshot.
-35. T-30.1: group findings by owning repo from routing tags; rank severity.
-36. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
-37. T-30.3: file upstream batch B (capability gaps + routing tags).
-38. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-39. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-40. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+26. Wire T-27.x scripts as a flake check (`checks.audit-series`).
+27. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
+28. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
+29. T-28.3: QC reports 15-21 + cross-report contradiction pass.
+30. T-29.1: markdown index + applicable-row counts beside every score.
+31. T-29.2: glossary entries, CHANGELOG line, index screenshot.
+32. T-30.1: group findings by owning repo from routing tags; rank severity.
+33. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+34. T-30.3: file upstream batch B (capability gaps + routing tags).
+35. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
+36. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
+37. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-41. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+38. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
-42. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
-43. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+39. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
+40. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 
