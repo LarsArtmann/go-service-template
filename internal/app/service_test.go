@@ -1,0 +1,232 @@
+package app
+
+import (
+	"context"
+	"encoding/json/v2"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
+)
+
+const (
+	// toolchainStamp has the shape cmdguard pkg/version derives from the
+	// VCS settings a plain go build embeds.
+	toolchainStamp = "abc1234-dirty"
+
+	// ldflagsStamp stands in for the flake's -X stamp.
+	ldflagsStamp = "v9.9.9"
+
+	// unbindableAddr fails in net.Listen's port parsing, so no test can ever
+	// bind a real port even if the rejection under test disappears.
+	unbindableAddr = ":99999"
+)
+
+func TestBuildVersion(t *testing.T) {
+	tests := []struct {
+		name      string
+		stamped   string
+		toolchain string
+		want      string
+	}{
+		{
+			name:      "the ldflags stamp wins over a toolchain stamp",
+			stamped:   ldflagsStamp,
+			toolchain: "abc1234",
+			want:      ldflagsStamp,
+		},
+		{
+			name:      "the flake's dirtyRev is a stamp too",
+			stamped:   "abc1234-dirty",
+			toolchain: unstamped,
+			want:      "abc1234-dirty",
+		},
+		{
+			name:      "an empty stamp yields to the toolchain stamp",
+			stamped:   "",
+			toolchain: toolchainStamp,
+			want:      toolchainStamp,
+		},
+		{
+			name:      "the unstamped sentinel yields to the toolchain stamp",
+			stamped:   unstamped,
+			toolchain: toolchainStamp,
+			want:      toolchainStamp,
+		},
+		{
+			name:      "no stamp anywhere reports the sentinel",
+			stamped:   unstamped,
+			toolchain: unstamped,
+			want:      unstamped,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			setStamps(t, tt.stamped, tt.toolchain)
+
+			if got := BuildVersion(); got != tt.want {
+				t.Fatalf("BuildVersion() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestNewService_ReportsOneStampOnEverySurface(t *testing.T) {
+	tests := []struct {
+		name      string
+		stamped   string
+		toolchain string
+		want      string
+	}{
+		{
+			name:      "ldflags-stamped build, as the flake ships it",
+			stamped:   ldflagsStamp,
+			toolchain: unstamped,
+			want:      ldflagsStamp,
+		},
+		{
+			name:      "unstamped build, as a plain go build ships it",
+			stamped:   unstamped,
+			toolchain: toolchainStamp,
+			want:      toolchainStamp,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pinPresetLegs(t)
+			setStamps(t, tt.stamped, tt.toolchain)
+
+			svc, err := newService(&Config{Addr: ":8080", LogLevel: "info"})
+			if err != nil {
+				t.Fatalf("newService() error = %v", err)
+			}
+
+			t.Cleanup(func() { _ = svc.Close() })
+
+			var version struct {
+				Version string `json:"version"`
+			}
+
+			if err := json.Unmarshal([]byte(get(t, svc.Mux, "/version")), &version); err != nil {
+				t.Fatalf("decode GET /version: %v", err)
+			}
+
+			if version.Version != tt.want {
+				t.Errorf("GET /version reports %q, want %q", version.Version, tt.want)
+			}
+
+			var status struct {
+				Status  string `json:"status"`
+				Version string `json:"version"`
+			}
+
+			if err := json.Unmarshal([]byte(get(t, svc.Mux, "/api/status")), &status); err != nil {
+				t.Fatalf("decode GET /api/status: %v", err)
+			}
+
+			if status.Status != "ok" || status.Version != tt.want {
+				t.Errorf("GET /api/status = %+v, want {ok %s}", status, tt.want)
+			}
+
+			if page := get(t, svc.Mux, "/"); !strings.Contains(page, "version "+tt.want+".") {
+				t.Errorf("GET / does not carry the stamp; page:\n%s", page)
+			}
+		})
+	}
+}
+
+func TestNewService_RejectsInvalidLogLevelBeforeRun(t *testing.T) {
+	pinPresetLegs(t)
+
+	svc, err := newService(&Config{Addr: unbindableAddr, LogLevel: "not-a-level"})
+	if err == nil {
+		_ = svc.Close()
+
+		t.Fatal("newService() error = nil, want the log.level_invalid rejection")
+	}
+
+	if !strings.Contains(err.Error(), "log.level_invalid") {
+		t.Fatalf("newService() error = %v, want the log.level_invalid rejection", err)
+	}
+}
+
+// TestServe_RejectsInvalidLogLevelWithoutServing is the rejection path a bad
+// env value takes: Load passes it through and Serve fails before Run.
+func TestServe_RejectsInvalidLogLevelWithoutServing(t *testing.T) {
+	pinPresetLegs(t)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+
+	err := Serve(ctx, &Config{Addr: unbindableAddr, LogLevel: "not-a-level"})
+	if err == nil {
+		t.Fatal("Serve() error = nil, want the log.level_invalid rejection")
+	}
+
+	if !strings.Contains(err.Error(), "log.level_invalid") {
+		t.Fatalf("Serve() error = %v, want the log.level_invalid rejection", err)
+	}
+}
+
+// TestServe_ReturnsTheListenFailure proves Serve reaches Run and hands back
+// the lifecycle error as-is, on an address that can never bind.
+func TestServe_ReturnsTheListenFailure(t *testing.T) {
+	pinPresetLegs(t)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+
+	err := Serve(ctx, &Config{Addr: unbindableAddr, LogLevel: "info"})
+	if err == nil {
+		t.Fatal("Serve() error = nil, want the classified listen failure")
+	}
+
+	if !strings.Contains(err.Error(), "server.listen_failed") {
+		t.Fatalf("Serve() error = %v, want the server.listen_failed classification", err)
+	}
+}
+
+// setStamps overrides both stamps BuildVersion reads for the duration of the
+// test. A go test binary is never VCS-stamped, so without the override the
+// toolchain fallback would be indistinguishable from the "dev" sentinel.
+func setStamps(t *testing.T, stamped, toolchain string) {
+	t.Helper()
+
+	previousStamped, previousToolchain := Version, cgversion.Version
+
+	t.Cleanup(func() { Version, cgversion.Version = previousStamped, previousToolchain })
+
+	Version, cgversion.Version = stamped, toolchain
+}
+
+// pinPresetLegs forces the preset's env-switched legs onto their defaults,
+// so an exported APPKIT_* variable cannot change what the composition root
+// builds.
+func pinPresetLegs(t *testing.T) {
+	t.Helper()
+
+	t.Setenv("APPKIT_OTEL", "off")
+	t.Setenv("APPKIT_REALTIME", "off")
+	t.Setenv("APPKIT_ERRORPAGES", "on")
+	t.Setenv("APPKIT_SECURITY", "none")
+}
+
+// get serves a GET request against mux and returns the 200 body.
+func get(t *testing.T, mux *http.ServeMux, path string) string {
+	t.Helper()
+
+	rec := httptest.NewRecorder()
+
+	mux.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET %s status = %d, want %d; body: %s", path, rec.Code, http.StatusOK, rec.Body.String())
+	}
+
+	return rec.Body.String()
+}

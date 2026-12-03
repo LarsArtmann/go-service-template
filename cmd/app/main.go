@@ -26,7 +26,10 @@ func run(ctx context.Context, args []string) error {
 	cli, err := v5.NewApp(
 		app.Name,
 		app.Short,
-		app.Config{}, //nolint:exhaustruct_v5 // env+defaults fill the rest
+		// Zero by design: app.Config carries no cmdguard flag tags, so the
+		// flag registry registers nothing for it and this copy stays empty.
+		// The handler discards it; app.Load resolves the real config.
+		app.Config{}, //nolint:exhaustruct_v5 // empty on purpose, see above
 		func(cli *v5.CLI[app.Config]) error {
 			serve, err := v5.NewCommand(
 				"serve",
@@ -48,7 +51,7 @@ func run(ctx context.Context, args []string) error {
 
 			return v5.AddCommand(cli, serve)
 		},
-		v5.WithCLIVersion(app.Version),
+		v5.WithCLIVersion(app.BuildVersion()),
 		v5.WithBatteries(), // `version` + `doctor` commands, machine-readable error hints
 	)
 	if err != nil {
@@ -63,4 +66,6 @@ func run(ctx context.Context, args []string) error {
 // serveFlags is empty on purpose: the service reads its settings from env
 // (config.Load precedence flag > env > file > default). Add typed flags here
 // when the CLI needs them — the tag grammar is in the cmdguard skill.
+// A parsed flag reaches the service only when it is forwarded: app.Load must
+// then accept config.Option and the serve handler must pass config.WithValues.
 type serveFlags struct{}

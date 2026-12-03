@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the untested scaffold has tests. `cmd/app` (three verbs
+  registered, `serve` + `version` output), `internal/app` (config load,
+  composition root, version fallback) and `views` (rendered page) are covered
+  race-clean; statement coverage is now `cmd/app` 64.3%, `internal/app` 89.5%,
+  `views` 82.1% (was 0% in all three). To make the root testable, `Serve` now
+  delegates to `newService`, which assembles without binding a port. Plain
+  `go build` binaries report the toolchain's VCS stamp instead of `dev`
+  (`BuildVersion`); ldflags-stamped builds are unchanged.
 - 2026-12-03: the no-Dockerfile posture is enforced, not merely un-generated.
   `.buildflow.yml` elevates BuildFlow's `no-dockerfile` step to a gate error
   (`error_rules: no-dockerfile: [prefer-nix-docker-image]`), so a planted

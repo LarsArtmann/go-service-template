@@ -9,6 +9,7 @@ import (
 
 	"github.com/example/go-service-template/internal/api"
 	"github.com/example/go-service-template/views"
+	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
 	appkit "github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/config"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
@@ -21,10 +22,18 @@ const (
 	Short = "the <name> service (scaffolded from go-service-template)"
 )
 
-// Version is stamped at build time: -ldflags "-X .../internal/app.Version=v1.2.3".
+// unstamped is what Version holds when a build carried no -X stamp. The
+// flake's ldflags fall back to the same value, so it doubles as the
+// "nothing was stamped" signal for BuildVersion.
+const unstamped = "dev"
+
+// Version is the build stamp: -ldflags "-X .../internal/app.Version=v1.2.3"
+// (the flake stamps the git rev). It must keep a constant string initializer:
+// that is the only shape -X can rewrite. User-facing surfaces report
+// BuildVersion, which adds the toolchain stamp for unstamped builds.
 //
 //nolint:gochecknoglobals // ldflags-stamped build version
-var Version = "dev"
+var Version = unstamped
 
 // Config is the service's own settings (NOT the framework's — the preset
 // legs are env-switched, see the preset README grammar table).
@@ -33,33 +42,66 @@ type Config struct {
 	LogLevel string `default:"info"  env:"APP_LOG_LEVEL"`
 }
 
+// BuildVersion is the one version string /version, /api/status, the index
+// page and `app version` report: the ldflags stamp when the build set one,
+// otherwise the stamp the Go toolchain embeds in a plain go build (short
+// git rev, "-dirty" when the tree had uncommitted changes; cmdguard's
+// pkg/version reads it from debug.BuildInfo), otherwise "dev" (go run,
+// go test, and builds without VCS metadata such as Nix).
+func BuildVersion() string {
+	if Version != "" && Version != unstamped {
+		return Version
+	}
+
+	return cgversion.Version
+}
+
 // Load resolves the config through the config module (precedence
-// flag > env > file > default; one Rejection naming every bad field).
-// Add config.WithFile("app.yaml") when the service gains a file layer.
+// flag > env > file > default). Both fields are plain strings, so nothing
+// can be rejected here: an invalid APP_LOG_LEVEL loads verbatim and fails
+// later, in Serve, before any listener binds. No layer is wired beyond env
+// and defaults: add config.WithFile("app.yaml") for a file layer, and give
+// Load a ...config.Option parameter once a cmdguard flag should override
+// env (config.WithValues).
 func Load() (*Config, error) {
 	return config.Load[Config]()
 }
 
-// Serve is the composition root: build the preset spine, register routes,
-// block on Run. Signal handling belongs to the core Run — SIGINT/SIGTERM
-// trigger the full graceful drain (ready-flip → DrainHooks → drain wait →
-// listener close → ShutdownHooks).
+// Serve builds the service (newService) and blocks on Run. Signal handling
+// belongs to the core Run: SIGINT/SIGTERM trigger the full graceful drain
+// (ready-flip → DrainHooks → drain wait → listener close → ShutdownHooks).
 func Serve(ctx context.Context, cfg *Config) error {
-	svc, err := appkitpreset.New(appkitpreset.Config{ //nolint:exhaustruct_v5 // legs stay env-driven
-		Addr:     cfg.Addr,
-		LogLevel: appkit.LogLevel(cfg.LogLevel),
-		Version:  Version,
-	})
+	svc, err := newService(cfg)
 	if err != nil {
-		return fmt.Errorf("build service: %w", err)
+		return err
 	}
 	defer func() { _ = svc.Close() }()
 
-	api.Register(svc.Mux, api.Deps{Version: Version})
+	return svc.Run(ctx) //nolint:wrapcheck // top-level composition root returns the lifecycle error as-is
+}
 
-	if err := views.Mount(svc.Mux, Version); err != nil {
-		return fmt.Errorf("mount views: %w", err)
+// newService assembles the service without starting it: the preset spine,
+// the JSON routes, and the views page, all carrying the same BuildVersion.
+// Nothing binds a port until Run, so tests can drive svc.Mux directly.
+func newService(cfg *Config) (*appkit.Service, error) {
+	version := BuildVersion()
+
+	svc, err := appkitpreset.New(appkitpreset.Config{ //nolint:exhaustruct_v5 // legs stay env-driven
+		Addr:     cfg.Addr,
+		LogLevel: appkit.LogLevel(cfg.LogLevel),
+		Version:  version,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("build service: %w", err)
 	}
 
-	return svc.Run(ctx) //nolint:wrapcheck // top-level composition root returns the lifecycle error as-is
+	api.Register(svc.Mux, api.Deps{Version: version})
+
+	if err := views.Mount(svc.Mux, version); err != nil {
+		_ = svc.Close()
+
+		return nil, fmt.Errorf("mount views: %w", err)
+	}
+
+	return svc, nil
 }
