@@ -206,7 +206,8 @@ no tags); only the manual dispatch has been observed.
   untracked file, the hook stashes those, fixes, and the stash restore
   conflicts (`CONFLICT (add/add)` or `(content)`), the commit fails with
   `error: Error building trees`, the unrelated change ends up staged and the
-  stash is kept. That is why it is not installed in the main checkout, where
+  stash is kept (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133)).
+  That is why it is not installed in the main checkout, where
   the auto-commit daemon commits every ~2 min. Recovery after that failure:
   `git restore --ours --worktree -- <file>`, `git add <file>`,
   `git restore --staged <unrelated-file>`; `git stash pop` is not the remedy.
