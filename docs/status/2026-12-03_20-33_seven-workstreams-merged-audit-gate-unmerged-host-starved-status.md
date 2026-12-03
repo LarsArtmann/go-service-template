@@ -7,29 +7,29 @@
 **Baseline:** master `c77027e`. **Now:** master `d3a737a`, CI green (run
 47171814909). Nothing was pushed by hand; the daemon pushes master.
 
-| Section                              | Count | Headline                                                                                                        |
-| ------------------------------------ | ----- | --------------------------------------------------------------------------------------------------------------- |
-| a) Fully done                        | 9     | rows 7, 8, 9, 14, 15, 25, 26, 27-code, 32; three BuildFlow issues filed                                          |
-| b) Partially done                    | 4     | row 27 (code done, commit unmerged and red), 29, 22 (diagnosed, blocked), docs-command smoke (fixed, not gated) |
-| c) Not started                       | 6     | rows 3, 11, 21 remainder, 24, 28, 30, 33, 34                                                                    |
-| d) Fucked up                         | 5     | truncated FEATURES.md (recovered); red commit `83e10ab`; no local green dev gate; zero subagent output         |
-| e) Improve                           | 9     |                                                                                                                 |
-| f) Next                              | 34    |                                                                                                                 |
-| g) Questions                         | 3     |                                                                                                                 |
+| Section           | Count | Headline                                                                                                        |
+| ----------------- | ----- | --------------------------------------------------------------------------------------------------------------- |
+| a) Fully done     | 9     | rows 7, 8, 9, 14, 15, 25, 26, 27-code, 32; three BuildFlow issues filed                                         |
+| b) Partially done | 4     | row 27 (code done, commit unmerged and red), 29, 22 (diagnosed, blocked), docs-command smoke (fixed, not gated) |
+| c) Not started    | 6     | rows 3, 11, 21 remainder, 24, 28, 30, 33, 34                                                                    |
+| d) Fucked up      | 5     | truncated FEATURES.md (recovered); red commit `83e10ab`; no local green dev gate; zero subagent output          |
+| e) Improve        | 9     |                                                                                                                 |
+| f) Next           | 34    |                                                                                                                 |
+| g) Questions      | 3     |                                                                                                                 |
 
 ## a) Fully done (all on master, CI green on `d3a737a`)
 
-| # | What                                                     | Commit     | Verification                                                                                             |
-| - | -------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| 1 | No-Dockerfile policy is a gate error (`error_rules`)     | `a542a9c`  | planted Dockerfile in a throwaway clone: `buildflow -s no-dockerfile` exit 69, re-proven                 |
-| 2 | `.dockerignore` removed; row 7 does not reproduce        | `a542a9c`  | `git status` clean of the file; docs-gates 10/10 PASS                                                   |
-| 3 | Row 9 refuted (buildflow + golangci-lint are go1.27.4)   | `a542a9c`  | nothing to file; CHANGELOG line                                                                         |
-| 4 | Row 15: tests for `cmd/app`, `internal/app`, `views`     | `955a833`  | race-clean; coverage `cmd/app` 64.3%, `internal/app` 89.5%, `views` 82.1% (was 0%); `golangci-lint` 0 issues |
-| 5 | Row 25/25.1: `POST /api/examples` (validated), ETag on `/api/status`, README routing table | `280805d` | `-tags events` build/vet/test green; `internal/events` 75%; lint 0 issues with and without the tag      |
-| 6 | Row 26: series errata + provenance headers + markdown index | `6933b91` | all 21 reports carry `Consumer HEAD`; 0 `rg -r` typos left                                              |
-| 7 | Row 32 + 14: living docs for smoke scripts, publish, hook; smoke inventory | `7f6bc83`, `2fed6c3`, `4cc1c1d` | `scripts/docs-command-smoke.sh --self-test` clean (was red on master: `systemd-run`); its flake check builds |
-| 8 | BuildFlow issues filed                                  | -          | [#133](https://github.com/LarsArtmann/BuildFlow/issues/133) hook stash-pop conflict, [#134](https://github.com/LarsArtmann/BuildFlow/issues/134) command-coverage in consumer repos, [#135](https://github.com/LarsArtmann/BuildFlow/issues/135) cross-ref `path:line`; drafts in `docs/drafts/` |
-| 9 | Three status reports annotated for the closed test items | `cfe91a4`  | docs-gates PASS after the strike fix                                                                     |
+| # | What                                                                                       | Commit                          | Verification                                                                                                                                                                                                                                                                                     |
+| - | ------------------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 | No-Dockerfile policy is a gate error (`error_rules`)                                       | `a542a9c`                       | planted Dockerfile in a throwaway clone: `buildflow -s no-dockerfile` exit 69, re-proven                                                                                                                                                                                                         |
+| 2 | `.dockerignore` removed; row 7 does not reproduce                                          | `a542a9c`                       | `git status` clean of the file; docs-gates 10/10 PASS                                                                                                                                                                                                                                            |
+| 3 | Row 9 refuted (buildflow + golangci-lint are go1.27.4)                                     | `a542a9c`                       | nothing to file; CHANGELOG line                                                                                                                                                                                                                                                                  |
+| 4 | Row 15: tests for `cmd/app`, `internal/app`, `views`                                       | `955a833`                       | race-clean; coverage `cmd/app` 64.3%, `internal/app` 89.5%, `views` 82.1% (was 0%); `golangci-lint` 0 issues                                                                                                                                                                                     |
+| 5 | Row 25/25.1: `POST /api/examples` (validated), ETag on `/api/status`, README routing table | `280805d`                       | `-tags events` build/vet/test green; `internal/events` 75%; lint 0 issues with and without the tag                                                                                                                                                                                               |
+| 6 | Row 26: series errata + provenance headers + markdown index                                | `6933b91`                       | all 21 reports carry `Consumer HEAD`; 0 `rg -r` typos left                                                                                                                                                                                                                                       |
+| 7 | Row 32 + 14: living docs for smoke scripts, publish, hook; smoke inventory                 | `7f6bc83`, `2fed6c3`, `4cc1c1d` | `scripts/docs-command-smoke.sh --self-test` clean (was red on master: `systemd-run`); its flake check builds                                                                                                                                                                                     |
+| 8 | BuildFlow issues filed                                                                     | -                               | [#133](https://github.com/LarsArtmann/BuildFlow/issues/133) hook stash-pop conflict, [#134](https://github.com/LarsArtmann/BuildFlow/issues/134) command-coverage in consumer repos, [#135](https://github.com/LarsArtmann/BuildFlow/issues/135) cross-ref `path:line`; drafts in `docs/drafts/` |
+| 9 | Three status reports annotated for the closed test items                                   | `cfe91a4`                       | docs-gates PASS after the strike fix                                                                                                                                                                                                                                                             |
 
 Per-commit verification actually run: `go build/vet/test -race`, `golangci-lint`,
 `docs-gates run .`, `dprint-format` on every worktree commit; `nix build
@@ -134,8 +134,8 @@ removal of merged worktrees, a closing pass over `docs/review/libs/index.html`.
 1. Fix the T-27 annotations in `wt/misc` (three reports, `~~item~~ done at 83e10ab (...)`), `dprint-format`, `docs-gates run .`, rebase, `git merge --ff-only wt/misc` in the main checkout. Closes row 27.
 2. Run `buildflow --build-mode dev` on master when the 15-minute load is below ~30 and record the result in the closing report.
 3. Add `docs-command-smoke` and `audit-series` flake checks to CI's `nix-image` job (e5).
-4. Post the row 22 diagnosis as a comment on Dependabot PR #2 (terse, no footer).
-5. Decide the Dependabot policy (e4) and apply it to `dependabot.yml`.
+4. Post the row 22 diagnosis as a comment on Dependabot PR #2 (terse, no footer). Routed: TODO_LIST row 35.
+5. Decide the Dependabot policy (e4) and apply it to `dependabot.yml`. Routed: TODO_LIST row 36.
 6. Row 28: QC of the 21 reports with at most 3 read-only agents once flash is back (22:23) or on another model; re-verify 10 citations per report, recount scores (the new gate already recounts), cross-report contradiction pass.
 7. Row 30: group the `[LIB-UPSTREAM]` and `[PRESET-UPSTREAM]` findings by owning repo, verify each at HEAD, draft and file in batches (go-appkit #84/#85 exist; check for fixes before re-filing).
 8. Row 25.2: check the cmdguard skill for a describe surface; write the test or purge the row.
@@ -147,8 +147,8 @@ removal of merged worktrees, a closing pass over `docs/review/libs/index.html`.
 14. Row 21: `buildflow upgrade` after the binary freshness warning clears; `--profile-io` run; lychee token decision; APP_LOG_LEVEL validation (invalid value fails late in Serve, see `internal/app/service.go` `Load` comment).
 15. Row 21: state DB 1.23 GB; VACUUM when no BuildFlow process runs (not mine alone to decide).
 16. Row 3: darwin build of `nix flake check` on a macOS host.
-17. Rows 33/34 as written.
-18. Shrink AGENTS.md to the 220-line bar (e2).
+17. TODO_LIST rows 33 and 34 as written.
+18. Shrink AGENTS.md to the 220-line bar (e2). Routed: TODO_LIST row 37.
 19. FEATURES count by script (e6); annotation example in CONTRIBUTING (e7).
 20. Errata notes for the 16 stale line citations (e8).
 21. `internal/app`: `BuildVersion` falls back to the toolchain VCS stamp; confirm the systemd unit and the image still show the ldflags stamp only (image smoke asserts the exact rev; re-run after the next image build).
