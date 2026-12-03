@@ -149,9 +149,9 @@ five docs-gates runs this session were 10/10 PASS.
 12. T-24.2: DashboardOptions passthrough (+ embedded SDK test)
 13. T-24.3: HubOptions + settle the SSE/WriteTimeout pairing
 14. Flip probe.sh POST /healthz expectation to 405 once the method-guard passthrough lands
-    ~~15. T-27.1: score reconciliation script (inventory vs score tables)~~ ~~done 2026-12-03 in scripts/audit-series.py (flake check checks.<system>.audit-series)~~
-    ~~16. T-27.2: citation sweep over the ~1,116 path:line tokens~~ ~~done 2026-12-03 in scripts/audit-series.py, in-repo paths only: upstream-qualified tokens are out of scope; stale ranges are notes~~
-    ~~17. T-27.3: verify-block conformance lints (the rg trap class becomes mechanical)~~ ~~done 2026-12-03 in scripts/audit-series.py (flake check checks.<system>.audit-series)~~
+    ~~ 15. T-27.1: score reconciliation script (inventory vs score tables)~~ done at 3ebf9be (`scripts/audit-series.py`)
+    ~~ 16. T-27.2: citation sweep over the ~1,116 path:line tokens~~ done at 3ebf9be (`scripts/audit-series.py`)
+    ~~ 17. T-27.3: verify-block conformance lints (the rg trap class becomes mechanical)~~ done at 3ebf9be (`scripts/audit-series.py`)
 15. T-28.1-T-28.3: independent QC batches over all 21 reports <!-- fresh:skip: routed to TODO_LIST row 28 -->
 16. T-29.1: markdown index from report headers + applicable-row counts
 17. T-29.2: glossary entries + CHANGELOG line + screenshot

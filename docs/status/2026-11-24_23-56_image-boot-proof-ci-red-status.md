@@ -206,28 +206,28 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     fresh clone.
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
 22. T-14.1: pre-commit hook story into CONTRIBUTING.
-    ~~23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ ~~done 2026-12-03 in scripts/audit-series.py (flake check checks.<system>.audit-series)~~
-    ~~24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ ~~done 2026-12-03 in scripts/audit-series.py, in-repo paths only: upstream-qualified tokens are out of scope; stale ranges are notes~~
-    ~~25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ ~~done 2026-12-03 in scripts/audit-series.py (flake check checks.<system>.audit-series)~~
+    ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at 3ebf9be (`scripts/audit-series.py`)
+    ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at 3ebf9be (`scripts/audit-series.py`)
+    ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at 3ebf9be (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-    ~~26. Wire T-27.x scripts as a flake check (`checks.audit-series`).~~ done 2026-12-03 (flake.nix, checks.<system>.audit-series)
-23. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
-24. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
-25. T-28.3: QC reports 15-21 + cross-report contradiction pass.
-26. T-29.1: markdown index + applicable-row counts beside every score.
-27. T-29.2: glossary entries, CHANGELOG line, index screenshot.
-28. T-30.1: group findings by owning repo from routing tags; rank severity.
-29. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
-30. T-30.3: file upstream batch B (capability gaps + routing tags).
-31. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-32. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-33. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+23. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at 3ebf9be (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
+24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).
+25. T-28.2: QC reports 8-14. <!-- fresh:skip: routed to TODO_LIST row 28 -->
+26. T-28.3: QC reports 15-21 + cross-report contradiction pass.
+27. T-29.1: markdown index + applicable-row counts beside every score.
+28. T-29.2: glossary entries, CHANGELOG line, index screenshot.
+29. T-30.1: group findings by owning repo from routing tags; rank severity.
+30. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+31. T-30.3: file upstream batch B (capability gaps + routing tags).
+32. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
+33. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
+34. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-34. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+35. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
-35. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
-36. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+36. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).
+37. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 
