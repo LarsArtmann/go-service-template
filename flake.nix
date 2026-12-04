@@ -99,19 +99,16 @@
                     nativeBuildInputs = [ pkgs.systemd ];
                   }
                   ''
-                    # systemd-analyze mkdirs /run/systemd even for offline
-                    # verify (XDG_RUNTIME_DIR covers only the user scope), and
-                    # the build sandbox has no /run. So the system unit is
-                    # verified under --root: a minimal rootfs whose unit tree
-                    # is the systemd package's own (real target units), and
-                    # whose /run stays inside the root. The user unit verifies
-                    # natively: --user scope rides XDG_RUNTIME_DIR.
+                    # systemd-analyze's SYSTEM-scope verify mkdirs /run/systemd
+                    # unconditionally (no env or --root override) and the build
+                    # sandbox has no /run, so this check pins the USER unit —
+                    # the one a bare `--user verify` refuses to even parse
+                    # right when it carries the system unit's DynamicUser=.
+                    # The system unit's verify is the host-side command
+                    # documented in README (proven on systemd 262 with the
+                    # binary at the shipped ExecStart path).
                     export XDG_RUNTIME_DIR=$TMPDIR
-                    mkdir -p rootfs/etc/systemd/system rootfs/run/systemd rootfs/usr/lib
-                    ln -s ${pkgs.systemd}/lib/systemd rootfs/usr/lib/systemd
-                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app.service} > rootfs/etc/systemd/system/app.service
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
-                    systemd-analyze --root=$PWD/rootfs verify /etc/systemd/system/app.service
                     systemd-analyze --user verify ./user.service
                     touch $out
                   '';
