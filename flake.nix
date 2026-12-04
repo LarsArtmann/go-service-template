@@ -99,6 +99,10 @@
                     nativeBuildInputs = [ pkgs.systemd ];
                   }
                   ''
+                    # systemd-analyze mkdirs its runtime dir even for offline
+                    # verify; the build sandbox has no /run.
+                    export XDG_RUNTIME_DIR=$TMPDIR
+                    mkdir -p /run/systemd
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app.service} > system.service
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
                     systemd-analyze verify ./system.service
