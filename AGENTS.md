@@ -148,8 +148,10 @@ Decision, asserted posture and reopen conditions: ADR 0001 in
 watchdog) pairs with the preset's sd_notify spine for bare-metal/systemd
 hosts; its sibling `systemd/app-user.service` is the same contract for the
 systemd USER manager (no `User=`/`DynamicUser=` — a user manager refuses
-them, `WantedBy=default.target`), syntax-verified for both by the
-`checks.<system>.systemd-unit-verify` flake check. Inside the OCI container
+them, `WantedBy=default.target`), user-verified by the
+`checks.<system>.systemd-unit-verify` flake check (the system unit has no
+sandbox gate: system-scope verify mkdirs `/run`, absent in the build
+sandbox; proven host-side on systemd 262). Inside the OCI container
 there is no systemd — the preset detects the missing `NOTIFY_SOCKET` and the
 sd_notify calls degrade to no-ops, so the same binary runs in both without
 flags. Pick one path per deploy target; they are not layered.

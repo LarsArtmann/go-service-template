@@ -60,25 +60,25 @@ merge bar is CI plus the dev gate either way.
 
 ## What's inside
 
-| Path                 | What it carries                                                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                            |
-| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string                                |
-| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors                               |
-| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                                                      |
-| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                      |
-| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                 |
-| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                              |
-| `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR) |
+| Path                 | What it carries                                                                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                                                                                                                                                    |
+| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string                                                                                                                                                        |
+| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors                                                                                                                                                       |
+| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                                                                                                                                                                              |
+| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                                                                                                                                              |
+| `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                                                                                                                                         |
+| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                                                                                                                                                      |
+| `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR)                                                                                                                         |
 | `systemd/`           | `Type=notify` + `WatchdogSec` units for both systemd managers: `app.service` (system: `DynamicUser` + hardening) and `app-user.service` (user manager: no `User=`/`DynamicUser=`, `WantedBy=default.target`) — both pair with the preset's sd_notify spine |
-| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate)  |
-| `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                          |
-| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                |
-| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                             |
-| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                                                                       |
-| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour                                                            |
-| `SECURITY.md`        | Private vulnerability reporting path                                                                                               |
-| `LICENSE`            | PROPRIETARY (fleet posture)                                                                                                        |
+| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate)                                                                                                                          |
+| `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                                                                                                                                                  |
+| `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                                                                                                                                        |
+| `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                                                                                                                                                     |
+| `ROADMAP.md`         | Long-term direction and raw ideas, not tasks                                                                                                                                                                                                               |
+| `CONTRIBUTING.md`    | Owner workflow + the dogfood contract every scaffold change must honour                                                                                                                                                                                    |
+| `SECURITY.md`        | Private vulnerability reporting path                                                                                                                                                                                                                       |
+| `LICENSE`            | PROPRIETARY (fleet posture)                                                                                                                                                                                                                                |
 
 ### Service or web app? Where each piece goes
 

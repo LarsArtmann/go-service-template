@@ -17,13 +17,16 @@ All notable changes to this project are documented in this file.
   against a real user manager with its transient unit. The remaining
   hardening (`NoNewPrivileges`, `ProtectSystem=strict`,
   `ProtectHome=read-only`, `PrivateTmp`) is the part of the system unit's
-  set that is valid under a user manager. A new Linux flake check,
-  `checks.<system>.systemd-unit-verify`, verifies BOTH units on every `nix
-  flake check` (ExecStart is rewritten to the flake-built binary: a bare
-  template unit fails verify on the missing executable, system and user
-  alike — the shipped-file verify is documented in README with that
-  caveat). Neither shipped unit has ever been installed and booted (system
-  unit needs root, user unit an adopter install); FEATURES keeps both rows
+  set that is valid under a user manager. The user unit's verify is also a
+  gate: a new Linux flake check, `checks.<system>.systemd-unit-verify`, runs
+  `systemd-analyze --user verify` on every `nix flake check` with ExecStart
+  rewritten to the flake-built binary (a bare template unit fails verify on
+  the missing executable, system and user alike — the shipped-file verify is
+  documented in README with that caveat). The system unit has no sandbox
+  gate: system-scope verify mkdirs `/run` unconditionally and the build
+  sandbox has none; its verify was proven host-side on systemd 262.
+  Neither shipped unit has ever been installed and booted (system unit
+  needs root, user unit an adopter install); FEATURES keeps both rows
   PARTIALLY_FUNCTIONAL.
 - 2026-12-03: the appkit core/cqrs pins moved ahead of the preset tag
   (owner task T63, item 34): `go-appkit` v0.12.0 → v0.13.1 and
