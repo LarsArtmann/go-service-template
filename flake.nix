@@ -101,12 +101,12 @@
                   ''
                     # systemd-analyze's SYSTEM-scope verify mkdirs /run/systemd
                     # unconditionally (no env or --root override) and the build
-                    # sandbox has no /run, so this check pins the USER unit —
-                    # the one a bare `--user verify` refuses to even parse
-                    # right when it carries the system unit's DynamicUser=.
-                    # The system unit's verify is the host-side command
-                    # documented in README (proven on systemd 262 with the
-                    # binary at the shipped ExecStart path).
+                    # sandbox has no /run, so this check pins the USER unit (the
+                    # task's gate: `systemd-analyze --user verify` passes); the
+                    # system unit's verify was proven host-side on systemd 262.
+                    # ExecStart is rewritten to the flake-built binary: the shipped
+                    # %h/.local/bin target exists only after an adopter install, and
+                    # a bare template unit fails verify on the missing executable.
                     export XDG_RUNTIME_DIR=$TMPDIR
                     # Offline verify still resolves the user unit's dependency
                     # targets (basic.target/default.target); the sandbox has
