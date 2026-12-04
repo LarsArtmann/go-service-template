@@ -108,6 +108,13 @@
                     # documented in README (proven on systemd 262 with the
                     # binary at the shipped ExecStart path).
                     export XDG_RUNTIME_DIR=$TMPDIR
+                    # Offline verify still resolves the user unit's dependency
+                    # targets (basic.target/default.target); the sandbox has
+                    # no /usr/lib/systemd/user, so the systemd package's own
+                    # user-unit tree supplies them.
+                    export XDG_CONFIG_HOME=$TMPDIR/config
+                    mkdir -p $XDG_CONFIG_HOME/systemd
+                    ln -s ${pkgs.systemd}/lib/systemd/user $XDG_CONFIG_HOME/systemd/user
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
                     systemd-analyze --user verify ./user.service
                     touch $out
