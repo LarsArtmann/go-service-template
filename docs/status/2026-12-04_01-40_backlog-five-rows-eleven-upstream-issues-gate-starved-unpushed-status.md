@@ -101,9 +101,9 @@ Row 3 (a darwin `nix flake check` build needs a macOS host) and row 34
 
 ## f) Next
 
-1. Push master (or restart the auto-git daemon) and read the CI run that
-   covers `b8464d3: the new`docs-command-smoke`+`audit-series` CI step
-   has never run on a runner. Routed: TODO_LIST row 21.
+1. Once master is pushed (owner question 1), read the CI run that covers
+   it: the new `docs-command-smoke` + `audit-series` CI step has never run
+   on a runner. <!-- fresh:skip: owner question 1 -->
 2. Row 30: verify and file the remaining `open` rows of
    `docs/review/UPSTREAM_INTAKE.md`, batched per repo.
 3. Row 21: lychee install, `--profile-io` run, state DB, `buildflow

@@ -25,8 +25,8 @@ lives in exactly one doc; `docs-gates run .` is the gate over all of it.
 | Component                   | Value                                                                                                                                                                                                              |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Template source             | github.com/LarsArtmann/go-service-template                                                                                                                                                                         |
-| Generated                   | 2026-11-21                                                                                                                                                                                                         |
-| go-appkit preset            | v0.1.1 (core v0.12.0, httpx v0.2.0, cqrs v0.9.0, config v0.1.1)                                                                                                                                                    |
+| Generated                   | 2026-12-03                                                                                                                                                                                                         |
+| go-appkit preset            | v0.1.1 (core v0.13.1, httpx v0.2.0, cqrs v0.10.0, config v0.1.1)                                                                                                                                                   |
 | cmdguard                    | v5.1.0                                                                                                                                                                                                             |
 | templ (runtime + generator) | v0.3.1100 (the fleet-migrated pairing: templ-components v1.27.2 + go-health-dashboard v0.13.3; cmdguard v5.1.0 requires ≥ v0.3.1100); the generator is pinned to the same version by the `go.mod` `tool` directive |
 | Go floor                    | 1.27.4                                                                                                                                                                                                             |
@@ -37,10 +37,13 @@ SIGTERM graceful-stop). An appkit adopter refreshing from the template
 re-clones rather than merging — the template is a starting point, not a
 shared module.
 
-**Posture-only changes do NOT bump this stamp.** Docs, CI, flake packaging and
-the Dockerfile→Nix-OCI migration changed the repo without moving the appkit
-pins, so `Generated` still reads 2026-11-21. The ritual exists to make
-dependency drift loud, not to date-stamp every commit.
+**Posture-only changes do NOT bump this stamp.** Docs, CI, flake packaging
+and the Dockerfile→Nix-OCI migration changed the repo without moving the
+appkit pins. The 2026-12-03 core/cqrs train (v0.13.1 / v0.10.0, owner task
+T63) bumped the stamp WITHOUT a preset tag — preset stayed v0.1.1 and the
+bump compiled additive (core v0.13.1 has no Go source delta over v0.13.0);
+the full tuple refresh (preset + security) is still TODO row 22. The ritual
+exists to make dependency drift loud, not to date-stamp every commit.
 
 ## Fleet library audits (2026-11-23)
 
@@ -143,13 +146,17 @@ Decision, asserted posture and reopen conditions: ADR 0001 in
 
 **systemd vs container deploy paths.** `systemd/app.service` (`Type=notify` +
 watchdog) pairs with the preset's sd_notify spine for bare-metal/systemd
-hosts. Inside the OCI container there is no systemd — the preset detects the
-missing `NOTIFY_SOCKET` and the sd_notify calls degrade to no-ops, so the
-same binary runs in both without flags. Pick one path per deploy target;
-they are not layered. `scripts/systemd-smoke.sh` proves the unit's notify
-contract (READY before the first request, watchdog pings, STOPPING, five
-drain phases) as a transient user unit; the shipped unit file itself has
-never booted as a system unit (that needs root).
+hosts; its sibling `systemd/app-user.service` is the same contract for the
+systemd USER manager (no `User=`/`DynamicUser=` — a user manager refuses
+them, `WantedBy=default.target`), syntax-verified for both by the
+`checks.<system>.systemd-unit-verify` flake check. Inside the OCI container
+there is no systemd — the preset detects the missing `NOTIFY_SOCKET` and the
+sd_notify calls degrade to no-ops, so the same binary runs in both without
+flags. Pick one path per deploy target; they are not layered.
+`scripts/systemd-smoke.sh` proves the notify contract (READY before the
+first request, watchdog pings, STOPPING, five drain phases) as a transient
+user unit; neither shipped unit file has ever booted as an installed unit
+(the system unit needs root, the user unit an adopter install).
 
 **Publishing.** `.github/workflows/image-push.yml` runs on a `v*` tag or on
 `gh workflow run image-push.yml`, never on a plain push. It runs
