@@ -6,6 +6,40 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: `systemd/app-user.service` ships the user-manager half of the
+  deploy path (owner task T63, item 35 of lead-engine's always-on research).
+  It is the system unit minus what a user manager refuses — no `User=`/`DynamicUser=`
+  (`systemd-analyze --user verify` on the shipped system unit answers
+  "DynamicUser= enabled for user unit … Refusing.", reproduced on systemd
+  262), no `After=/Wants=network-online.target` (not a user-manager target),
+  `WantedBy=default.target` — and keeps the same `Type=notify` +
+  `WatchdogSec=30s` contract that `scripts/systemd-smoke.sh` already proves
+  against a real user manager with its transient unit. The remaining
+  hardening (`NoNewPrivileges`, `ProtectSystem=strict`,
+  `ProtectHome=read-only`, `PrivateTmp`) is the part of the system unit's
+  set that is valid under a user manager. A new Linux flake check,
+  `checks.<system>.systemd-unit-verify`, verifies BOTH units on every `nix
+  flake check` (ExecStart is rewritten to the flake-built binary: a bare
+  template unit fails verify on the missing executable, system and user
+  alike — the shipped-file verify is documented in README with that
+  caveat). Neither shipped unit has ever been installed and booted (system
+  unit needs root, user unit an adopter install); FEATURES keeps both rows
+  PARTIALLY_FUNCTIONAL.
+- 2026-12-03: the appkit core/cqrs pins moved ahead of the preset tag
+  (owner task T63, item 34): `go-appkit` v0.12.0 → v0.13.1 and
+  `go-appkit/cqrs` v0.9.0 → v0.10.0 — the named targets; cqrs v0.11.0
+  exists since 2026-12-03 (default-on command/query audit trail) and stays
+  for the next train. No consumer code changed: core v0.13.1 carries zero
+  Go source changes over v0.13.0 (its delta is the `go 1.27` floor reset
+  plus repo infra; v0.13.0's listener-injection and log-handler seams are
+  additive), and cqrs v0.10.0's dependency sweep rides transitively
+  (go-cqrs-lite `metaengine` → v4.26.0, `sqliteengine` → v4.9.1 — the
+  EnforceCap deadlock fix — `system` → v4.19.0, `id` → v4.7.5). The preset
+  stays v0.1.1 (v0.1.2 is not tagged yet; TODO row 22's tuple refresh stays
+  blocked on it), templ stays v0.3.1100 (`go tool templ generate`: zero
+  drift), the `go` floor stays 1.27.4, `vendorHash.nix` recomputed. Gates:
+  build/vet/race green, `-tags events` vet green, `go mod tidy -diff`
+  empty, `go mod verify` clean, AGENTS stamp bumped, dogfood probe green.
 - 2026-12-03: the library audit series is normalized: one H1 shape for all
   21 reports, a flip trigger on every ABSENT / GRAPH-ONLY verdict and NOT-NOW
   gap (38 bullets in the errata sections), and the audit vocabulary in
