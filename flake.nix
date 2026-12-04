@@ -85,6 +85,27 @@
                     touch $out
                   '';
 
+              # The systemd units are template artifacts, but their syntax
+              # must not rot: verify the system unit against the system
+              # manager's rules and the user unit against the user manager's
+              # (which refuses DynamicUser= — the reason the variant exists).
+              # ExecStart is rewritten to the flake-built binary for the
+              # check: the shipped /usr/local/bin and %h/.local/bin targets
+              # exist only after an adopter's install, and a bare template
+              # fails verify on the missing executable (systemd 262).
+              systemdUnitVerify =
+                pkgs.runCommand "systemd-unit-verify"
+                  {
+                    nativeBuildInputs = [ pkgs.systemd ];
+                  }
+                  ''
+                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app.service} > system.service
+                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
+                    systemd-analyze verify ./system.service
+                    systemd-analyze --user verify ./user.service
+                    touch $out
+                  '';
+
               # The library audit series under docs/review/libs/ is a set of
               # snapshots nobody rewrites, so its internal consistency needs a
               # mechanical gate: report count, provenance headers, every score
