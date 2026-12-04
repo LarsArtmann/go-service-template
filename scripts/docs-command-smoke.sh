@@ -118,6 +118,7 @@ classified NEEDS_RUNTIME "nix run .#app-image-push"
 classified NEEDS_RUNTIME "gh workflow run image-push.yml"   # also needs a pushed commit
 classified NEEDS_RUNTIME "systemd-run"
 classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
+classified NEEDS_RUNTIME "systemd-analyze --user verify"   # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
 
 if [ "$failures" -eq 0 ]; then
 	note "docs-command smoke: clean"
