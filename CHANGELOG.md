@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-04: the `nix-image` CI job builds the packaged OCI image into its
+  own `smoke-archive` link. The docs and audit-series step added on
+  2026-12-03 ran a second `nix build`, which re-pointed the shared `result`
+  symlink, so the boot/probe/drain step failed with
+  `archive not found: result/layout` (run 47264562905). Green since
+  `6053ea7` (run 47268620656).
+
 ### Changed
 
 - 2026-12-03: `systemd/app-user.service` ships the user-manager half of the

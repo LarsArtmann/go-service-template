@@ -2,6 +2,13 @@
 
 # Status 2026-12-04 01:40 — backlog cleared to five rows, eleven upstream issues filed, dev gate starved and master unpushed
 
+> **Annotation 2026-12-04 07:42 (superseded in part):** master was pushed at
+> 05:10 CET (`d3a737a`..`a69bfd9`) and the "no CI run" and "unpushed" claims
+> below no longer hold. CI run 47264562905 was red in `nix-image` (the new
+> docs-checks step re-pointed `result`, dropping the OCI layout); fixed in
+> `6053ea7`, green in run 47268620656 and again on `326fbf9` (47283060027).
+> Current state: `docs/status/2026-12-04_07-42_master-pushed-ci-docs-step-regression-fixed-status.md`.
+
 **Scope:** this session only (21:38-01:40 CET), continuing from
 `docs/status/2026-12-03_20-33_seven-workstreams-merged-audit-gate-unmerged-host-starved-status.md`.
 **Baseline:** master `b9f8f8d`. **Now:** master `b8464d3` (last own commit `524a267`), 32 own and daemon commits
