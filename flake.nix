@@ -132,8 +132,8 @@
               { docs-command-smoke = docsCommandSmoke; }
               { audit-series = auditSeries; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-              { systemd-unit-verify = systemdUnitVerify; }
-              # The daemonless half of the image smoke: turn the nix2container
+                systemd-unit-verify = systemdUnitVerify;
+                # The daemonless half of the image smoke: turn the nix2container
                 # spec into an OCI layout that scripts/image-smoke.sh loads
                 # (as is under podman, converted to a docker archive under
                 # docker). Booting needs a daemon, so it happens in CI and
