@@ -114,7 +114,7 @@
                     # user-unit tree supplies them.
                     export XDG_CONFIG_HOME=$TMPDIR/config
                     mkdir -p $XDG_CONFIG_HOME/systemd
-                    ln -s ${pkgs.systemd}/lib/systemd/user $XDG_CONFIG_HOME/systemd/user
+                    ln -s ${pkgs.systemd}/example/systemd/user $XDG_CONFIG_HOME/systemd/user
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
                     systemd-analyze --user verify ./user.service
                     touch $out
