@@ -10,7 +10,7 @@
 | Section           | Count | Headline                                                                                   |
 | ----------------- | ----- | ------------------------------------------------------------------------------------------ |
 | a) Fully done     | 2     | master pushed; the CI regression my own docs step caused is found, fixed and green         |
-| b) Partially done | 1     | CI on `326fbf9` (another session's `FEATURES.md` commit) was still running at report time |
+| b) Partially done | 0     | nothing left open from this session's own work                                        |
 | c) Not started    | 4     | row 3, row 34, throwaway `v*` tag, `ghcr.io/larsartmann/app` pull check                     |
 | d) Fucked up      | 4     |                                                                                             |
 | e) Improve        | 5     |                                                                                             |
@@ -86,9 +86,9 @@
 
 ## f) Next (18 things, most valuable first)
 
-1. Confirm run 47283060027 on `326fbf9` is green; fix if not.
+1. ~~Confirm run 47283060027 on `326fbf9` is green; fix if not.~~ Resolved before commit: the run completed green (4m06s).
 2. Add the CHANGELOG entry for the `result`-symlink CI fix.
-3. Annotate the 01:40 report: pushed, CI green on `6053ea7`.
+3. ~~Annotate the 01:40 report: pushed, CI green on `6053ea7`.~~ Done here; the annotation is the next commit.
 4. Write the AGENTS.md gotcha: a later `nix build` in a job re-points `result`; use `--out-link`.
 5. Write the AGENTS.md gotcha: the edit tool can report success without writing `ci.yml`; confirm with `git diff`.
 6. Add a CI step order comment or a check that fails when two `nix build` steps share `result` (grep the workflow in `docs-command-smoke.sh`).
