@@ -1,0 +1,30 @@
+[Unit]
+Description=the <name> service (go-appkit preset spine, user manager)
+# The system unit waits for network-online.target; the user manager has no
+# such target, so a user unit simply starts with the session.
+
+[Service]
+Type=notify
+# Install the binary where you can execute it (e.g. `nix build .#app` and
+# copy result/bin/app, or a static build) and point ExecStart at it.
+ExecStart=%h/.local/bin/app serve
+Environment=APP_ADDR=:8080
+# The appkit/systemd module sends READY=1 post-listen, STOPPING=1 at drain
+# start, and keeps the watchdog at WatchdogSec/2 — Type=notify + this value
+# complete the contract. systemd pulls the service on failure; appkit's
+# classified exit codes (errorfamily.HandleError) keep journalctl honest.
+# The same sd_notify contract the system unit ships, proven by
+# scripts/systemd-smoke.sh — which runs the app as a transient user unit
+# because a user manager refuses the system unit's DynamicUser=.
+WatchdogSec=30s
+Restart=on-failure
+# User manager posture: the process runs as the calling user — no User=, no
+# DynamicUser= (both unsupported here). The remaining hardening is the part
+# of the system unit's set that is valid under a user manager.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
