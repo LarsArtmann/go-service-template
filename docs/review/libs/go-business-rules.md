@@ -1,4 +1,4 @@
-# go-business-rules — utilization review (go-service-template)
+# go-business-rules: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,3 +106,6 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Gap 1 (routing signpost) is implemented since 2026-12-03: `README.md` routes adopters with business rules to go-business-rules.
+- Flip trigger: a cloned service grows domain types whose outcomes need severity-graded rules, checked at the next appkit preset train or when that first domain appears.
+- Flip trigger: go-appkit ever grows a validation leg a build-tag-gated rules skeleton could gate on, checked at the next appkit preset train or when that leg lands.
+- Flip trigger: the cqrs flip conditions fire (severity-tier outcomes, rules as data, validation-run audit as events) with adapters/cqrslite published, checked at the next appkit preset train or when any of them lands.

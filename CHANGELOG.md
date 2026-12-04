@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-03: the library audit series is normalized: one H1 shape for all
+  21 reports, a flip trigger on every ABSENT / GRAPH-ONLY verdict and NOT-NOW
+  gap (38 bullets in the errata sections), and the audit vocabulary in
+  `docs/DOMAIN_LANGUAGE.md`.
 - 2026-12-03: seven more upstream findings filed after verification at each
   owning repo's HEAD: templ-components
   [#106](https://github.com/LarsArtmann/templ-components/issues/106),

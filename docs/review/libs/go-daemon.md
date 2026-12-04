@@ -1,4 +1,4 @@
-# go-daemon — utilization review (go-service-template)
+# go-daemon: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,3 +111,7 @@ find /home/lars/projects/go-daemon -name go.mod -not -path '*/.git/*'
 | Module path                      | In template graph                             | How used                                                                 | Latest tag | Note                                                                                                                                                                                 |
 | -------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | github.com/LarsArtmann/go-daemon | No (absent from direct, indirect, and go.sum) | Not used; deployment posture owned by systemd/app.service + preset spine | v0.4.0     | Single module: the only go.mod in the repo is the root one; downstream deps (go-codec, go-flightrecorder, go-sse/sseparse, coreos/go-systemd/v22) are separate repos, not submodules |
+
+## Errata (QC pass 2026-12-03)
+
+- Flip trigger: a cloned service takes the standalone unix-socket daemon shape its 8 fleet consumers have, checked at the next appkit preset train or when that daemon-shaped adopter lands.

@@ -150,19 +150,19 @@ routing markers where they were needed for the freshness gate.
     ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
 21. T-29.1: markdown index + applicable-row counts beside every score.
-22. T-29.2: glossary entries, CHANGELOG line, index screenshot.
-23. T-30.1: group findings by owning repo from routing tags; rank severity.
-24. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
-25. T-30.3: file upstream batch B (capability gaps + routing tags).
-26. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-27. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-28. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+    ~~22. T-29.2: glossary entries, CHANGELOG line, index screenshot.~~ done at 4022c22 (glossary + CHANGELOG; the screenshot stays in TODO_LIST row 29.1)
+22. T-30.1: group findings by owning repo from routing tags; rank severity.
+23. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+    ~~25. T-30.3: file upstream batch B (capability gaps + routing tags).~~ done at 4022c22 (nine findings filed across eight owning repos; the open remainder is TODO_LIST row 30 and `docs/review/UPSTREAM_INTAKE.md`)
+24. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
+25. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
+26. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-29. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+27. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
     ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
-30. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+28. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 

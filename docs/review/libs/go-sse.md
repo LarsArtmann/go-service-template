@@ -1,4 +1,4 @@
-# go-sse — utilization review (go-service-template)
+# go-sse: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                                                        |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -114,3 +114,4 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - go.mod citation drift only: the v0.6.2 pin now sits at `go.mod:123`. Claims and score verified at d6475c8 and at HEAD (2026-12-03 QC).
+- Flip trigger: the appkit refresh train bumps go-sse to v0.7.0 so DefaultSubscriberBuffer replaces the stale hub.go cite-the-constant note, checked at the next appkit preset train or when that bump lands.

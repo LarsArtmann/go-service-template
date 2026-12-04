@@ -1,4 +1,4 @@
-# httputil utilization review (go-service-template)
+# httputil: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -156,3 +156,6 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Line citations describe d6475c8: `routes.go:25-29` is now `:53`, go.mod entries at `:124-125`. Claims stand: zero httputil imports.
+- Flip trigger: example handlers start doing measurable I/O worth Server-Timing sub-phases rather than synthetic ones, checked at the next appkit preset train or when that handler work lands.
+- Flip trigger: the route surface outgrows one trivial handler or appkit re-exports a testkit so httpspec needs no direct require, checked at the next appkit preset train or when that testkit lands.
+- Flip trigger: gap 2's ExtraMiddlewares passthrough lands, unlocking preset-owned CSRF and rate limiting instead of template-level policy, checked at the next appkit preset train or when that passthrough lands.

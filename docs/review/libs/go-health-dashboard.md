@@ -1,4 +1,4 @@
-# go-health-dashboard utilization review (go-service-template)
+# go-health-dashboard: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -161,3 +161,4 @@ re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 - Line 31 cites `docs/DOMAIN_LANGUAGE.md:181-183`; that file has never been that long. The probe routes are described at `docs/DOMAIN_LANGUAGE.md:34` and `:73-78`. Wrong when written.
 - Line 85 says `README.md:89` curls `/healthz` only; at d6475c8 that line also curls `/api/status`. The point (no `/health` curl) stands.
 - Addendum drift: go-appkit now stamps the probe version (`gohealth.WithVersion(cfg.Version)` in `preset/preset.go`), so gap 5's "Version: unknown" is fixed at appkit HEAD.
+- Flip trigger: the preset lands gap 1's DashboardOptions passthrough plus a preset-README line, the honest alternative to silent default flips, checked at the next appkit preset train or when that passthrough lands.

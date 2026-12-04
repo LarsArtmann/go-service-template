@@ -1,4 +1,4 @@
-# cqrs-htmx — utilization review (go-service-template)
+# cqrs-htmx: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -165,3 +165,5 @@ re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Three status cells are written bold-wrapped (`**Fully leveraged**`, `**Missed opportunity**`); read them as the canonical tokens.
 - Gaps 1-3 (routing signpost, boundary note, grow-path doc) were implemented on 2026-12-03: `README.md` "Service or web app?" table, AGENTS.md two-archetype boundary, ROADMAP.
+- Flip trigger: a cloned service needs a web-app surface (users/admin/auth) and composes cqrs-htmx on top via setup.RunWithAppkit, checked at the next appkit preset train or when that grow path is first used.
+- Flip trigger: the archetype gains a domain, users, or an interactive UI surface that removes the wiring mismatch, checked at the next appkit preset train or when such a surface lands.

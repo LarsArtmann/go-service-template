@@ -148,3 +148,6 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Gap 4 (adopt `pkg/version`) is implemented since commit `955a833`: `app.BuildVersion()` falls back to the cmdguard version stamp and `main.go` passes it.
+- Flip trigger: the flags-to-config.WithValues bridge (gap 3) ships so declared serve flags reach the service, checked at the next appkit preset train or when that bridge lands.
+- Flip trigger: cmdguard-lint ships a golangci plugin form or non-BuildFlow consumers matter to the fleet, checked at the next appkit preset train or when that plugin form lands.
+- Flip trigger: the serve verb gains finite ops verbs (migrate, seed) that middleware Recovery/Timeout would fit, checked at the next appkit preset train or when those verbs land.

@@ -112,3 +112,5 @@ re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Line 50 says the direct `go-appkit/cqrs` require is `go.mod` line 8; it is line 10 at d6475c8 and at HEAD (line 8 is go-appkit core). Wrong when written; go-appkit.md has it right.
 - Line 30 ("the template API layer is GET-only") predates `POST /api/examples` (commit `280805d`, 2026-12-03). The idempotency verdict is unchanged: the POST is a create with no retry path.
+- Flip trigger: a mutating command whose retry must be at-most-once (the demo POST /api/examples has no retry path), checked at the next appkit preset train or when such a command lands.
+- Flip trigger: the next appkit preset train brings the cqrs module that already pins go-idempotency v0.6.0 at appkit HEAD into this repo, checked when that train lands.

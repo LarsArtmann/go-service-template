@@ -135,3 +135,5 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Gap 1 (a typed inbound contract) is implemented since commit `280805d`: `POST /api/examples` through `httpx.ResultHandlerWithValidation` with a `Validate` hook.
+- Flip trigger: the next appkit train carries the indirect v0.3.3 to v0.3.4 bump via httpx/cqrs (zero runtime delta), checked at the next appkit preset train or when that bump lands.
+- Flip trigger: the events leg becomes a documented default-on posture so codec telemetry has executions to observe, checked at the next appkit preset train or when that posture change lands.

@@ -1,4 +1,4 @@
-# go-filewatcher — utilization review (go-service-template)
+# go-filewatcher: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,3 +101,8 @@ go list encoding/json/v2; GOEXPERIMENT=jsonv1 go list encoding/json/v2 || echo '
 | Module path                                                  | In template graph | How used                                                                           | Latest tag | Note                                                                                                                                                                       |
 | ------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | github.com/larsartmann/go-filewatcher/v2 (root, only module) | No                | Nothing (absent; the graph's fsnotify v1.10.1 arrives via koanf, not via this lib) | v2.5.0     | single go.mod in the repo, confirmed by `find -name go.mod`; correct fleet home is tooling/daemons, with config hot-reload gated as appkit battery F4 if demand ever fires |
+
+## Errata (QC pass 2026-12-03)
+
+- Flip trigger: appkit config battery F4 (hot-reload/watch) fires on real demand as an opt-in Loader.Load wrapper, checked at the next appkit preset train or when battery F4 lands.
+- Flip trigger: a service needs config reload without restart, starting from preset SIGHUP into Loader.Load, checked at the next appkit preset train or when that SIGHUP rung lands.

@@ -107,3 +107,6 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Line 21 cites `cmd/app/main.go:35-44` for the `WithCLIVersion` + `WithBatteries` wiring; at d6475c8 those calls sit at `main.go:51-52` (35-44 is the serve handler). Wrong when written, found by the 2026-12-03 QC.
+- Flip trigger: an adopter service first needs to persist a file or enables cmdguard audit-log export with a Path, checked at the next appkit preset train or when that first write need lands.
+- Flip trigger: a real file artifact appears in a cloned service (config dump, snapshot sidecar, cache file), checked at the next appkit preset train or when that first artifact lands.
+- Flip trigger: the events leg moves events.db off SQLite's own journal/WAL durability, checked at the next appkit preset train or when such a storage change lands.

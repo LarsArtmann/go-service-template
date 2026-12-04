@@ -142,3 +142,7 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Line citations describe d6475c8: `cmd/app/main.go:51-52` is now `:54-55`, `internal/api/routes.go:25-27` is now `:53-58`, the go.mod block moved to `:110-121`. Claims stand: no go-output import in any template file.
+- Flip trigger: cmdguard wires go-output renderers into its batteries or the template grows a data verb, so output bytes flow through go-output, checked at the next appkit preset train or when that wiring lands.
+- Flip trigger: cmdguard blank-imports go-output/table and serialization or changes its FormatTable default, fixing the empty registry, checked at the next appkit preset train or when that fix lands.
+- Flip trigger: wrapper scripts or systemd units need JSON error envelopes after the cmdguard registry fix (gap 1), checked at the next appkit preset train or when that fix lands.
+- Flip trigger: cmdguard rewrites doctor to render a Table plus footer through structured output, checked at the next appkit preset train or when that rendering change lands.

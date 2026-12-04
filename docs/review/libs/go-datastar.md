@@ -1,4 +1,4 @@
-# go-datastar utilization review (go-service-template)
+# go-datastar: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -149,3 +149,5 @@ re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Lines 27 and 80 cite `go.mod:170-171` for the two go-datastar entries; at d6475c8 they sit at `go.mod:95-96`. Wrong when written.
 - Line 39 cites `internal/api/routes.go:13` for the inbound contract; at d6475c8 the contract comment and import are at `routes.go:2-3` and `:9`.
+- Flip trigger: a template-scaffold surface pushes datastar patches instead of the preset transport serving adopter domains, checked at the next appkit preset train or when that surface lands.
+- Flip trigger: go-health-dashboard, the graph's only direct requirer, releases with the v0.6.2 to v0.7.0 root bump, checked at the next appkit preset train or when that dashboard release lands.

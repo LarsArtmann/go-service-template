@@ -135,3 +135,5 @@ re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - The Scoring reconciliation paragraph says 15 rows and 13 Not applicable; the table has 16 rows and 14 Not applicable. A = 2 either way, so 75 stands.
 - Lines 16 and 30 ("the one handler returns a static struct") predate `POST /api/examples` (commit `280805d`). Still true: no http.Client, database/sql or net.Dial in the template.
+- Flip trigger: the archetype gains its first outbound dependency (database or upstream API call) that has something to retry, checked at the next appkit preset train or when that first call lands.
+- Flip trigger: an adopter adds a database or upstream API call needing per-dependency budgets via retry.DoWithValue, checked at the next appkit preset train or when that call site lands.

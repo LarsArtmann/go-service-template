@@ -127,3 +127,5 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - The headline "no response carries an ETag" predates commit `280805d` (2026-12-03): `GET /api/status` is now wrapped in `httpx.Conditional(httpx.ResultHandler(...))` (`internal/api/routes.go:53`) and `routes_test.go:87` asserts the 304. Gap 2 is implemented; the score describes d6475c8.
+- Flip trigger: appkit registers go-etag's error templates (gap 1) or ships a preset conditional-GET leg (gap 3) beyond the one /api/status wrap, checked at the next appkit preset train or when either lands.
+- Flip trigger: a cloned service gains upstream dependencies needing the client transport or metrics modules, checked at the next appkit preset train or when those outbound calls land.

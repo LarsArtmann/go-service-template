@@ -1,4 +1,4 @@
-# templ-components, utilization review (go-service-template)
+# templ-components: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,3 +146,5 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Line citations describe d6475c8: `views/views.go:17` is now `:13`, the go.mod block at `:127-132`. Claims stand: zero templ-components imports.
+- Flip trigger: the lib embeds compiled error-page CSS (gap 1) or appkit publishes the adding-UI recipe, removing the weight argument against a CSS pipeline, checked at the next appkit preset train or when either lands.
+- Flip trigger: gap 1's lib-embedded error/CSS story lands so a component hello page renders styled, checked at the next appkit preset train or when that CSS story lands.

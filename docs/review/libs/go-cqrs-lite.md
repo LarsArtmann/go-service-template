@@ -1,4 +1,4 @@
-# go-cqrs-lite — utilization review (go-service-template)
+# go-cqrs-lite: utilization review (go-service-template)
 
 | Reviewed        | 2026-11-23                                                                                                                                                                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -180,3 +180,4 @@ Citations were re-verified against the pinned consumer HEAD d6475c8 and at the
 re-derives from its inventory table. Snapshot rule: annotated, never rewritten.
 
 - Both headline template findings predate commit `280805d` (2026-12-03), which rewrote `internal/events/events.go` (now 73 lines): the example call is `events.New(ctx)`, the "wired into the service's logger" comment is gone, `ConfigPath`/`CQRS_` overrides are documented at `events.go:61-62`, and the ReadyCheck/ShutdownHooks composition the Readiness row calls missing is documented at `events.go:23-26`.
+- Flip trigger: adopter demand needs broker/SSE/signing scaffolds or a preset cqrs leg, against the CRUD-neutral zero-weight default, checked at the next appkit preset train or when that demand lands.
