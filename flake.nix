@@ -99,13 +99,19 @@
                     nativeBuildInputs = [ pkgs.systemd ];
                   }
                   ''
-                    # systemd-analyze mkdirs its runtime dir even for offline
-                    # verify; the build sandbox has no /run, so both scopes
-                    # are pointed at $TMPDIR instead.
+                    # systemd-analyze mkdirs /run/systemd even for offline
+                    # verify (XDG_RUNTIME_DIR covers only the user scope), and
+                    # the build sandbox has no /run. So the system unit is
+                    # verified under --root: a minimal rootfs whose unit tree
+                    # is the systemd package's own (real target units), and
+                    # whose /run stays inside the root. The user unit verifies
+                    # natively: --user scope rides XDG_RUNTIME_DIR.
                     export XDG_RUNTIME_DIR=$TMPDIR
-                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app.service} > system.service
+                    mkdir -p rootfs/etc/systemd/system rootfs/run/systemd rootfs/usr/lib
+                    ln -s ${pkgs.systemd}/lib/systemd rootfs/usr/lib/systemd
+                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app.service} > rootfs/etc/systemd/system/app.service
                     sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
-                    systemd-analyze verify ./system.service
+                    systemd-analyze --root=$PWD/rootfs verify /etc/systemd/system/app.service
                     systemd-analyze --user verify ./user.service
                     touch $out
                   '';
