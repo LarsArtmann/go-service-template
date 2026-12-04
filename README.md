@@ -27,9 +27,9 @@ Then rename (the only mechanical step). Every place the template name lives:
    this README.
 2. **Names** — the `internal/app` `Name`/`Short` consts, the `cmd/app`
    doc comment (it carries a `<name>` placeholder too), the
-   `systemd/app.service` `Description` and `ExecStart`, the `flake.nix`
-   `pname` and `description` fields, and the `<name>` placeholders in
-   `flake.nix` and `systemd/app.service`.
+   `systemd/*.service` `Description` and `ExecStart` (both the system and
+   the user unit), the `flake.nix` `pname` and `description` fields, and
+   the `<name>` placeholders in `flake.nix` and `systemd/`.
 3. **Image name** — the OCI image is `container.registry` (`ghcr.io/larsartmann`
    by default) + the package name, so `pname` renames the repository too. Set
    `container.registry` when the project's remote is not GitHub.
@@ -70,7 +70,7 @@ merge bar is CI plus the dev gate either way.
 | `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                 |
 | `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                              |
 | `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR) |
-| `systemd/`           | `Type=notify` + `WatchdogSec` unit (pairs with the preset's sd_notify spine)                                                       |
+| `systemd/`           | `Type=notify` + `WatchdogSec` units for both systemd managers: `app.service` (system: `DynamicUser` + hardening) and `app-user.service` (user manager: no `User=`/`DynamicUser=`, `WantedBy=default.target`) — both pair with the preset's sd_notify spine |
 | `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate)  |
 | `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                          |
 | `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                |
@@ -115,8 +115,26 @@ curl -s -X POST localhost:8080/api/examples -d '{"name":"demo"}'   # validated e
 curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
 scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
 scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
+systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/app
 kill -TERM %1                                     # watch the drain phase lines
 ```
+
+**User-manager install** (no root; the system unit's `DynamicUser=` is
+refused under a user manager, which is why the user variant exists):
+
+```bash
+mkdir -p ~/.local/bin && nix build .#app && cp result/bin/app ~/.local/bin/app
+cp systemd/app-user.service ~/.config/systemd/user/<name>.service   # after the rename
+systemctl --user daemon-reload
+# enable/start is the deploy step: `systemctl --user enable --now <name>`
+systemd-analyze --user verify systemd/app-user.service   # green with the binary installed
+```
+
+The verify on the BARE tree fails on the missing executable (the same way
+`systemd-analyze verify systemd/app.service` fails without
+`/usr/local/bin/app`); the flake check `checks.<system>.systemd-unit-verify`
+verifies both units on every `nix flake check` with ExecStart pointed at the
+flake-built binary.
 
 The OCI image (built from the flake, no Dockerfile):
 
