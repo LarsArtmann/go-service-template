@@ -118,8 +118,11 @@ jobs:
         # is x86_64-linux.
         run: nix build .#checks.x86_64-linux.container-structure
 
+      # A dedicated out-link: every later `nix build` in this job re-points
+      # the shared `result` symlink, which would drop this layout on the floor
+      # before the smoke step reads it (CI run 47264562905).
       - name: Package the image (OCI layout, daemonless)
-        run: nix build .#checks.x86_64-linux.image-smoke-archive
+        run: nix build .#checks.x86_64-linux.image-smoke-archive --out-link smoke-archive
 
       - name: Docs and audit-series checks
         # The docs-command-smoke check was red on master for days while CI
@@ -134,7 +137,7 @@ jobs:
         # endpoint matrix, asserts the /version stamp equals the checkout
         # rev, SIGTERMs and greps the five drain phases from the logs.
         # skopeo does the conversion and comes from nix; the runner has none.
-        run: nix shell nixpkgs#skopeo -c bash scripts/image-smoke.sh result/layout "$GITHUB_SHA"
+        run: nix shell nixpkgs#skopeo -c bash scripts/image-smoke.sh smoke-archive/layout "$GITHUB_SHA"
 
   # Darwin without a macOS runner: evaluate every output for every system
   # (aarch64-darwin included) on Linux. Evaluation catches the darwin-only
