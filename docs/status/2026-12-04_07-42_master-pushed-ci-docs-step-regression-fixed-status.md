@@ -7,15 +7,15 @@
 **Baseline:** master `b8464d3` / `dccc01a`, 46 ahead of `origin/master` (`d3a737a`).
 **Now:** master `326fbf9`, in sync with `origin/master`. Working tree clean.
 
-| Section           | Count | Headline                                                                                   |
-| ----------------- | ----- | ------------------------------------------------------------------------------------------ |
-| a) Fully done     | 2     | master pushed; the CI regression my own docs step caused is found, fixed and green         |
-| b) Partially done | 0     | nothing left open from this session's own work                                        |
-| c) Not started    | 4     | row 3, row 34, throwaway `v*` tag, `ghcr.io/larsartmann/app` pull check                     |
-| d) Fucked up      | 4     |                                                                                             |
-| e) Improve        | 5     |                                                                                             |
-| f) Next           | 18    |                                                                                             |
-| g) Questions      | 3     |                                                                                             |
+| Section           | Count | Headline                                                                           |
+| ----------------- | ----- | ---------------------------------------------------------------------------------- |
+| a) Fully done     | 2     | master pushed; the CI regression my own docs step caused is found, fixed and green |
+| b) Partially done | 0     | nothing left open from this session's own work                                     |
+| c) Not started    | 4     | row 3, row 34, throwaway `v*` tag, `ghcr.io/larsartmann/app` pull check            |
+| d) Fucked up      | 4     |                                                                                    |
+| e) Improve        | 5     |                                                                                    |
+| f) Next           | 18    |                                                                                    |
+| g) Questions      | 3     |                                                                                    |
 
 ## a) Fully done
 
