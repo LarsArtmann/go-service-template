@@ -80,7 +80,9 @@ def normalized_status(cell: str) -> str | None:
 
 
 def inventory_counts(text: str) -> tuple[int, float, int] | None:
-    rows = [line for line in section(text, "Capability inventory") if line.startswith("|")]
+    rows = [
+        line for line in section(text, "Capability inventory") if line.startswith("|")
+    ]
     status_column = None
     for index, line in enumerate(rows):
         row = cells(line)
@@ -144,7 +146,10 @@ def check_score(path: Path, text: str) -> int | None:
         return score
     applicable, total, unknown = counts
     if unknown:
-        fail("scores", f"{path.name}: {unknown} inventory row(s) with an unreadable Status")
+        fail(
+            "scores",
+            f"{path.name}: {unknown} inventory row(s) with an unreadable Status",
+        )
     if applicable == 0:
         if score != 0:
             fail("scores", f"{path.name}: A = 0 but score is {score}")
@@ -161,20 +166,27 @@ def check_score(path: Path, text: str) -> int | None:
 def check_index(scores: dict[str, int], index: str) -> None:
     for library, score in scores.items():
         pattern = re.compile(
-            r"<td>\d+</td><td>" + re.escape(library) + r"</td>(?:(?!<tr>).)*?<td[^>]*>(\d+)</td>",
-            re.S,
+            r"<td>\d+</td><td>"
+            + re.escape(library)
+            + r"</td>(?:(?!<tr>).)*?<td[^>]*>(\d+)</td>",
+            re.DOTALL,
         )
         match = pattern.search(index)
         if match is None:
             fail("index", f"{library}: no row in the ranking table")
         elif int(match.group(1)) != score:
-            fail("index", f"{library}: table shows {match.group(1)}, report says {score}")
+            fail(
+                "index", f"{library}: table shows {match.group(1)}, report says {score}"
+            )
 
 
 def check_verify_lint(path: Path, text: str) -> None:
     for offset, line in enumerate(section(text, "How to verify")):
         if re.search(r"\brg\s+-[a-zA-Z]*r[a-zA-Z]*\b", line):
-            fail("verify-lint", f"{path.name}: display-replace flag in verify block, line {line[:80]!r}")
+            fail(
+                "verify-lint",
+                f"{path.name}: display-replace flag in verify block, line {line[:80]!r}",
+            )
 
 
 def check_citations(path: Path, text: str) -> None:
@@ -183,7 +195,9 @@ def check_citations(path: Path, text: str) -> None:
         target = ROOT / token_path
         if not target.is_file():
             continue
-        length = len(target.read_text(encoding="utf-8", errors="replace").splitlines()) + 1
+        length = (
+            len(target.read_text(encoding="utf-8", errors="replace").splitlines()) + 1
+        )
         for line_number in (start, end or start):
             if not 1 <= int(line_number) <= length:
                 print(
@@ -217,7 +231,10 @@ def main() -> int:
     if failures:
         for failure in failures:
             print(f"FAIL {failure}", file=sys.stderr)
-        print(f"audit-series: {len(failures)} finding(s) over {len(reports)} report(s)", file=sys.stderr)
+        print(
+            f"audit-series: {len(failures)} finding(s) over {len(reports)} report(s)",
+            file=sys.stderr,
+        )
         return 1
 
     print(f"audit-series: clean over {len(reports)} report(s)")

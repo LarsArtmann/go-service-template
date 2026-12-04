@@ -124,12 +124,6 @@ jobs:
       - name: Package the image (OCI layout, daemonless)
         run: nix build .#checks.x86_64-linux.image-smoke-archive --out-link smoke-archive
 
-      - name: Docs and audit-series checks
-        # The docs-command-smoke check was red on master for days while CI
-        # stayed green, because no job built it. Both checks are cheap
-        # (no Go build) and catch doc drift and report-gate regressions.
-        run: nix build .#checks.x86_64-linux.docs-command-smoke .#checks.x86_64-linux.audit-series
-
       - name: Boot, probe and drain the image
         # The runner has a real docker daemon; the smoke script turns the
         # layout into a docker archive (docker loads a tarred OCI layout
@@ -138,6 +132,32 @@ jobs:
         # rev, SIGTERMs and greps the five drain phases from the logs.
         # skopeo does the conversion and comes from nix; the runner has none.
         run: nix shell nixpkgs#skopeo -c bash scripts/image-smoke.sh smoke-archive/layout "$GITHUB_SHA"
+
+  # Every flake check for the runner's system, enumerated from the flake
+  # itself: a check that no job builds cannot fail. `docs-command-smoke` sat
+  # red on master for days and `systemd-unit-verify` was built nowhere, both
+  # for exactly that reason. A check is gated from the moment it is declared,
+  # and `--keep-going` reports every failing check instead of the first. The
+  # image checks build here again on purpose: no second list to keep in step
+  # with the flake.
+  nix-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+
+      - name: Build every flake check (x86_64-linux)
+        # `checks` is a per-system attrset and `nix build` takes derivations,
+        # not attrsets, so the names come out of the flake. jq ships with the
+        # runner. An empty list fails instead of building nothing.
+        run: |
+          names=$(nix eval --json --apply 'checks: builtins.attrNames checks' .#checks.x86_64-linux \
+            | jq -r '.[] | ".#checks.x86_64-linux." + .')
+          test -n "$names" || { echo "the flake declares no check for x86_64-linux"; exit 1; }
+          xargs -r nix build --keep-going <<< "$names"
 
   # Darwin without a macOS runner: evaluate every output for every system
   # (aarch64-darwin included) on Linux. Evaluation catches the darwin-only

@@ -141,10 +141,37 @@
                     }
                     touch $out
                   '';
+
+              # Every `nix build` in a workflow re-points a workspace link, so a
+              # step that reads a link two earlier builds produced gets the
+              # wrong output (CI run 47264562905: `archive not found:
+              # result/layout`). The guard fails on that shape, and proves
+              # itself on the regression before it reads the real workflows
+              # (scripts/ci-nix-out-links.py).
+              ciNixOutLinks =
+                pkgs.runCommand "ci-nix-out-links"
+                  {
+                    nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ];
+                  }
+                  ''
+                    cp -r ${./.github} .github
+                    mkdir -p scripts
+                    cp ${./scripts/ci-nix-out-links.py} scripts/ci-nix-out-links.py
+                    python3 scripts/ci-nix-out-links.py --self-test || {
+                      echo "ci-nix-out-links self-test failed"
+                      exit 1
+                    }
+                    python3 scripts/ci-nix-out-links.py || {
+                      echo "ci-nix-out-links gate failed"
+                      exit 1
+                    }
+                    touch $out
+                  '';
             in
             lib.mkMerge [
               { docs-command-smoke = docsCommandSmoke; }
               { audit-series = auditSeries; }
+              { ci-nix-out-links = ciNixOutLinks; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
                 systemd-unit-verify = systemdUnitVerify;
                 # The daemonless half of the image smoke: turn the nix2container

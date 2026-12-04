@@ -37,27 +37,23 @@ SIGTERM graceful-stop). An appkit adopter refreshing from the template
 re-clones rather than merging — the template is a starting point, not a
 shared module.
 
-**Posture-only changes do NOT bump this stamp.** Docs, CI, flake packaging
-and the Dockerfile→Nix-OCI migration changed the repo without moving the
-appkit pins. The 2026-12-03 core/cqrs train (v0.13.1 / v0.10.0, owner task
-T63) bumped the stamp WITHOUT a preset tag — preset stayed v0.1.1 and the
-bump compiled additive (core v0.13.1 has no Go source delta over v0.13.0);
-the full tuple refresh (preset + security) is still TODO row 22. The ritual
-exists to make dependency drift loud, not to date-stamp every commit.
+**Posture-only changes do NOT bump this stamp** (docs, CI, flake packaging).
+The 2026-12-03 core/cqrs bump landed without a preset tag, which stayed
+v0.1.1; the remaining tuple refresh (preset + security) is TODO row 22. The
+ritual exists to make dependency drift loud, not to date-stamp every commit.
 
 ## Fleet library audits (2026-11-23)
 
 `docs/review/libs/` holds 21 library-utilization audits (`index.html` is
-the dashboard, `README.md` the markdown index). Durable outcomes: the
-composition root is canonical, the default binary carries zero
-event-sourcing weight, five libs are correctly ABSENT (business-rules,
+the dashboard, `README.md` the markdown index). Verdicts to not re-litigate:
+the composition root is canonical, the default binary carries zero
+event-sourcing weight, and five libs are correctly ABSENT (business-rules,
 filewatcher, daemon, credentials-store, cqrs-htmx, which composes ON TOP
-of the preset via `setup.RunWithAppkit`), and the big "not to the max"
-items are UPSTREAM (SSE cut by the 30s WriteTimeout, CDN assets over the
-embedded SDK, error-family exit codes never reaching os.Exit). go-appkit
+of the preset via `setup.RunWithAppkit`). The "not to the max" items are
+UPSTREAM and listed in `docs/review/UPSTREAM_INTAKE.md`: go-appkit
 [#84](https://github.com/LarsArtmann/go-appkit/issues/84) and
 [#85](https://github.com/LarsArtmann/go-appkit/issues/85) are closed;
-the open items are TODO_LIST rows 22, 24 and 30. Re-review trigger: the
+the open ones are TODO_LIST rows 22 and 30. Re-review trigger: the
 next appkit preset train or a preset/dashboard release.
 
 - **Re-running the audit:** follow the library-deep-dive skill's Fleet Runs
@@ -79,6 +75,7 @@ buildflow doctor               # environment/binary triage
 docs-gates run .               # the docs battery alone (freshness, audit-all, annotate, routing, cadence)
 nix build .#app-image          # OCI image (packages shorthand)
 nix build .#checks.<system>.container-structure  # posture gate (per-system attrset)
+# CI's nix-checks job builds every checks.x86_64-linux.* by name from the flake: a new check is gated with no CI edit
 
 # raw fallbacks (what the gate wraps):
 go build ./...
@@ -93,49 +90,36 @@ scripts/image-smoke.sh result/layout     # boot the OCI image (podman or docker)
 scripts/systemd-smoke.sh                # transient systemd unit: READY, watchdog, STOPPING, drain
 scripts/docs-command-smoke.sh            # every documented command is classified (also a flake check)
 python3 scripts/audit-series.py          # the library audit series is internally consistent (also a flake check)
+python3 scripts/ci-nix-out-links.py      # no CI step reads a `nix build` link that a later build re-points (also a flake check)
 ```
-
-The smoke/probe scripts are the repeatable forms of the claims below; run
-them instead of hand-walking a matrix. Last full verification 2026-11-22/24
-(Nix-built binary, `.#app-image`, `container-structure`, `vendor-hash`, docs
-battery, booted image); the repeatable checks are the scripts above.
 
 ## Image smoke ritual (runtime + load path, proven 2026-11-24)
 
-No daemon ever runs on the dev machine. The proven pipeline:
+No daemon ever runs on the dev machine. `nix build
+.#checks.<system>.image-smoke-archive` emits the OCI layout;
+`scripts/image-smoke.sh <layout>` loads it, boots on a free port, probes the
+endpoint matrix and a rev-identical `/version`, SIGTERMs and greps the five
+drain phases from the logs. The mechanics and their evidence live beside the
+code, not here:
 
-1. **Runtime:** rootless podman from nixpkgs (`nix shell nixpkgs#podman`) —
+1. **Runtime:** rootless podman from nixpkgs (`nix shell nixpkgs#podman`);
    subuid/subgid ranges exist (`lars:100000:65536`), storage at
    `~/.local/share/containers`.
-2. **Load:** `checks.<system>.image-smoke-archive` packages the image into
-   an OCI layout in-sandbox, through the n2c-patched skopeo that
-   `copy-to-docker-daemon` (the `app-image-load` app) wires in
-   (`skopeo-nix2container` in nlewo/nix2container, the only skopeo with the
-   `nix:` transport; a stock one answers `unknown transport "nix"`). The
-   check must `export CONTAINERS_IMAGE_TMP=` somewhere writable (that skopeo
-   stages copies in `/var/tmp`, absent in the build sandbox), and it can
-   write only the layout, never a docker archive: skopeo's
-   `docker-archive:` destination hard-codes `/var/tmp` for its temp layer
-   and ignores `CONTAINERS_IMAGE_TMP` (reproduced in-sandbox 2026-11-26,
-   skopeo 1.25.1). Outside the sandbox a stock `nix shell nixpkgs#skopeo`
-   converts `oci:` to `docker-archive:` fine.
-   `nix run .#app-image-load` (direct to a docker daemon) is unproven: it
-   fails against podman's docker-API socket with `writing blob: io:
-   read/write on closed pipe` (2026-11-26) and has never run against a real
-   docker daemon.
-3. **Probe:** `bash scripts/image-smoke.sh result/layout` — runs detached on
-   a free port, endpoint matrix + `/version` = the exact git rev, `/nope`
-   404, `podman stop -t 20` (SIGTERM), logs show all five drain phases.
-   podman tags a tarred OCI layout itself; docker prints `Loaded image:
-   app:latest` for one and never applies the tag, so for docker the script
-   converts the layout to a docker archive first (skopeo; `nix shell
-   nixpkgs#skopeo` when it is not on PATH) and asks the runtime to resolve
-   the ref before running it (an untagged load fails with that diagnosis
-   instead of `pull access denied`).
+2. **Load:** `checks.<system>.image-smoke-archive` emits an OCI layout,
+   never a docker archive — why (the `nix:`-transport skopeo,
+   `CONTAINERS_IMAGE_TMP`, skopeo's hard-coded `/var/tmp`) is in that
+   check's comment in `flake.nix`. `nix run .#app-image-load` (direct to a
+   docker daemon) is unproven: it fails against podman's docker-API socket
+   (`writing blob: io: read/write on closed pipe`, 2026-11-26) and has never
+   run against a real docker daemon.
+3. **Probe:** podman tags a tarred OCI layout itself; docker loads one
+   without applying the tag, so under docker the script converts the layout
+   to a docker archive first (`nix shell nixpkgs#skopeo`) and asks the
+   runtime to resolve the ref before running it.
 
-`scripts/image-smoke.sh` wraps steps 2-3; CI runs it with docker, the dev
-machine with rootless podman (both proven 2026-11-24/26: all endpoints 200,
-rev-identical stamp, 404, five drain phases).
+CI runs the script with docker, the dev machine with rootless podman (both
+proven 2026-11-24/26: all endpoints 200, rev-identical stamp, 404, five
+drain phases).
 
 ## OCI image (no Dockerfile, by policy)
 
@@ -161,13 +145,12 @@ user unit; neither shipped unit file has ever booted as an installed unit
 (the system unit needs root, the user unit an adopter install).
 
 **Publishing.** `.github/workflows/image-push.yml` runs on a `v*` tag or on
-`gh workflow run image-push.yml`, never on a plain push. It runs
-`nix run .#app-image-push` (content-hash tag) and re-tags the same image
-with the 12-character commit sha through the built-in `GITHUB_TOKEN`. The
-package `ghcr.io/larsartmann/app` is public: an anonymous `skopeo inspect`
-and a pull-back were proven 2026-12-03, and the pulled image passed
-`scripts/image-smoke.sh`. The `v*` tag trigger has never fired (the repo has
-no tags); only the manual dispatch has been observed.
+`gh workflow run image-push.yml`, never on a plain push: `nix run
+.#app-image-push` (content-hash tag) plus the 12-character commit sha as a
+second tag, through the built-in `GITHUB_TOKEN`. The public package
+`ghcr.io/larsartmann/app` was pulled back anonymously on 2026-12-03 and
+passed `scripts/image-smoke.sh`. The `v*` trigger has never fired (the repo
+has no tags); only the manual dispatch has been observed.
 
 ## Gotchas
 
@@ -176,14 +159,12 @@ no tags); only the manual dispatch has been observed.
   `container.registry` + package name) all carry the template identity. The
   README's rename section has the `grep -rl | xargs perl -pi` command and
   the proof step; run the proof, not just the rename.
-- **`dprint.json` pins its four plugins by remote URL.** That is byte for
-  byte the default BuildFlow generates on a machine without its vendored
-  plugin bundle, so an adopter's fresh clone formats without local setup;
-  first use fetches each plugin once into `~~/.cache/dprint`. A machine that
-  exports `BUILDFLOW_DPRINT_PLUGINS` gets an advisory doctor warning about
-  the remote plugins and nothing more: BuildFlow generates `dprint.json`
-  only when the file is absent and never rewrites an existing one (verified
-  2026-11-26 against `ff4aaa4`), so the committed form is stable.
+- **`dprint.json` pins its four plugins by remote URL** — byte for byte the
+  default BuildFlow generates on a machine without its vendored plugin
+  bundle, so an adopter's fresh clone formats after one fetch per plugin into
+  `~/.cache/dprint`. `BUILDFLOW_DPRINT_PLUGINS` only adds a doctor warning:
+  BuildFlow generates `dprint.json` only when it is absent and never
+  rewrites an existing one (verified 2026-11-26 against `ff4aaa4`).
 - **`buildflow --fix` is not a blanket repair.** Dev mode is dry by default
   (repairs report without writing; `--fix` applies them), and `go-mod-normalize`
   transiently rewrites a live `go.mod` (BuildFlow #124). Prefer a targeted
@@ -199,10 +180,9 @@ no tags); only the manual dispatch has been observed.
   Dockerfile exists, and it did not regenerate after removal (verified). A
   planted Dockerfile is refused by the `no-dockerfile` error rule in
   `.buildflow.yml`.
-- **`nix-checker` warns "goTarballHash is inlined in goTarballHash.nix"** —
-  a self-referential false positive: the hash IS in that file because the
-  checker asked for it to move out of `flake.nix`. Do not "fix" it again by
-  extracting a third file.
+- **`nix-checker` warns "goTarballHash is inlined in goTarballHash.nix"**, a
+  self-referential false positive: the hash is there because the checker
+  asked for it to move out of `flake.nix`. Do not extract a third file.
 - `internal/events/` is behind the `events` build tag; `go mod tidy` keeps
   the cqrs require alive because tidy considers all build configurations.
 - `views/*_templ.go` files are COMMITTED so plain `go build` works without a
@@ -214,16 +194,29 @@ no tags); only the manual dispatch has been observed.
   detect it and run `go tool templ` too. Never a bare `templ generate`: it
   runs whatever is on PATH (the host's 0.3.1123 here). treefmt excludes
   `*_templ.go` (`treefmt.programs` in `flake.nix`): its goimports merges
-  the generator's two import lines, and that formatter-vs-generator split,
-  not a templ version difference (0.3.1100, 0.3.1118 and 0.3.1123 emit the
-  same shape), is what kept CI's byte-for-byte drift check red from
-  `a310619` to 2026-11-26. The devShell ships no templ on purpose.
+  the generator's two import lines — the formatter-vs-generator split that
+  kept CI's byte-for-byte drift check red from 2026-11-24 to 26, not a templ
+  version difference (0.3.1100 to 0.3.1123 emit the same shape). The devShell
+  ships no templ on purpose.
 - Signal handling is the framework's (core `Run`); do not add a second
   NotifyContext.
 - Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines commonly
   have other services squatting 8080; the app classifies the bind failure
   as `[Infrastructure:server.listen_failed]`.
+- **Every `nix build` re-points a workspace link** (`result`, or its
+  `--out-link`), so a step that reads a link two earlier builds in the same
+  job produced gets the wrong output (CI run 47264562905:
+  `archive not found: result/layout`). Give an artifact a later step reads
+  its own `--out-link`; `scripts/ci-nix-out-links.py` (flake check
+  `ci-nix-out-links`) fails CI on that shape.
+- **Confirm every `edit` with `git diff`.** The Crush edit tool reported
+  success twice on `ci.yml` without writing the file (2026-12-04; cause
+  unknown, not reproduced since).
 - **An auto-git daemon commits the working tree every few minutes.** Commit
   coherent work yourself before its next tick; otherwise it batches your
   changes with unrelated ones and history attribution blurs (observed
   2026-11-22, commit `fb7200c`: eleven files from three different authors).
+  It is no safety net: on 2026-12-04 it left a whitespace-only edit
+  uncommitted for five hours while committing in other repos. More than one
+  session can hold the main checkout at once (also 2026-12-04): stage your
+  own paths (`git add <file>`), never `git add -A`.
