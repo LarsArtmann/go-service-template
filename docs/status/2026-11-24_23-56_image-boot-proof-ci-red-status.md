@@ -1,3 +1,14 @@
+> **Live remainder:** archived 2026-12-06 by the cadence ritual (16 unarchived
+> reports over the max of 15). Every §f item below carries an inline verdict
+> (done at a commit, NOT-DO, or a routed arrow); §b and §g are answered inline.
+> Open work lives in TODO_LIST.md row 21 ("Small verification debts"), row 22
+> ("Appkit refresh ritual", blocked until `preset/v0.1.2` is tagged), row 3
+> (darwin build), row 29.1 (series screenshot), row 30 plus
+> `docs/review/UPSTREAM_INTAKE.md` (upstream intake remainder), row 34 (skopeo
+> docker-archive staging draft) and FEATURES.md (the `app-image-load` row stays
+> PARTIALLY_FUNCTIONAL); §c's NOT STARTED bullets are the same plan as §f and
+> read as resolved through the §f verdicts.
+
 # Status — image boot-proof, CI red, T-26.2 schema (2026-11-24 23:56 CET)
 
 Session basis: the owner's directive "execute the WHOLE TODO LIST" (the Pareto
