@@ -8,6 +8,8 @@
 > docker-archive staging draft) and FEATURES.md (the `app-image-load` row stays
 > PARTIALLY_FUNCTIONAL); §c's NOT STARTED bullets are the same plan as §f and
 > read as resolved through the §f verdicts.
+> Eight `done at` hashes written on 2026-12-03 named unrelated daemon
+> auto-commits; they were corrected on 2026-12-06 against `git log -S`.
 
 # Status — image boot-proof, CI red, T-26.2 schema (2026-11-24 23:56 CET)
 
@@ -200,12 +202,12 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
 11. ~~T-25.1: README "service or web app?" routing box + adopter pointers.~~ done at `280805d` (README gained the "Service or web app? Where each piece goes" routing table with adopter pointers, CHANGELOG 2026-12-03)
 12. ~~T-25.2: POST validation example + rendered-error-shape test.~~ done at `280805d` (POST /api/examples through `httpx.ResultHandlerWithValidation`; tests cover the rendered error shape and the no-leak contract, CHANGELOG 2026-12-03)
-13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/app/main.go is corrected; the cmdguard describe-contract test was not written, its TODO row 25.2 left TODO_LIST at `c764b1c` under the row's own purge clause)
+13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/app/main.go is corrected; the cmdguard describe-contract test is `TestRun_DescribeListsTheVerbs` in `cmd/app/main_test.go`, and its TODO row 25.2 left TODO_LIST at `c764b1c`)
 ~~    contract test.~~
 14. ~~T-25.4: `pkg/version` vs ldflags decision for `app version` + test.~~ done at `955a833` (kept the ldflags path; plain `go build` binaries report the toolchain's VCS stamp instead of dev via BuildVersion, and the version verb is covered by the CLI wiring test, CHANGELOG 2026-12-03)
-    ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at 7477934 (filed upstream: go-appkit #108; #85 closed)
-    ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
-    ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
+    ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108; #85 closed)
+    ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
+    ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
 15. ~~File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo~~ NOT-DO: premise refuted at `7ff6c8e`, nothing filed - the module's copy app wires the nix-transport skopeo (AGENTS.md Image smoke ritual); `app-image-load` to a daemon stays unproven (FEATURES row PARTIALLY_FUNCTIONAL)
 ~~    (nix transport not compiled in) — include the proven error + fix options.~~
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
@@ -222,14 +224,14 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
 20. ~~Wire T-27.x scripts as a flake check (`checks.audit-series`).~~ done at `df8f708` (flake.nix auditSeries plus the flake check checks.audit-series, CHANGELOG 2026-12-03)
-    ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
-    ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
-    ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+    ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at `e9ea9ec` (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+    ~~25. T-28.2: QC reports 8-14.~~ done at `e9ea9ec` (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
+    ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at `e9ea9ec` (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
 21. ~~T-29.1: markdown index + applicable-row counts beside every score.~~ done at `6933b91` (the `docs/review/libs/README.md` markdown index shows the applicable-row count beside every score, and every report header already states its count, TODO row 29.1's 2026-12-03 note at `524a267`)
-    ~~22. T-29.2: glossary entries, CHANGELOG line, index screenshot.~~ done at 4022c22 (glossary + CHANGELOG; the screenshot stays in TODO_LIST row 29.1)
+    ~~22. T-29.2: glossary entries, CHANGELOG line, index screenshot.~~ done at `45b58a9`, `524a267` (the audit vocabulary in `docs/DOMAIN_LANGUAGE.md` plus its CHANGELOG line; the screenshot stays in TODO_LIST row 29.1)
 22. ~~T-30.1: group findings by owning repo from routing tags; rank severity.~~ done at `b1d33fd` (`docs/review/UPSTREAM_INTAKE.md` groups every finding by owning repo with a severity column and a filed/fixed/open state, CHANGELOG 2026-12-03)
 23. ~~T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).~~ done at `b1d33fd`, `6a8cf83` (go-appkit #108 and #109 filed for the go-health and go-health-dashboard findings, and go-health-dashboard #40 in the second wave, CHANGELOG 2026-12-03)
-    ~~25. T-30.3: file upstream batch B (capability gaps + routing tags).~~ done at 4022c22 (nine findings filed across eight owning repos; the open remainder is TODO_LIST row 30 and `docs/review/UPSTREAM_INTAKE.md`)
+    ~~25. T-30.3: file upstream batch B (capability gaps + routing tags).~~ done at `6a8cf83` (seven findings filed in seven owning repos after the go-appkit slice recorded at `b1d33fd`; the open remainder is TODO_LIST row 30 and `docs/review/UPSTREAM_INTAKE.md`)
 24. ~~T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.~~ done at `a542a9c` (does not reproduce: BuildFlow regenerates the file only next to a Dockerfile and none exists; the inert leftover is gone, nothing filed, TODO row 7 closed, CHANGELOG 2026-12-03)
 25. ~~T-8.1: positive no-Dockerfile gate proposal (same upstream thread).~~ done at `a542a9c` (nothing to propose upstream: the rule already existed; the local escalation to a gate error landed and closes TODO row 8, CHANGELOG 2026-12-03)
 26. ~~T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.~~ done at `a542a9c` (mismatch refuted: buildflow and golangci-lint are go1.27.4-compiled, nothing to file, TODO row 9 closed, CHANGELOG 2026-12-03)
@@ -237,7 +239,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
 27. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB **→ routed to TODO_LIST Open items row 21 "Small verification debts" row (T-21.1 done at `40c1ae7`: the nix-hash-fix verdict is filed as BuildFlow #123 and #124; T-21.2 done at `9ad0f83`: the state DB triaged 2026-12-05, its WARN is BuildFlow #143; T-21.3 is the open remainder) <!-- fresh:skip: routed to TODO_LIST row 21 -->**
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
-    ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
+    ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at `3972ead` (`docs/decisions/0001-oci-images-from-nix.md`)
 28. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags. **→ routed to TODO_LIST Open items row 22 "Appkit refresh ritual" row (BLOCKED until `preset/v0.1.2` is tagged) <!-- fresh:skip: routed to TODO_LIST row 22 -->**
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
