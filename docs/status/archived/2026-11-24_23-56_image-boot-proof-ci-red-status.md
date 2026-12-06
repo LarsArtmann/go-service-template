@@ -69,27 +69,27 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 1. ~~**CI on the image proof — RED (run `45478490139`).** Two failures, both~~ done — both failures fixed at `7ff6c8e` (2026-11-26): the templ drift check and the docker-safe image smoke; CI run 45809437610 green on all five jobs
    ~~diagnosed to root cause, neither fixed yet:~~
    ~~- `nix-image` → "Boot, probe and drain": docker loaded the OCI-layout~~
-     ~~tarball, printed the ref, but did NOT tag it — `docker run app:latest`~~
-     ~~fell through to a registry pull ("pull access denied"). The OCI-tar load~~
-     ~~was only ever proven on **podman**; docker is the CI oracle and behaves~~
-     ~~differently. Fix decided (NOT implemented): in CI convert~~
-     ~~`oci:result/layout → docker-archive` with stock skopeo (via nix shell —~~
-     ~~reading `oci:` needs no nix transport), then load the tar (docker-native~~
-     ~~format, tags reliably); plus an existence guard in the script~~
-     ~~(`$RT inspect --type image "$REF"` → bail loudly instead of a pull~~
-     ~~attempt).~~
+   ~~tarball, printed the ref, but did NOT tag it — `docker run app:latest`~~
+   ~~fell through to a registry pull ("pull access denied"). The OCI-tar load~~
+   ~~was only ever proven on **podman**; docker is the CI oracle and behaves~~
+   ~~differently. Fix decided (NOT implemented): in CI convert~~
+   ~~`oci:result/layout → docker-archive` with stock skopeo (via nix shell —~~
+   ~~reading `oci:` needs no nix transport), then load the tar (docker-native~~
+   ~~format, tags reliably); plus an existence guard in the script~~
+   ~~(`$RT inspect --type image "$REF"` → bail loudly instead of a pull~~
+   ~~attempt).~~
    ~~- `build-vet-test` → "Templ regen drift check": committed `views/` are~~
-     ~~**0.3.1123-shaped** (single gofmt-grouped import block); CI regenerates~~
-     ~~at the go-installable **v0.3.1118**, which emits two separate import~~
-     ~~blocks, and gofmt does not merge them — the "gofmt mirror" assumption~~
-     ~~behind the v0.3.1118 pin is false in exactly this case. Deeper problem~~
-     ~~discovered during triage: **templ v0.3.1123 has no upstream provenance~~
-     ~~for CI** — no git tag (`git ls-remote --tags` = 0 hits), no GitHub~~
-     ~~release (latest = 0.3.1118), nixpkgs (both the registry and the flake's~~
-     ~~pin `2786a2a7`) has 0.3.1020 — yet the local binary is~~
-     ~~`/nix/store/fhh1ml…-templ-0.3.1123`, so it came from some other input or~~
-     ~~manual install that I have NOT identified. Where the generator comes from~~
-     ~~decides the fix (see §g Q1).~~
+   ~~**0.3.1123-shaped** (single gofmt-grouped import block); CI regenerates~~
+   ~~at the go-installable **v0.3.1118**, which emits two separate import~~
+   ~~blocks, and gofmt does not merge them — the "gofmt mirror" assumption~~
+   ~~behind the v0.3.1118 pin is false in exactly this case. Deeper problem~~
+   ~~discovered during triage: **templ v0.3.1123 has no upstream provenance~~
+   ~~for CI** — no git tag (`git ls-remote --tags` = 0 hits), no GitHub~~
+   ~~release (latest = 0.3.1118), nixpkgs (both the registry and the flake's~~
+   ~~pin `2786a2a7`) has 0.3.1020 — yet the local binary is~~
+   ~~`/nix/store/fhh1ml…-templ-0.3.1123`, so it came from some other input or~~
+   ~~manual install that I have NOT identified. Where the generator comes from~~
+   ~~decides the fix (see §g Q1).~~
 2. ~~**T-26 row closure:** T-26.2 is done and committed, but row 26 stays open~~ done — row 26 closed: T-26.3 landed at `6933b91` and the 26.1 errata remainder at `e9ea9ec`, each with its CHANGELOG entry
    ~~until T-26.3 (index errata + provenance headers) lands — correct per the~~
    ~~row's own definition.~~
@@ -183,15 +183,15 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 ## f) NEXT 50 (ordered: blockers first, then plan rank)
 
 1. ~~Fix templ drift check: identify templ 0.3.1123 provenance (§g Q1), or~~ done at `7ff6c8e` (CI's drift check is `go tool templ generate` plus a byte-exact diff, the generator pinned by the go.mod tool directive; the 0.3.1123 provenance was resolved in the 2026-11-25 report at `2f52816`, so neither fallback option was needed)
-~~   regenerate committed `views/` at go-installable v0.3.1118 and re-pin.~~
+   ~~ regenerate committed `views/` at go-installable v0.3.1118 and re-pin.~~
 2. ~~Fix nix-image boot step: skopeo `oci: → docker-archive` in CI (nix shell~~ done at `7ff6c8e` (the docker branch of `scripts/image-smoke.sh` converts the OCI layout to a docker archive with stock skopeo via `nix shell nixpkgs#skopeo`, and CI's nix-image job runs exactly that)
-~~   stock skopeo), load the tar.~~
+   ~~ stock skopeo), load the tar.~~
    ~~3. Add the existence guard (`inspect --type image`) to image-smoke.sh.~~ done at 7ff6c8e (the runtime must resolve the loaded ref)
 3. ~~Re-prove both fixes locally (layout + tar paths), re-run docs battery.~~ done at `7ff6c8e`, `524a267` (both fixes proven locally on every branch: podman with the layout and with a docker archive, the docker branch through a podman shim, the untagged-load guard, the missing-skopeo message, CHANGELOG 2026-11-26; docs battery 10/10 PASS on `524a267` per the 2026-12-04 backlog report)
 4. ~~Push; watch run 45478490139's successor go green (G1 restored).~~ done at `7ff6c8e` (pushed 2026-11-26; CI run 45809437610 green on all five jobs, G1 restored)
    ~~6. Blob purge decision (§g Q2) → surgical `reflog expire` + `gc --prune=now`.~~ Won't implement: keep the reflogs, decided 2026-11-27 (38 MB, expires on its own)
 5. ~~T-26.3: fix index.html finding 2 Fix callout (WithVersion stamp, not floor~~ done at `6933b91` (the dashboard errata are applied in place and marked: the NoDashboard fix is the `health.WithVersion` stamp, not a floor bump, and finding 4 waits for the preset tag, CHANGELOG 2026-12-03)
-~~   bump) and finding 4.~~
+   ~~ bump) and finding 4.~~
 6. ~~T-26.3: correct the Method sentence numbers.~~ done at `6933b91` (the Method sentence now counts 301 of 362 verify commands executed, marked as a correction in index.html, CHANGELOG 2026-12-03)
 7. ~~T-26.3: stamp consumer HEAD + auditor provenance in all 21 report headers.~~ done at `6933b91` (a provenance header with Consumer HEAD and Auditor rows in all 21 reports, CHANGELOG 2026-12-03)
 8. ~~Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.~~ done at `6933b91`, `e9ea9ec` (row 26 shrank to the 26.1 errata remainder with its CHANGELOG entry; the remainder left TODO_LIST with the QC-pass entry of 2026-12-03)
@@ -203,20 +203,20 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 11. ~~T-25.1: README "service or web app?" routing box + adopter pointers.~~ done at `280805d` (README gained the "Service or web app? Where each piece goes" routing table with adopter pointers, CHANGELOG 2026-12-03)
 12. ~~T-25.2: POST validation example + rendered-error-shape test.~~ done at `280805d` (POST /api/examples through `httpx.ResultHandlerWithValidation`; tests cover the rendered error shape and the no-leak contract, CHANGELOG 2026-12-03)
 13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/app/main.go is corrected; the cmdguard describe-contract test is `TestRun_DescribeListsTheVerbs` in `cmd/app/main_test.go`, and its TODO row 25.2 left TODO_LIST at `c764b1c`)
-~~    contract test.~~
+    ~~ contract test.~~
 14. ~~T-25.4: `pkg/version` vs ldflags decision for `app version` + test.~~ done at `955a833` (kept the ldflags path; plain `go build` binaries report the toolchain's VCS stamp instead of dev via BuildVersion, and the version verb is covered by the CLI wiring test, CHANGELOG 2026-12-03)
     ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108; #85 closed)
     ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
     ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
 15. ~~File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo~~ NOT-DO: premise refuted at `7ff6c8e`, nothing filed - the module's copy app wires the nix-transport skopeo (AGENTS.md Image smoke ritual); `app-image-load` to a daemon stays unproven (FEATURES row PARTIALLY_FUNCTIONAL)
-~~    (nix transport not compiled in) — include the proven error + fix options.~~
+    ~~ (nix transport not compiled in) — include the proven error + fix options.~~
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
 16. ~~T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).~~ done at `7f6bc83` (the decided publish-path question left ROADMAP's open questions, CHANGELOG 2026-12-03; the path itself landed at `7b7f6f8`)
 17. ~~T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the~~ done at `7b7f6f8` (`.github/workflows/image-push.yml` logs in with the built-in GITHUB_TOKEN and pushes under the content-hash tag plus the short-sha tag; dispatch run 45918411494 pushed both, CHANGELOG 2026-11-27, TODO row 5)
-~~    no-secret option) and prove one image push.~~
+    ~~ no-secret option) and prove one image push.~~
 18. ~~T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.~~ done at `a2f1f72` (ruling: the floor stays patch-pinned at go 1.27.4; `.buildflow.yml` sets go-version-auto-configure.respect_patch_floor and the first buildflow --fix after it ended exit 0, CHANGELOG 2026-11-27, TODO row 6)
     ~~28. T-10.1: dprint.json committed form decision (remote URLs vs bundle) on a~~ done at a2f1f72 (remote-URL form)
-~~    fresh clone.~~
+    ~~ fresh clone.~~
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
 19. ~~T-14.1: pre-commit hook story into CONTRIBUTING.~~ done at `7f6bc83` (CONTRIBUTING gained the Pre-commit hook section: recommended, not required, with the stash-conflict caveat; the details moved out of AGENTS.md at `991954c`, CHANGELOG 2026-12-03)
     ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at df8f708 (`scripts/audit-series.py`)
