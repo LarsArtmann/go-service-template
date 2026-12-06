@@ -82,16 +82,17 @@ merge bar is CI plus the dev gate either way.
 
 ### Service or web app? Where each piece goes
 
-| You are adding...               | Goes into                                                                          | Adopt when the template outgrows it                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| An HTTP endpoint (JSON)         | `internal/api/routes.go` (`httpx.ResultHandler`)                                   | —                                                                           |
-| A validated command (POST body) | `internal/api/routes.go` (`ResultHandlerWithValidation`, see `POST /api/examples`) | Idempotent command handling: the go-cqrs-lite idempotency `middleware.HTTP` |
-| A page or partial               | `views/*.templ`, mounted in `internal/app`                                         | Component library: `templ-components`                                       |
-| A CLI verb or flag              | `cmd/app/main.go`                                                                  | —                                                                           |
-| A business rule                 | Next to the type it constrains                                                     | `go-business-rules` when rules multiply or need an audit trail              |
-| Event sourcing / projections    | `internal/events` (`-tags events`)                                                 | `go-cqrs-lite` / `cqrs-htmx` for a full CQRS app                            |
-| A secret, token or API key      | Env via the config module (`internal/app.Config`)                                  | `go-credentials-store` when secrets outlive a deploy                        |
-| A file-watching or daemon loop  | A preset lifecycle hook in `internal/app`                                          | `go-filewatcher`, `go-daemon`                                               |
+| You are adding...               | Goes into                                                                          | Adopt when the template outgrows it                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| An HTTP endpoint (JSON)         | `internal/api/routes.go` (`httpx.ResultHandler`)                                   | —                                                                            |
+| A validated command (POST body) | `internal/api/routes.go` (`ResultHandlerWithValidation`, see `POST /api/examples`) | Idempotent command handling: the go-cqrs-lite idempotency `middleware.HTTP`  |
+| A page or partial               | `views/*.templ`, mounted in `internal/app`                                         | Component library: `templ-components`                                        |
+| HTMX responses                  | `views/*.templ`, plus HTMX headers from your handlers                              | `go-htmx` for request facts, the response builder, render and error contract |
+| A CLI verb or flag              | `cmd/app/main.go`                                                                  | —                                                                            |
+| A business rule                 | Next to the type it constrains                                                     | `go-business-rules` when rules multiply or need an audit trail               |
+| Event sourcing / projections    | `internal/events` (`-tags events`)                                                 | `go-cqrs-lite` / `cqrs-htmx` for a full CQRS app                             |
+| A secret, token or API key      | Env via the config module (`internal/app.Config`)                                  | `go-credentials-store` when secrets outlive a deploy                         |
+| A file-watching or daemon loop  | A preset lifecycle hook in `internal/app`                                          | `go-filewatcher`, `go-daemon`                                                |
 
 ## The framework surface you inherited
 
