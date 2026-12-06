@@ -26,7 +26,7 @@ lives in exactly one doc; `docs-gates run .` is the gate over all of it.
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Template source             | github.com/LarsArtmann/go-service-template                                                                                                                                                                         |
 | Generated                   | 2026-12-03                                                                                                                                                                                                         |
-| go-appkit preset            | v0.1.1 (core v0.13.1, httpx v0.2.0, cqrs v0.10.0, config v0.1.1)                                                                                                                                                   |
+| go-appkit preset            | v0.1.2 (core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2)                                                                                                                                                   |
 | cmdguard                    | v5.1.0                                                                                                                                                                                                             |
 | templ (runtime + generator) | v0.3.1100 (the fleet-migrated pairing: templ-components v1.27.2 + go-health-dashboard v0.13.3; cmdguard v5.1.0 requires ≥ v0.3.1100); the generator is pinned to the same version by the `go.mod` `tool` directive |
 | Go floor                    | 1.27.4                                                                                                                                                                                                             |
@@ -38,9 +38,15 @@ re-clones rather than merging — the template is a starting point, not a
 shared module.
 
 **Posture-only changes do NOT bump this stamp** (docs, CI, flake packaging).
-The 2026-12-03 core/cqrs bump landed without a preset tag, which stayed
-v0.1.1; the remaining tuple refresh (preset + security) is TODO row 22. The
-ritual exists to make dependency drift loud, not to date-stamp every commit.
+The whole tuple was stamped on 2026-12-07 by the go-appkit thirteen-tag wave
+(preset v0.1.2, the first preset tag since v0.1.1), which retires the
+split-tuple wait: the graph resolves core v0.14.0, httpx v0.3.0, cqrs v0.11.0
+and config v0.1.2 directly, and health v0.3.2, errorpages v0.1.3, otel v0.4.0,
+realtime v0.2.0, security v0.3.0 and systemd v0.2.0 through preset's own
+requirements (an honest MVS result, not a hand-pinned one). `vendorHash.nix`
+was recomputed with the bump, so `nix build .#app` and the dogfood probe are
+the proof. The ritual exists to make dependency drift loud, not to date-stamp
+every commit.
 
 ## Fleet library audits (2026-11-23)
 

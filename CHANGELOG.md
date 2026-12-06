@@ -56,6 +56,15 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-07: the appkit tuple stamped in one ritual, now that preset has
+  tagged again: preset v0.1.1 → v0.1.2, core v0.13.1 → v0.14.0, httpx
+  v0.2.0 → v0.3.0, cqrs v0.10.0 → v0.11.0, config v0.1.1 → v0.1.2. Preset's
+  requirements carry health v0.3.2, errorpages v0.1.3, otel v0.4.0, realtime
+  v0.2.0, security v0.3.0 and systemd v0.2.0. `vendorHash.nix` recomputed, so
+  `nix build .#app` is green; the dogfood probe is clean (endpoint matrix,
+  classified bind failure, drain phases under load). This retires the blocked
+  refresh row: no consumer code changed, the bump is dependency-only.
+
 - 2026-12-04: `nix-image` is image-only again (build, structure check,
   package into its own `smoke-archive` link, boot). The docs and
   audit-series steps it carried since 2026-12-03 moved to `nix-checks`.
