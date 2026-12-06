@@ -53,33 +53,33 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 
 ## b) PARTIALLY DONE
 
-1. **CI on the image proof — RED (run `45478490139`).** Two failures, both
-   diagnosed to root cause, neither fixed yet:
-   - `nix-image` → "Boot, probe and drain": docker loaded the OCI-layout
-     tarball, printed the ref, but did NOT tag it — `docker run app:latest`
-     fell through to a registry pull ("pull access denied"). The OCI-tar load
-     was only ever proven on **podman**; docker is the CI oracle and behaves
-     differently. Fix decided (NOT implemented): in CI convert
-     `oci:result/layout → docker-archive` with stock skopeo (via nix shell —
-     reading `oci:` needs no nix transport), then load the tar (docker-native
-     format, tags reliably); plus an existence guard in the script
-     (`$RT inspect --type image "$REF"` → bail loudly instead of a pull
-     attempt).
-   - `build-vet-test` → "Templ regen drift check": committed `views/` are
-     **0.3.1123-shaped** (single gofmt-grouped import block); CI regenerates
-     at the go-installable **v0.3.1118**, which emits two separate import
-     blocks, and gofmt does not merge them — the "gofmt mirror" assumption
-     behind the v0.3.1118 pin is false in exactly this case. Deeper problem
-     discovered during triage: **templ v0.3.1123 has no upstream provenance
-     for CI** — no git tag (`git ls-remote --tags` = 0 hits), no GitHub
-     release (latest = 0.3.1118), nixpkgs (both the registry and the flake's
-     pin `2786a2a7`) has 0.3.1020 — yet the local binary is
-     `/nix/store/fhh1ml…-templ-0.3.1123`, so it came from some other input or
-     manual install that I have NOT identified. Where the generator comes from
-     decides the fix (see §g Q1).
-2. **T-26 row closure:** T-26.2 is done and committed, but row 26 stays open
-   until T-26.3 (index errata + provenance headers) lands — correct per the
-   row's own definition.
+1. ~~**CI on the image proof — RED (run `45478490139`).** Two failures, both~~ done — both failures fixed at `7ff6c8e` (2026-11-26): the templ drift check and the docker-safe image smoke; CI run 45809437610 green on all five jobs
+   ~~diagnosed to root cause, neither fixed yet:~~
+   ~~- `nix-image` → "Boot, probe and drain": docker loaded the OCI-layout~~
+     ~~tarball, printed the ref, but did NOT tag it — `docker run app:latest`~~
+     ~~fell through to a registry pull ("pull access denied"). The OCI-tar load~~
+     ~~was only ever proven on **podman**; docker is the CI oracle and behaves~~
+     ~~differently. Fix decided (NOT implemented): in CI convert~~
+     ~~`oci:result/layout → docker-archive` with stock skopeo (via nix shell —~~
+     ~~reading `oci:` needs no nix transport), then load the tar (docker-native~~
+     ~~format, tags reliably); plus an existence guard in the script~~
+     ~~(`$RT inspect --type image "$REF"` → bail loudly instead of a pull~~
+     ~~attempt).~~
+   ~~- `build-vet-test` → "Templ regen drift check": committed `views/` are~~
+     ~~**0.3.1123-shaped** (single gofmt-grouped import block); CI regenerates~~
+     ~~at the go-installable **v0.3.1118**, which emits two separate import~~
+     ~~blocks, and gofmt does not merge them — the "gofmt mirror" assumption~~
+     ~~behind the v0.3.1118 pin is false in exactly this case. Deeper problem~~
+     ~~discovered during triage: **templ v0.3.1123 has no upstream provenance~~
+     ~~for CI** — no git tag (`git ls-remote --tags` = 0 hits), no GitHub~~
+     ~~release (latest = 0.3.1118), nixpkgs (both the registry and the flake's~~
+     ~~pin `2786a2a7`) has 0.3.1020 — yet the local binary is~~
+     ~~`/nix/store/fhh1ml…-templ-0.3.1123`, so it came from some other input or~~
+     ~~manual install that I have NOT identified. Where the generator comes from~~
+     ~~decides the fix (see §g Q1).~~
+2. ~~**T-26 row closure:** T-26.2 is done and committed, but row 26 stays open~~ done — row 26 closed: T-26.3 landed at `6933b91` and the 26.1 errata remainder at `e9ea9ec`, each with its CHANGELOG entry
+   ~~until T-26.3 (index errata + provenance headers) lands — correct per the~~
+   ~~row's own definition.~~
 3. **Auto-commit daemon hygiene:** three daemon commits swallowed in-flight
    work this session (`1cf6c2e`/`8df7682`/`ee2b996` folded into `9ecfc52`+`a310619`;
    `7b4836e` folded into `0897ce6`). All folds verified by log read-back, so
