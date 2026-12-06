@@ -224,26 +224,26 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 26. ~~T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.~~ done at `a542a9c` (mismatch refuted: buildflow and golangci-lint are go1.27.4-compiled, nothing to file, TODO row 9 closed, CHANGELOG 2026-12-03)
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
-27. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
+27. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB **→ routed to TODO_LIST Open items row 21 "Small verification debts" row (T-21.1 done at `40c1ae7`: the nix-hash-fix verdict is filed as BuildFlow #123 and #124; T-21.2 done at `9ad0f83`: the state DB triaged 2026-12-05, its WARN is BuildFlow #143; T-21.3 is the open remainder) <!-- fresh:skip: routed to TODO_LIST row 21 -->**
     state DB. T-21.3: APP_LOG_LEVEL / upgrade / profile-io / token debts.
     ~~33. T-11.1: Nix-OCI ADR (decision + rejected alternatives + reopen condition).~~ done at e9ea9ec (`docs/decisions/0001-oci-images-from-nix.md`)
-28. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags.
+28. T-22.2: the appkit stamp ritual when `preset/v0.1.2` finally tags. **→ routed to TODO_LIST Open items row 22 "Appkit refresh ritual" row (BLOCKED until `preset/v0.1.2` is tagged) <!-- fresh:skip: routed to TODO_LIST row 22 -->**
 
 ## g) QUESTIONS FOR THE OWNER (not self-answerable)
 
-1. **templ v0.3.1123 provenance:** the local binary is
-   `/nix/store/fhh1mlhirb8gphfmdr1jzlyhzvzpg1yk-templ-0.3.1123` — it is NOT
-   from the flake's nixpkgs pin (0.3.1020), not from upstream tags/releases
-   (none exist for 1123). Which fleet input or manual install produced it?
-   If it is unreproducible in CI, should the fleet standardize the drift check
-   on the go-installable v0.3.1118 (regenerating committed views once), or
-   build templ from the 0.3.1123 commit sha via `go install @<sha>`?
-2. **Blob purge risk tolerance:** the folded daemon commit's 38 MB `app` blob
-   is only locally reachable (via reflog to the folded `af039a1`); remote
-   history is clean. OK to `git reflog expire --expire=1.hour --all &&
-   git gc --prune=now` (drops today's local recovery net), or keep reflogs?
-3. **Image publish path (T-5, still unanswered from the last report):** CI-push
-   to `ghcr.io/larsartmann/app` with the built-in `GITHUB_TOKEN`
-   (`permissions: packages: write`, no secrets needed), or build-only plus the
-   documented manual load? My lean is CI-push — a one-line job after the smoke
-   step, and it makes the image actually consumable.
+1. ~~**templ v0.3.1123 provenance:** the local binary is~~ done — answered 2026-11-26: the 0.3.1123 binary is a buildGoModule build from an untagged system snapshot (2026-11-25 report at `2f52816`); neither option was needed, 0.3.1100, 0.3.1118 and 0.3.1123 emit the same shape, and `7ff6c8e` pins the generator by the go.mod tool directive
+   ~~`/nix/store/fhh1mlhirb8gphfmdr1jzlyhzvzpg1yk-templ-0.3.1123` — it is NOT~~
+   ~~from the flake's nixpkgs pin (0.3.1020), not from upstream tags/releases~~
+   ~~(none exist for 1123). Which fleet input or manual install produced it?~~
+   ~~If it is unreproducible in CI, should the fleet standardize the drift check~~
+   ~~on the go-installable v0.3.1118 (regenerating committed views once), or~~
+   ~~build templ from the 0.3.1123 commit sha via `go install @<sha>`?~~
+2. ~~**Blob purge risk tolerance:** the folded daemon commit's 38 MB `app` blob~~ done — decided 2026-11-27: keep the reflogs, no work item (2026-12-03 06:33 report at `c77027e`); the purge itself is Won't implement, see §f item 6
+   ~~is only locally reachable (via reflog to the folded `af039a1`); remote~~
+   ~~history is clean. OK to `git reflog expire --expire=1.hour --all &&~~
+   ~~git gc --prune=now` (drops today's local recovery net), or keep reflogs?~~
+3. ~~**Image publish path (T-5, still unanswered from the last report):** CI-push~~ done — decided 2026-11-27: CI-push with the built-in GITHUB_TOKEN, landed at `7b7f6f8` and proven by dispatch run 45918411494 (CHANGELOG, TODO row 5); ROADMAP dropped the question at `7f6bc83`
+   ~~to `ghcr.io/larsartmann/app` with the built-in `GITHUB_TOKEN`~~
+   ~~(`permissions: packages: write`, no secrets needed), or build-only plus the~~
+   ~~documented manual load? My lean is CI-push — a one-line job after the smoke~~
+   ~~step, and it makes the image actually consumable.~~
