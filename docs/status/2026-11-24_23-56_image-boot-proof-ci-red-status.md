@@ -169,59 +169,59 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 
 ## f) NEXT 50 (ordered: blockers first, then plan rank)
 
-1. Fix templ drift check: identify templ 0.3.1123 provenance (§g Q1), or
-   regenerate committed `views/` at go-installable v0.3.1118 and re-pin.
-2. Fix nix-image boot step: skopeo `oci: → docker-archive` in CI (nix shell
-   stock skopeo), load the tar.
+1. ~~Fix templ drift check: identify templ 0.3.1123 provenance (§g Q1), or~~ done at `7ff6c8e` (CI's drift check is `go tool templ generate` plus a byte-exact diff, the generator pinned by the go.mod tool directive; the 0.3.1123 provenance was resolved in the 2026-11-25 report at `2f52816`, so neither fallback option was needed)
+~~   regenerate committed `views/` at go-installable v0.3.1118 and re-pin.~~
+2. ~~Fix nix-image boot step: skopeo `oci: → docker-archive` in CI (nix shell~~ done at `7ff6c8e` (the docker branch of `scripts/image-smoke.sh` converts the OCI layout to a docker archive with stock skopeo via `nix shell nixpkgs#skopeo`, and CI's nix-image job runs exactly that)
+~~   stock skopeo), load the tar.~~
    ~~3. Add the existence guard (`inspect --type image`) to image-smoke.sh.~~ done at 7ff6c8e (the runtime must resolve the loaded ref)
-3. Re-prove both fixes locally (layout + tar paths), re-run docs battery.
-4. Push; watch run 45478490139's successor go green (G1 restored).
+3. ~~Re-prove both fixes locally (layout + tar paths), re-run docs battery.~~ done at `7ff6c8e`, `524a267` (both fixes proven locally on every branch: podman with the layout and with a docker archive, the docker branch through a podman shim, the untagged-load guard, the missing-skopeo message, CHANGELOG 2026-11-26; docs battery 10/10 PASS on `524a267` per the 2026-12-04 backlog report)
+4. ~~Push; watch run 45478490139's successor go green (G1 restored).~~ done at `7ff6c8e` (pushed 2026-11-26; CI run 45809437610 green on all five jobs, G1 restored)
    ~~6. Blob purge decision (§g Q2) → surgical `reflog expire` + `gc --prune=now`.~~ Won't implement: keep the reflogs, decided 2026-11-27 (38 MB, expires on its own)
-5. T-26.3: fix index.html finding 2 Fix callout (WithVersion stamp, not floor
-   bump) and finding 4.
-6. T-26.3: correct the Method sentence numbers.
-7. T-26.3: stamp consumer HEAD + auditor provenance in all 21 report headers.
-8. Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.
-9. T-19.1: transient systemd unit from the Nix binary, READY in journal.
-10. T-19.2: watchdog pings ×2 intervals, SIGTERM → STOPPING + clean exit.
+5. ~~T-26.3: fix index.html finding 2 Fix callout (WithVersion stamp, not floor~~ done at `6933b91` (the dashboard errata are applied in place and marked: the NoDashboard fix is the `health.WithVersion` stamp, not a floor bump, and finding 4 waits for the preset tag, CHANGELOG 2026-12-03)
+~~   bump) and finding 4.~~
+6. ~~T-26.3: correct the Method sentence numbers.~~ done at `6933b91` (the Method sentence now counts 301 of 362 verify commands executed, marked as a correction in index.html, CHANGELOG 2026-12-03)
+7. ~~T-26.3: stamp consumer HEAD + auditor provenance in all 21 report headers.~~ done at `6933b91` (a provenance header with Consumer HEAD and Auditor rows in all 21 reports, CHANGELOG 2026-12-03)
+8. ~~Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.~~ done at `6933b91`, `e9ea9ec` (row 26 shrank to the 26.1 errata remainder with its CHANGELOG entry; the remainder left TODO_LIST with the QC-pass entry of 2026-12-03)
+9. ~~T-19.1: transient systemd unit from the Nix binary, READY in journal.~~ done at `10e5447` (`scripts/systemd-smoke.sh` boots the Nix binary as a transient Type=notify unit under the user manager and asserts READY=1 in the journal, CHANGELOG 2026-11-27, TODO row 19)
+10. ~~T-19.2: watchdog pings ×2 intervals, SIGTERM → STOPPING + clean exit.~~ done at `10e5447` (four WATCHDOG=1 receipts across two watchdog intervals and STOPPING=1 5.00 s before a clean exit, all journal-logged, CHANGELOG 2026-11-27, TODO row 19)
     ~~11. T-15.1: `cmd/app` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
     ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
     ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-11. T-25.1: README "service or web app?" routing box + adopter pointers.
-12. T-25.2: POST validation example + rendered-error-shape test.
-13. T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard
-    contract test.
-14. T-25.4: `pkg/version` vs ldflags decision for `app version` + test.
+11. ~~T-25.1: README "service or web app?" routing box + adopter pointers.~~ done at `280805d` (README gained the "Service or web app? Where each piece goes" routing table with adopter pointers, CHANGELOG 2026-12-03)
+12. ~~T-25.2: POST validation example + rendered-error-shape test.~~ done at `280805d` (POST /api/examples through `httpx.ResultHandlerWithValidation`; tests cover the rendered error shape and the no-leak contract, CHANGELOG 2026-12-03)
+13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/app/main.go is corrected; the cmdguard describe-contract test was not written, its TODO row 25.2 left TODO_LIST at `c764b1c` under the row's own purge clause)
+~~    contract test.~~
+14. ~~T-25.4: `pkg/version` vs ldflags decision for `app version` + test.~~ done at `955a833` (kept the ldflags path; plain `go build` binaries report the toolchain's VCS stamp instead of dev via BuildVersion, and the version verb is covered by the CLI wiring test, CHANGELOG 2026-12-03)
     ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at 7477934 (filed upstream: go-appkit #108; #85 closed)
     ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
     ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
-15. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
-    (nix transport not compiled in) — include the proven error + fix options.
+15. ~~File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo~~ NOT-DO: premise refuted at `7ff6c8e`, nothing filed - the module's copy app wires the nix-transport skopeo (AGENTS.md Image smoke ritual); `app-image-load` to a daemon stays unproven (FEATURES row PARTIALLY_FUNCTIONAL)
+~~    (nix transport not compiled in) — include the proven error + fix options.~~
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
-16. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).
-17. T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the
-    no-secret option) and prove one image push.
-18. T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.
+16. ~~T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).~~ done at `7f6bc83` (the decided publish-path question left ROADMAP's open questions, CHANGELOG 2026-12-03; the path itself landed at `7b7f6f8`)
+17. ~~T-5.2: wire the chosen path (GHCR via GITHUB_TOKEN `packages:write` is the~~ done at `7b7f6f8` (`.github/workflows/image-push.yml` logs in with the built-in GITHUB_TOKEN and pushes under the content-hash tag plus the short-sha tag; dispatch run 45918411494 pushed both, CHANGELOG 2026-11-27, TODO row 5)
+~~    no-secret option) and prove one image push.~~
+18. ~~T-6.1/6.2: Go floor ruling → apply to go.mod/buildflow/stamp, re-run gate.~~ done at `a2f1f72` (ruling: the floor stays patch-pinned at go 1.27.4; `.buildflow.yml` sets go-version-auto-configure.respect_patch_floor and the first buildflow --fix after it ended exit 0, CHANGELOG 2026-11-27, TODO row 6)
     ~~28. T-10.1: dprint.json committed form decision (remote URLs vs bundle) on a~~ done at a2f1f72 (remote-URL form)
-    fresh clone.
+~~    fresh clone.~~
     ~~29. T-10.2: implement + prove BuildFlow regeneration does not undo it. <!-- fresh:skip: routed to TODO_LIST row 10 -->~~ done at a2f1f72 (BuildFlow never rewrites an existing dprint.json)
-19. T-14.1: pre-commit hook story into CONTRIBUTING.
+19. ~~T-14.1: pre-commit hook story into CONTRIBUTING.~~ done at `7f6bc83` (CONTRIBUTING gained the Pre-commit hook section: recommended, not required, with the stash-conflict caveat; the details moved out of AGENTS.md at `991954c`, CHANGELOG 2026-12-03)
     ~~ 23. T-27.1: score reconciliation script (inventory ↔ score, fail on mismatch).~~ done at df8f708 (`scripts/audit-series.py`)
     ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at df8f708 (`scripts/audit-series.py`)
     ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-20. Wire T-27.x scripts as a flake check (`checks.audit-series`).
+20. ~~Wire T-27.x scripts as a flake check (`checks.audit-series`).~~ done at `df8f708` (flake.nix auditSeries plus the flake check checks.audit-series, CHANGELOG 2026-12-03)
     ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
-21. T-29.1: markdown index + applicable-row counts beside every score.
+21. ~~T-29.1: markdown index + applicable-row counts beside every score.~~ done at `6933b91` (the `docs/review/libs/README.md` markdown index shows the applicable-row count beside every score, and every report header already states its count, TODO row 29.1's 2026-12-03 note at `524a267`)
     ~~22. T-29.2: glossary entries, CHANGELOG line, index screenshot.~~ done at 4022c22 (glossary + CHANGELOG; the screenshot stays in TODO_LIST row 29.1)
-22. T-30.1: group findings by owning repo from routing tags; rank severity.
-23. T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).
+22. ~~T-30.1: group findings by owning repo from routing tags; rank severity.~~ done at `b1d33fd` (`docs/review/UPSTREAM_INTAKE.md` groups every finding by owning repo with a severity column and a filed/fixed/open state, CHANGELOG 2026-12-03)
+23. ~~T-30.2: file upstream batch A (go-appkit / go-health confirmed defects).~~ done at `b1d33fd`, `6a8cf83` (go-appkit #108 and #109 filed for the go-health and go-health-dashboard findings, and go-health-dashboard #40 in the second wave, CHANGELOG 2026-12-03)
     ~~25. T-30.3: file upstream batch B (capability gaps + routing tags).~~ done at 4022c22 (nine findings filed across eight owning repos; the open remainder is TODO_LIST row 30 and `docs/review/UPSTREAM_INTAKE.md`)
-24. T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.
-25. T-8.1: positive no-Dockerfile gate proposal (same upstream thread).
-26. T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.
+24. ~~T-7.1/7.2: reproduce `.dockerignore` regeneration, file BuildFlow issue.~~ done at `a542a9c` (does not reproduce: BuildFlow regenerates the file only next to a Dockerfile and none exists; the inert leftover is gone, nothing filed, TODO row 7 closed, CHANGELOG 2026-12-03)
+25. ~~T-8.1: positive no-Dockerfile gate proposal (same upstream thread).~~ done at `a542a9c` (nothing to propose upstream: the rule already existed; the local escalation to a gate error landed and closes TODO row 8, CHANGELOG 2026-12-03)
+26. ~~T-9.1: BuildFlow analyzer Go-pin mismatch check + file/amend.~~ done at `a542a9c` (mismatch refuted: buildflow and golangci-lint are go1.27.4-compiled, nothing to file, TODO row 9 closed, CHANGELOG 2026-12-03)
     ~~46. T-20.1: doctor scoping issue (28-check list on a Go-only repo).~~ done: BuildFlow #125
     ~~47. T-20.2: erraudit vocabulary issue.~~ done: symptom gone at buildflow ff4aaa4, the real defect is BuildFlow #126
 27. T-21.1: isolate `nix-hash-fix`, record verdict. T-21.2: triage the 1.06 GB
