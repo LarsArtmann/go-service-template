@@ -215,4 +215,5 @@ has no tags); only the manual dispatch has been observed.
   status -sb` right before any history rewrite. Its heuristic commits
   also make `HEAD` useless as a citation: resolve every `done at <hash>`
   verdict with `git log -S'<phrase>' -- <path>` (8 of 22 verdicts in the
-  2026-11-24_23-56` named unrelated auto-commits, corrected 2026-12-06).
+  2026-12-03 pass on `2026-11-24_23-56` named unrelated auto-commits,
+  corrected 2026-12-06).
