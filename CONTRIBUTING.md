@@ -52,11 +52,19 @@ scripts/systemd-smoke.sh                    # systemd: transient unit, READY, wa
 bash scripts/docs-command-smoke.sh          # every command the living docs name is classified or runs clean
 bash scripts/docs-command-smoke.sh --self-test
 python3 scripts/audit-series.py                 # the 21 library audit reports: count, headers, scores, dashboard, verify lint
+python3 scripts/ci-nix-out-links.py --self-test   # CI out-link guard: the 2026-12-04 regression fails, the real workflows pass
 ```
 
 The docs-command smoke is also a flake check, so a command added to a living
 doc without an inventory row turns the gate red. Its upkeep rule: a new
 command lands in exactly one class in `scripts/docs-command-smoke.sh`.
+
+The out-link guard has the same shape: a workflow step that reads a
+`nix build` link (`result` or an `--out-link` name) which two earlier
+builds in the same job produced fails CI, so build an artifact that a later
+step reads with its own `--out-link`. The regression that motivated it
+(run 47264562905, `archive not found: result/layout`) is its first
+self-test case.
 
 ## Pre-commit hook (optional)
 

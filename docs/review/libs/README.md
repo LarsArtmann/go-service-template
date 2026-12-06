@@ -74,7 +74,7 @@ Notes:
   go-appkit preset (`[PRESET-UPSTREAM]`), this template (`[TEMPLATE]`), or
   deliberately not now (`[NOT-NOW]`); the open work is routed into `TODO_LIST.md`.
 - To re-run the audit, follow the "Fleet library audits" section of
-  [AGENTS.md](../../AGENTS.md#fleet-library-audits-2026-11-23): the
+  [AGENTS.md](../../../AGENTS.md#fleet-library-audits-2026-11-23): the
   library-deep-dive skill's Fleet Runs runbook, read to its end (concurrency capped
   at 3, a QC subagent per report, a citation sweep, every stamped number re-derived
   by the orchestrator). The 2026-11-23 run skipped that runbook; the cost is in its

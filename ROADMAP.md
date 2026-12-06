@@ -94,7 +94,8 @@ Raw ideas:
 - A preset production-profile switch so the audited maximum (strict
   security, compression, embedded assets, critical health checks) is one env
   flip for every adopter instead of N passthrough fields (raw idea,
-  preset-owned; TODO_LIST row 24 is the near-term slice).
+  preset-owned; filed upstream as
+  [go-appkit #108](https://github.com/LarsArtmann/go-appkit/issues/108)).
 
 ### 5. Observability defaults for adopters
 

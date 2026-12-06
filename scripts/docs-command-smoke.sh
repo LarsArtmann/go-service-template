@@ -7,8 +7,10 @@
 #                  asserts NEEDS_RUNTIME/MUTATING entries are documented and
 #                  their prerequisites are classified (never executed here).
 #   --self-test    sandbox-safe subset for `nix build` checks: syntax-check
-#                  this script and verify every inventory entry still appears
-#                  in the living docs (inventory rot alarm).
+#                  this script, verify every inventory entry still appears
+#                  in the living docs (inventory rot alarm), and verify the
+#                  FEATURES.md "**Row count:**" prose still matches its
+#                  tables (summary drift alarm).
 #
 # Inventory upkeep: add a command to the docs and it lands in exactly one
 # class below; remove it from the docs and --self-test fails until the
@@ -82,6 +84,41 @@ if [ "${1:-}" = "--self-test" ]; then
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
 	done
+
+	# FEATURES.md row-count gate: the prose "**Row count:**" line summarizes
+	# the tables by hand and has drifted before, so recount them. A row's
+	# status is its SECOND cell — the Status legend table carries prose there
+	# and the header rows carry "Status", so neither ever matches. The prose
+	# may wrap over lines: read from its marker line until the period.
+	features="$DOCS_DIR/FEATURES.md"
+	prose=$(sed -n '/\*\*Row count:\*\*/{:wrap;/\.$/!{N;bwrap;};p;}' "$features" | tr '\n' ' ' | sed 's/[*`]//g' | tr -s ' ')
+	drifted=0
+	counted_total=0
+	counted_list=''
+	stated_list=''
+	if [ -z "$prose" ]; then
+		drifted=1
+	else
+		stated_total=$(printf '%s\n' "$prose" | sed -n 's/^.*Row count:[[:space:]]*\([0-9][0-9]*\) rows.*$/\1/p')
+	fi
+	for status in FULLY_FUNCTIONAL PARTIALLY_FUNCTIONAL BROKEN DISABLED PLANNED; do
+		counted=$(sed -n 's/^[[:space:]]*|[^|]*|[[:space:]]*\([^|]*[^[:space:]]\)[[:space:]]*|.*/\1/p' "$features" | grep -c "^$status\$")
+		counted_total=$((counted_total + counted))
+		counted_list="$counted_list $counted $status,"
+		stated=$(printf '%s\n' "$prose" | sed -n "s/^.*[^0-9]\([0-9][0-9]*\) $status.*$/\1/p")
+		stated_list="$stated_list ${stated:-?} $status,"
+		if [ -z "$stated" ] || [ "$counted" -ne "$stated" ]; then
+			drifted=1
+		fi
+	done
+	if [ -z "${stated_total:-}" ] || [ "$counted_total" -ne "$stated_total" ]; then
+		drifted=1
+	fi
+	if [ "$drifted" -ne 0 ]; then
+		bail "FEATURES.md row count drift — tables say $counted_total rows,${counted_list%,}; prose says ${stated_total:-?} rows,${stated_list%,}"
+	else
+		note "ok    FEATURES.md row count: $counted_total rows =${counted_list%,}"
+	fi
 	[ "$failures" -eq 0 ] && note "self-test: clean"
 	exit "$failures"
 fi
@@ -98,6 +135,7 @@ run_safe "golangci-lint --version"
 run_safe "nix flake show --all-systems --json"
 run_safe "docs-gates run ."
 run_safe "python3 scripts/audit-series.py"
+run_safe "python3 scripts/ci-nix-out-links.py"
 
 # --- MUTATING: proven present, deliberately not executed --------------------
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"
@@ -115,10 +153,10 @@ classified NEEDS_RUNTIME "docker load"
 classified NEEDS_RUNTIME "docker run --rm -p 8080:8080"
 classified NEEDS_RUNTIME "scripts/image-smoke.sh"
 classified NEEDS_RUNTIME "nix run .#app-image-push"
-classified NEEDS_RUNTIME "gh workflow run image-push.yml"   # also needs a pushed commit
+classified NEEDS_RUNTIME "gh workflow run image-push.yml" # also needs a pushed commit
 classified NEEDS_RUNTIME "systemd-run"
 classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
-classified NEEDS_RUNTIME "systemd-analyze --user verify"   # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
+classified NEEDS_RUNTIME "systemd-analyze --user verify" # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
 
 if [ "$failures" -eq 0 ]; then
 	note "docs-command smoke: clean"

@@ -93,33 +93,23 @@ python3 scripts/audit-series.py          # the library audit series is internall
 python3 scripts/ci-nix-out-links.py      # no CI step reads a `nix build` link that a later build re-points (also a flake check)
 ```
 
-## Image smoke ritual (runtime + load path, proven 2026-11-24)
+## Image smoke ritual (proven 2026-11-24 on podman, 2026-11-26 on docker)
 
-No daemon ever runs on the dev machine. `nix build
-.#checks.<system>.image-smoke-archive` emits the OCI layout;
-`scripts/image-smoke.sh <layout>` loads it, boots on a free port, probes the
-endpoint matrix and a rev-identical `/version`, SIGTERMs and greps the five
-drain phases from the logs. The mechanics and their evidence live beside the
-code, not here:
-
-1. **Runtime:** rootless podman from nixpkgs (`nix shell nixpkgs#podman`);
-   subuid/subgid ranges exist (`lars:100000:65536`), storage at
-   `~/.local/share/containers`.
-2. **Load:** `checks.<system>.image-smoke-archive` emits an OCI layout,
-   never a docker archive — why (the `nix:`-transport skopeo,
-   `CONTAINERS_IMAGE_TMP`, skopeo's hard-coded `/var/tmp`) is in that
-   check's comment in `flake.nix`. `nix run .#app-image-load` (direct to a
-   docker daemon) is unproven: it fails against podman's docker-API socket
-   (`writing blob: io: read/write on closed pipe`, 2026-11-26) and has never
-   run against a real docker daemon.
-3. **Probe:** podman tags a tarred OCI layout itself; docker loads one
-   without applying the tag, so under docker the script converts the layout
-   to a docker archive first (`nix shell nixpkgs#skopeo`) and asks the
-   runtime to resolve the ref before running it.
-
-CI runs the script with docker, the dev machine with rootless podman (both
-proven 2026-11-24/26: all endpoints 200, rev-identical stamp, 404, five
-drain phases).
+No container daemon runs on the dev machine. `nix build
+.#checks.<system>.image-smoke-archive` emits an OCI layout and
+`scripts/image-smoke.sh <layout>` loads it (rootless podman via `nix shell
+nixpkgs#podman` here: subuid/subgid `lars:100000:65536`, storage
+`~/.local/share/containers`; docker on the runner), boots on a free port,
+asserts the endpoint matrix and a rev-identical `/version`, SIGTERMs and
+greps the five drain phases from the logs. A layout, never a docker
+archive: skopeo's `docker-archive:` destination ignores
+`CONTAINERS_IMAGE_TMP` (that check's comment in `flake.nix`). podman tags
+a tarred layout itself, docker does not, so under docker the script
+converts it first (`nix shell nixpkgs#skopeo`) and resolves the ref before
+running. `nix run .#app-image-load` (straight to a daemon) is unproven: it
+fails against podman's docker-API socket (`writing blob: io: read/write on
+closed pipe`, 2026-11-26) and has never met a real dockerd. Result on
+both runtimes: all endpoints 200, exact stamp, 404, five drain phases.
 
 ## OCI image (no Dockerfile, by policy)
 
@@ -155,20 +145,17 @@ has no tags); only the manual dispatch has been observed.
 ## Gotchas
 
 - **The rename is not confined to Go files.** `go.mod`, the `flake.nix`
-  `ldflags -X` path, and `pname` (which names the image repository:
-  `container.registry` + package name) all carry the template identity. The
-  README's rename section has the `grep -rl | xargs perl -pi` command and
-  the proof step; run the proof, not just the rename.
-- **`dprint.json` pins its four plugins by remote URL** — byte for byte the
-  default BuildFlow generates on a machine without its vendored plugin
-  bundle, so an adopter's fresh clone formats after one fetch per plugin into
-  `~/.cache/dprint`. `BUILDFLOW_DPRINT_PLUGINS` only adds a doctor warning:
-  BuildFlow generates `dprint.json` only when it is absent and never
-  rewrites an existing one (verified 2026-11-26 against `ff4aaa4`).
+  `ldflags -X` path and `pname` (the image repository: `container.registry` +
+  package name) all carry the template identity. The README's rename section
+  has the `grep -rl | xargs perl -pi` command and the proof step; run the proof.
+- **`dprint.json` pins its four plugins by remote URL** — byte for byte
+  BuildFlow's default without its vendored plugin bundle, so a fresh clone
+  fetches each plugin once into `~/.cache/dprint`. `BUILDFLOW_DPRINT_PLUGINS`
+  only adds a doctor warning: BuildFlow writes `dprint.json` only when absent,
+  never rewrites one (verified 2026-11-26 against `ff4aaa4`).
 - **`buildflow --fix` is not a blanket repair.** Dev mode is dry by default
-  (repairs report without writing; `--fix` applies them), and `go-mod-normalize`
-  transiently rewrites a live `go.mod` (BuildFlow #124). Prefer a targeted
-  `buildflow -s <step> --fix`, used here for `dprint-format`.
+  (only `--fix` writes); `go-mod-normalize` transiently rewrites a live `go.mod`
+  (BuildFlow #124). Prefer `buildflow -s <step> --fix`, here `dprint-format`.
 - **Pre-commit hook: optional, not in the main checkout.** Behaviour, the
   stash-restore conflict (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133))
   and the recovery recipe: CONTRIBUTING "Pre-commit hook". With the
@@ -176,47 +163,53 @@ has no tags); only the manual dispatch has been observed.
 - **One worktree per task, fast-forward master** (the daemon commits the main
   checkout with heuristic messages). Recipe: CONTRIBUTING "Worktree workflow".
 - `.dockerignore` was a Dockerfile-era leftover, not posture — removed
-  2026-12-03. BuildFlow's gitignore-upserter only writes one when a
-  Dockerfile exists, and it did not regenerate after removal (verified). A
-  planted Dockerfile is refused by the `no-dockerfile` error rule in
-  `.buildflow.yml`.
+  2026-12-03. BuildFlow's gitignore-upserter only writes one when a Dockerfile
+  exists, and it did not regenerate after removal (verified). A planted
+  Dockerfile is refused by the `no-dockerfile` error rule in `.buildflow.yml`.
 - **`nix-checker` warns "goTarballHash is inlined in goTarballHash.nix"**, a
   self-referential false positive: the hash is there because the checker
   asked for it to move out of `flake.nix`. Do not extract a third file.
 - `internal/events/` is behind the `events` build tag; `go mod tidy` keeps
   the cqrs require alive because tidy considers all build configurations.
-- `views/*_templ.go` files are COMMITTED so plain `go build` works without a
-  templ install, and they are the generator's raw output, byte for byte.
-  Regenerate with `go tool templ generate` after editing `.templ` files and
-  commit the result as generated: no formatter pass is needed. The `go.mod`
+- `views/*_templ.go` files are COMMITTED so plain `go build` needs no templ
+  install and are the generator's raw output, byte for byte. After editing
+  `.templ` files run `go tool templ generate` and commit the output as
+  generated (no formatter pass). The `go.mod`
   `tool github.com/a-h/templ/cmd/templ` directive pins the generator to the
-  module's own templ version; BuildFlow's templ-generate/templ-fmt steps
-  detect it and run `go tool templ` too. Never a bare `templ generate`: it
-  runs whatever is on PATH (the host's 0.3.1123 here). treefmt excludes
-  `*_templ.go` (`treefmt.programs` in `flake.nix`): its goimports merges
-  the generator's two import lines — the formatter-vs-generator split that
-  kept CI's byte-for-byte drift check red from 2026-11-24 to 26, not a templ
-  version difference (0.3.1100 to 0.3.1123 emit the same shape). The devShell
-  ships no templ on purpose.
-- Signal handling is the framework's (core `Run`); do not add a second
-  NotifyContext.
+  module's templ version; BuildFlow's templ-generate/templ-fmt steps detect it,
+  run `go tool templ` too. Never bare `templ generate`: it runs whatever is on
+  PATH (here 0.3.1123). treefmt excludes `*_templ.go` (`treefmt.programs` in
+  `flake.nix`): its goimports merges the generator's two import lines — the
+  formatter-vs-generator split that kept CI's byte-for-byte drift check red
+  2026-11-24 to 26, not a templ version difference (0.3.1100 and 0.3.1123
+  emit the same shape). The devShell deliberately ships no templ.
+- Signal handling is the framework's (core `Run`); no second NotifyContext.
 - Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines commonly
   have other services squatting 8080; the app classifies the bind failure
   as `[Infrastructure:server.listen_failed]`.
-- **Every `nix build` re-points a workspace link** (`result`, or its
-  `--out-link`), so a step that reads a link two earlier builds in the same
-  job produced gets the wrong output (CI run 47264562905:
-  `archive not found: result/layout`). Give an artifact a later step reads
-  its own `--out-link`; `scripts/ci-nix-out-links.py` (flake check
-  `ci-nix-out-links`) fails CI on that shape.
+- **Every `nix build` re-points a workspace link** (`result` or its
+  `--out-link`), so a step reading a link two earlier builds in one job gets the
+  wrong output (CI run 47264562905: `archive not found: result/layout`). Give
+  a later-read artifact its own `--out-link`; the out-link guard
+  `scripts/ci-nix-out-links.py` (flake check `ci-nix-out-links`) fails CI.
 - **Confirm every `edit` with `git diff`.** The Crush edit tool reported
   success twice on `ci.yml` without writing the file (2026-12-04; cause
   unknown, not reproduced since).
-- **An auto-git daemon commits the working tree every few minutes.** Commit
-  coherent work yourself before its next tick; otherwise it batches your
-  changes with unrelated ones and history attribution blurs (observed
-  2026-11-22, commit `fb7200c`: eleven files from three different authors).
-  It is no safety net: on 2026-12-04 it left a whitespace-only edit
-  uncommitted for five hours while committing in other repos. More than one
-  session can hold the main checkout at once (also 2026-12-04): stage your
-  own paths (`git add <file>`), never `git add -A`.
+- **The auto-git daemon is `pma`, unit `projects-management-automation.service`:
+  it commits the working tree but never pushes.** `auto_push: false` in
+  `/etc/projects-management-automation/service.yaml`: sessions push. While
+  `127.0.0.1:52625` is down its messages are heuristic (`chore: auto-commit N
+  changed file(s) (heuristic)`). It is no safety net: a batch inside
+  `min_commit_interval` (120 s) is deleted, not deferred ([pma #357](https://github.com/LarsArtmann/projects-management-automation/issues/357));
+  since its 2026-12-04 22:21 restart its Go build gate fails whenever `go`
+  must write its cache (`~/.cache/go-build` ends at `/mnt/buildcache`,
+  read-only inside the unit, no `GOCACHE`; [pma #358](https://github.com/LarsArtmann/projects-management-automation/issues/358)),
+  logged as `tree does not build` with an exponential cooldown; and it starves
+  under load (`batch queue full`; TODO rows 38-39). Check `journalctl -u
+  projects-management-automation.service | grep <repo>` before relying on it.
+  Commit coherent work yourself (2026-11-22 `fb7200c`: eleven files from three
+  authors; 2026-12-04: a whitespace edit sat uncommitted five hours). More
+  than one session can hold the main checkout (another actor pushed
+  `origin/master` from it on 2026-12-04): stage your own paths only
+  (`git add <file>`), never `git add -A`, and run `git fetch` and `git
+  status -sb` right before any history rewrite.

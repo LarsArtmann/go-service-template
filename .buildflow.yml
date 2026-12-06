@@ -10,6 +10,12 @@ env:
   # still applies (an exported GOTOOLCHAIN preempts this). Bump together
   # with go.mod on every appkit floor train.
   GOTOOLCHAIN: "go1.27.4"
+  # vulnix scans ./result's runtime AND build-time closure by default,
+  # flagging 21 nixpkgs toolchain packages that never ship — the deployed
+  # binary's runtime closure is ours to track; the toolchain's advisories
+  # are nixpkgs' (2026-12-05: default mode 21 flagged, runtime mode 1).
+  # BuildFlow reads this variable directly; there is no tool_options key.
+  BUILDFLOW_VULNIX_RUNTIME_CLOSURE: "1"
 
 tool_options:
   # The patch-pinned floor (`go 1.27.4` in go.mod) is policy, not drift: the

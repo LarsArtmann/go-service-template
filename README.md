@@ -68,10 +68,10 @@ merge bar is CI plus the dev gate either way.
 | `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                                                                                                                                                                              |
 | `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                                                                                                                                              |
 | `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                                                                                                                                         |
-| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN pinned to the go.mod floor)                                                                                                                                                                                      |
-| `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot) and `image-push.yml` (publish to GHCR)                                                                                                                         |
+| `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN and the patch floor pinned, no-Dockerfile rule, vulnix in runtime-closure mode)                                                                                                                                  |
+| `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot, `nix-checks`: every flake check) and `image-push.yml` (publish to GHCR)                                                                                        |
 | `systemd/`           | `Type=notify` + `WatchdogSec` units for both systemd managers: `app.service` (system: `DynamicUser` + hardening) and `app-user.service` (user manager: no `User=`/`DynamicUser=`, `WantedBy=default.target`) — both pair with the preset's sd_notify spine |
-| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate)                                                                                                                          |
+| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate), `ci-nix-out-links.py` (CI out-link guard)                                                                               |
 | `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                                                                                                                                                  |
 | `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                                                                                                                                        |
 | `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                                                                                                                                                     |
@@ -144,6 +144,7 @@ nix build .#checks.<system>.container-structure   # posture gate: user, ports, e
 nix build .#checks.<system>.image-smoke-archive   # daemonless: OCI layout at result/layout
 bash scripts/image-smoke.sh result/layout         # boot + endpoint matrix + SIGTERM drain (docker or podman)
 python3 scripts/audit-series.py                 # library audit series: 21 reports, scores, dashboard (also a flake check)
+python3 scripts/ci-nix-out-links.py           # CI guard: no step reads a nix build link that a later build re-points (also a flake check)
 skopeo copy oci:result/layout docker-archive:/tmp/app.tar:app:latest   # docker tags only a docker archive
 docker load -i /tmp/app.tar                       # manual load
 docker run --rm -p 8080:8080 app:latest           # manual boot once loaded
@@ -159,7 +160,10 @@ docker://ghcr.io/larsartmann/app:<sha> oci:layout`.
 
 `<system>` is your Nix system (`x86_64-linux`, `aarch64-linux`, …). `checks`
 is a per-system attrset, so the `.#name` shorthand that works for
-`packages`/`apps` does not reach it.
+`packages`/`apps` does not reach it. Every `nix build` re-points a
+workspace link (`result`, or the `--out-link` you name), so build an
+artifact that a later command reads with its own `--out-link`; for CI,
+`scripts/ci-nix-out-links.py` fails a workflow step that skips this.
 
 Port note: the container's `ExposedPorts` is fixed at `8080/tcp` in
 `flake.nix`, while the app's listen address comes from `APP_ADDR`

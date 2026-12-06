@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-04: the out-link guard, `scripts/ci-nix-out-links.py`, and its
+  flake check `checks.<system>.ci-nix-out-links`. Rule, per job and in
+  step order: a workflow step that reads a `nix build` workspace link
+  (`result`, or an `--out-link` name and its `-1`/`-2` siblings) which two
+  or more earlier `nix build` commands in the same job produced is a
+  finding. Its first self-test case is the regression under Fixed below;
+  9 of 9 cases, built in the Nix sandbox. Not analyzed: composite actions
+  and reusable workflows.
+- 2026-12-04: CI job `nix-checks` builds every `checks.x86_64-linux.*`,
+  the names evaluated from the flake, so a declared check is gated from
+  the moment it exists. It closes the class behind two earlier gaps:
+  `systemd-unit-verify` was in no CI job since 2026-12-03, and
+  `docs-command-smoke` sat red on master for days before 2026-12-03.
+- 2026-12-05: a FEATURES row-count gate inside
+  `scripts/docs-command-smoke.sh --self-test` (the same script is the flake
+  check `checks.<system>.docs-command-smoke`, built in CI by the
+  `nix-checks` job). It re-derives the `**Row count:**` prose line of
+  `FEATURES.md` from the status cells of that file's tables (second cell of
+  each table row; the five statuses FULLY_FUNCTIONAL, PARTIALLY_FUNCTIONAL,
+  BROKEN, DISABLED, PLANNED) and fails with both the counted and the stated
+  numbers when they differ. Reason: the hand-written line had drifted before
+  (it claimed 38 FULLY_FUNCTIONAL and 4 PARTIALLY_FUNCTIONAL where the
+  tables held 37 and 5). Proven on the host (clean, exit 0), against a
+  tampered copy that said `49 rows` (FAIL naming the drift, exit 1), and
+  inside the Nix sandbox
+  (`nix build .#checks.x86_64-linux.docs-command-smoke`, exit 0).
+
 ### Fixed
 
 - 2026-12-04: the `nix-image` CI job builds the packaged OCI image into its
@@ -12,8 +41,38 @@ All notable changes to this project are documented in this file.
   symlink, so the boot/probe/drain step failed with
   `archive not found: result/layout` (run 47264562905). Green since
   `6053ea7` (run 47268620656).
+- 2026-12-04: `scripts/audit-series.py` passes ruff again (`re.S` became
+  `re.DOTALL`, one long line is wrapped); the gate still reports clean
+  over 21 reports.
+- 2026-12-05: `docs/review/libs/README.md` line 77 linked `AGENTS.md` as
+  `../../AGENTS.md#fleet-library-audits-2026-11-23`, which resolves to the
+  non-existent `docs/AGENTS.md`; it is now
+  `../../../AGENTS.md#fleet-library-audits-2026-11-23` (the repo-root file).
+  It was the link checker's only finding:
+  `lychee --offline docs/review/libs/README.md` now reports 0 errors (24
+  links OK) and `scripts/audit-series.py` stays clean over 21 reports.
+- 2026-12-05: `scripts/audit-series.py` line 184 had an unused loop
+  variable (`offset`, reported by vulture); it is now `_`.
 
 ### Changed
+
+- 2026-12-04: `nix-image` is image-only again (build, structure check,
+  package into its own `smoke-archive` link, boot). The docs and
+  audit-series steps it carried since 2026-12-03 moved to `nix-checks`.
+- 2026-12-05: `.buildflow.yml` gained
+  `env: BUILDFLOW_VULNIX_RUNTIME_CLOSURE: "1"`. BuildFlow's vulnix step
+  scans `./result`; by default vulnix 1.12.5 scans the runtime plus
+  build-time closure, which flagged 21 nixpkgs toolchain packages that
+  never ship (binutils, gcc, go, cargo, ...). In runtime-closure mode it
+  reports one package, glibc-2.44-57 (CVE-2026-5435, CVSS 7.3;
+  CVE-2026-6238, 6.5), and the step was green with that single warning on
+  2026-12-05 at 19:09. The step still turns red whenever nix prints a line
+  after the JSON array (for example `waiting for another Nix process...`
+  under lock contention): BuildFlow's JSON extraction tolerates text only
+  before the array, so it reports `wait for vulnix: exit status 2` instead
+  of the findings. That is BuildFlow
+  [#142](https://github.com/LarsArtmann/BuildFlow/issues/142), filed on
+  2026-12-05.
 
 - 2026-12-03: `systemd/app-user.service` ships the user-manager half of the
   deploy path (owner task T63, item 35 of lead-engine's always-on research).

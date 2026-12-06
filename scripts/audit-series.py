@@ -181,7 +181,7 @@ def check_index(scores: dict[str, int], index: str) -> None:
 
 
 def check_verify_lint(path: Path, text: str) -> None:
-    for offset, line in enumerate(section(text, "How to verify")):
+    for _, line in enumerate(section(text, "How to verify")):
         if re.search(r"\brg\s+-[a-zA-Z]*r[a-zA-Z]*\b", line):
             fail(
                 "verify-lint",

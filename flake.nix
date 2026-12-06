@@ -68,8 +68,9 @@
                     nativeBuildInputs = [ pkgs.bash ];
                   }
                   ''
-                    # Store-path sources keep their hash-prefixed basenames on a
-                    # multi-arg cp, so each copy names its destination explicitly.
+                    # A store-path source copied into a directory keeps its
+                    # hash-prefixed basename, so each copy names its
+                    # destination explicitly.
                     cp ${./README.md} ./README.md
                     cp ${./AGENTS.md} ./AGENTS.md
                     cp ${./CONTRIBUTING.md} ./CONTRIBUTING.md
