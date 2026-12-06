@@ -210,7 +210,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
     ~~ 24. T-27.2: citation sweep script (~1,116 path:line tokens, existence + range).~~ done at df8f708 (`scripts/audit-series.py`)
     ~~ 25. T-27.3: verify-block lint (display-replace flags) + H1/front-matter lint +~~ done at df8f708 (`scripts/audit-series.py`)
     mechanize the em-dash-zone/status-token rules proven in T-26.2.
-20. Wire T-27.x scripts as a flake check (`checks.audit-series`) done at df8f708 (flake.nix `auditSeries`, check `checks.<system>.audit-series`)
+20. Wire T-27.x scripts as a flake check (`checks.audit-series`).
     ~~24. T-28.1: QC subagents reports 1-7 (10 citations each + score recount).~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~25. T-28.2: QC reports 8-14.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
     ~~26. T-28.3: QC reports 15-21 + cross-report contradiction pass.~~ done at 991954c (QC pass 2026-12-03; each report's "Errata (QC pass 2026-12-03)" section)
