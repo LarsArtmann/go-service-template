@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fleet library utilization audit · go-service-template · 2026-11-23</title>
+    <title>Fleet library utilization audit · go-service-template · 2026-11-23 (go-appkit re-audited 2026-12-15)</title>
     <style>
       /* =========================================================================
          BAUHAUS LIGHT — Editorial template
@@ -863,6 +863,7 @@
     <div class="top-bar">
       <span>FLEET LIBRARY UTILIZATION AUDIT</span>
       <span>2026-11-23</span>
+      <span>GO-APPKIT RE-AUDITED 2026-12-15: 100/100</span>
       <span>GO-SERVICE-TEMPLATE ARCHETYPE</span>
     </div>
 
@@ -904,7 +905,7 @@
           <div class="meta">
             <span class="tag amber">Scope: 21 libraries</span>
             <span class="tag">Consumer: single module, Go 1.27.4</span>
-            <span class="tag teal">Status: final</span>
+            <span class="tag teal">Status: final · go-appkit re-audited 2026-12-15 (100/100)</span>
           </div>
         </header>
 
@@ -1045,6 +1046,17 @@
               Thread the resolved profile into applySecurity and add an env-strict
               integration test. Cross-file: go-appkit.md Gaps #1.
             </div>
+            <div class="callout callout-teal">
+              <strong>Resolved 2026-12-15</strong>
+              Filed as go-appkit #84 and fixed in preset v0.1.2: env-strict
+              without origins now fails fast (preset.strict_origins_missing).
+              This template pins the contract with
+              TestLeg_SecurityStrictViaEnvNeedsOriginsInCode (legs_test.go).
+            </div>
+            <!-- resolved 2026-12-15: preset v0.1.2 ships the strict-origins
+                 fail-fast (go-appkit #84, closed); the template's leg test
+                 proves it. Authority: preset v0.1.2 CHANGELOG + the template's
+                 TestLeg_SecurityStrictViaEnvNeedsOriginsInCode. -->
           </div>
 
           <div class="issue issue-critical" id="issue-2">
@@ -1074,6 +1086,16 @@
               corrected 2026-11-26.)
               <!-- corrected 2026-11-26: this Fix first read "Bump appkit health's go-health floor to v0.10.0; harden the guard in go-health to error instead of panic". A floor bump is not the fix: v0.10.0 is the version that panics. Evidence per the status report of 2026-11-23 (d5): a sandbox with the template's exact go.mod and go.sum exits 2 with "panic: health: Routes.Version mounts the build-version endpoint, but the probe has no build stamp" at go-health@v0.10.0/handlers.go:160, reached from appkit/health@v0.3.2/mount.go:122,105; the panic names the missing WithVersion stamp, the same root cause as finding 8's Version card. -->
             </div>
+            <div class="callout callout-teal">
+              <strong>Resolved 2026-12-15</strong>
+              preset v0.1.2 stamps the probe from the caller's version; the
+              panic is gone at the template's resolution, and the chain test
+              boots with the stamp. (Also listed as go-health-dashboard #40.)
+            </div>
+            <!-- resolved 2026-12-15: preset v0.1.2 calls health.WithVersion
+                 where preset.New builds the probe; the template's chain test
+                 boots the dashboard spine with the version stamp. Authority:
+                 preset v0.1.2 CHANGELOG + internal/app/chain_test.go. -->
           </div>
 
           <div class="issue issue-important" id="issue-3">
@@ -1100,6 +1122,17 @@
               documents the pairing in the env grammar); go-sse adds a
               &ldquo;server requirements&rdquo; note.
             </div>
+            <div class="callout callout-teal">
+              <strong>Template pairing shipped 2026-12-15</strong>
+              Still open upstream (#109). This template pairs it now: the
+              README names the trap and
+              TestLeg_RealtimeStreamsAnEventUnderNoWriteTimeout proves a
+              broadcast arrives with WriteTimeout = NoTimeout.
+            </div>
+            <!-- template-pairing 2026-12-15: the upstream fix stays open
+                 (go-sse #19 / go-appkit #109); the template documents the
+                 pairing (README) and pins it by test. Authority: go-sse #19,
+                 go-appkit #109, internal/app/legs_test.go. -->
           </div>
 
           <div class="issue issue-important" id="issue-4">
@@ -1130,6 +1163,17 @@
               stamps). (Fix corrected 2026-11-26.)
               <!-- corrected 2026-11-26: this Fix first read "One refresh ritual; the ten other drifted pins (see the refresh train table) ride their owners' next releases." and leaned do-now, as did the refresh-train cells for core and cqrs. Authority: go-appkit.md Version currency ("Cheapest correct move: wait for the staged preset tag and stamp the whole tuple in one ritual"), the README refresh ritual (no hand-edits between stamps), and the status report of 2026-11-23 (d4; the ritual is blocked until preset/v0.1.2 tags). -->
             </div>
+            <div class="callout callout-teal">
+              <strong>Done 2026-12-07</strong>
+              The thirteen-tag wave shipped preset/v0.1.2 with core v0.14.0,
+              cqrs v0.11.0, httpx v0.3.0 and config v0.1.2; the template
+              stamped the whole tuple and re-proved the dogfood probe. See
+              AGENTS.md's version stamp.
+            </div>
+            <!-- done 2026-12-07: preset/v0.1.2 tagged and the tuple stamped
+                 (core v0.14.0, cqrs v0.11.0); the stamp table is AGENTS.md's
+                 version stamp. Authority: go-appkit release history + the
+                 template's AGENTS.md stamp table. -->
           </div>
 
           <div class="issue issue-important" id="issue-5">
@@ -1255,6 +1299,18 @@
               testutil.AssertDescribeContract test. Cross-file: go-codec.md #1,
               go-error-family.md #2, cmdguard.md gaps.
             </div>
+            <div class="callout callout-teal">
+              <strong>Done 2026-12-15</strong>
+              The POST example exists and answers 201 Created (WithStatus);
+              the rendered-error-shape and no-leak tests cover the classified
+              rejections; the route registry seam gives the listing its
+              summaries. The cmdguard describe-contract test stays with the
+              cmdguard report (this train did not touch cmdguard).
+            </div>
+            <!-- done 2026-12-15: the POST battery is wired and tested
+                 (httpx.WithStatus, bind rejections, no-leak); cmdguard's
+                 describe contract remains cmdguard.md's finding. Authority:
+                 internal/api/routes.go + routes_test.go (2026-12-15). -->
           </div>
 
           <div class="issue issue-nice" id="issue-10">
@@ -1307,32 +1363,32 @@
               <tbody>
                 <tr>
                   <td>go-appkit (core)</td>
-                  <td>v0.12.0</td>
-                  <td class="no">v0.13.0</td>
+                  <td>v0.14.0</td>
+                  <td>= latest</td>
                   <td>Listener + LogHandler seams, additive</td>
-                  <td class="no">
+                  <td>
                     <!-- corrected 2026-11-26: first read "TEMPLATE, now" -->
-                    TEMPLATE, once preset/v0.1.2 tags; one ritual for the whole
-                    tuple (corrected 2026-11-26)
+                    <!-- done 2026-12-07: preset/v0.1.2 tagged, the tuple stamped -->
+                    DONE — the 2026-12-07 stamped wave (core v0.14.0)
                   </td>
                 </tr>
                 <tr>
                   <td>go-appkit/cqrs</td>
-                  <td>v0.9.0</td>
-                  <td class="no">v0.10.0</td>
+                  <td>v0.11.0</td>
+                  <td>= latest</td>
                   <td>EnforceCap deadlock fix, SSE 400 hardening, system.Standard</td>
-                  <td class="no">
+                  <td>
                     <!-- corrected 2026-11-26: first read "TEMPLATE, now" -->
-                    TEMPLATE, once preset/v0.1.2 tags; one ritual for the whole
-                    tuple (corrected 2026-11-26)
+                    <!-- done 2026-12-07: preset/v0.1.2 tagged, the tuple stamped -->
+                    DONE — the 2026-12-07 stamped wave (cqrs v0.11.0)
                   </td>
                 </tr>
                 <tr>
                   <td>go-appkit/security</td>
-                  <td>v0.2.0</td>
                   <td>v0.3.0</td>
+                  <td>= latest</td>
                   <td>lo refactor, behavior-identical (indirect)</td>
-                  <td>appkit preset train</td>
+                  <td>appkit preset train — done 2026-12-07</td>
                 </tr>
                 <tr>
                   <td>httputil</td>
@@ -1497,39 +1553,39 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>1</td><td>go-sse</td><td>Preset-mediated</td>
+                  <td>2</td><td>go-sse</td><td>Preset-mediated</td>
                   <td>v0.6.2 &rarr; v0.7.0</td><td class="yes">77</td>
                   <td>Best-leveraged: two mediated runtime paths; the WriteTimeout trap is upstream's</td>
                   <td><a href="go-sse.md">go-sse.md</a></td>
                 </tr>
                 <tr>
-                  <td>2</td><td>go-retry</td><td>Graph-only (correct)</td>
+                  <td>3</td><td>go-retry</td><td>Graph-only (correct)</td>
                   <td>v0.9.0 = latest</td><td class="yes">75</td>
                   <td>Nothing to retry in the archetype; events leg covers redelivery when wired</td>
                   <td><a href="go-retry.md">go-retry.md</a></td>
                 </tr>
                 <tr>
-                  <td>3</td><td>go-datastar</td><td>Preset-mediated</td>
+                  <td>4</td><td>go-datastar</td><td>Preset-mediated</td>
                   <td>v0.6.2 &rarr; v0.7.0</td><td>67</td>
                   <td>Live patches verified; embedded 1.0.4 SDK linked but unserved (CDN pin wins)</td>
                   <td><a href="go-datastar.md">go-datastar.md</a></td>
                 </tr>
                 <tr>
-                  <td>4</td><td>go-error-family</td><td>Preset-mediated</td>
+                  <td>5</td><td>go-error-family</td><td>Preset-mediated</td>
                   <td>v0.12.0 = latest</td><td>59</td>
                   <td>Classification chain superb through HTTP; BSD exit codes lost at the CLI seam</td>
                   <td><a href="go-error-family.md">go-error-family.md</a></td>
                 </tr>
                 <tr>
-                  <td>5</td><td>templ-components</td><td>Preset-mediated</td>
+                  <td>6</td><td>templ-components</td><td>Preset-mediated</td>
                   <td>v1.27.2 = latest</td><td>59</td>
                   <td>404 and dashboard render for free; the error page ships unstyled</td>
                   <td><a href="templ-components.md">templ-components.md</a></td>
                 </tr>
                 <tr>
-                  <td>6</td><td>go-appkit</td><td>Direct framework</td>
-                  <td>core v0.12.0 &rarr; v0.13.0, cqrs v0.9.0 &rarr; v0.10.0</td><td>53</td>
-                  <td>Canonical shape, superb spine; refresh train due and strict-env bug upstream</td>
+                  <td>1</td><td>go-appkit</td><td>Direct framework</td>
+                  <td>all pins = latest (the 2026-12-07 stamped wave)</td><td class="yes">100</td>
+                  <td>Maximal honest utilization: every reachable capability wired and proven by chain/leg tests; headroom is upstream passthrough (re-audited 2026-12-15)</td>
                   <td><a href="go-appkit.md">go-appkit.md</a></td>
                 </tr>
                 <tr>
@@ -1646,6 +1702,20 @@
             85+, high 70-84, moderate 50-69, low below 50. Every N/A row carries
             a reason; a claim without a file:line citation is marked UNVERIFIED
             or absent.
+          </p>
+          <p>
+            <strong>Addendum 2026-12-15</strong> — go-appkit was re-audited in
+            place (one auditor session plus a read-only QC subagent; plan
+            docs/planning/2026-12-15_03-51_SUPERB-appkit-utilization-100.md):
+            score 53 → 100 (19 of 19 applicable rows fully leveraged), all
+            pins current since the 2026-12-07 stamped wave, the strict-env
+            degrade fixed upstream (#84), the NoDashboard panic fixed
+            upstream, the POST battery wired and tested. Its report supersedes
+            the 2026-11-23 snapshot (retrievable via git show
+            92c1c4f:docs/review/libs/go-appkit.md). Every other report stays
+            an unchanged 2026-11-23 snapshot; the go-appkit issue cards above
+            carry dated resolution notes, and the scorecard figures describe
+            the 2026-11-23 audit, not today's state.
           </p>
           <p>
             Gates the series passed before shipping: structure check (nine schema
