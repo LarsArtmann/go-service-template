@@ -1,11 +1,13 @@
 package views_test
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/example/go-service-template/internal/routing/routingtest"
 	"github.com/example/go-service-template/views"
 )
 
@@ -43,11 +45,12 @@ func TestMount_RootPageEscapesAHostileVersion(t *testing.T) {
 func TestMount_RegistersExactlyTheRootGETPattern(t *testing.T) {
 	t.Parallel()
 
-	mux := http.NewServeMux()
-	if err := views.Mount(mux, "test"); err != nil {
+	registrar := routingtest.New()
+	if err := views.Mount(registrar, "test"); err != nil {
 		t.Fatalf("Mount() error = %v", err)
 	}
 
+	mux := registrar.Mux
 	root := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 	if _, pattern := mux.Handler(root); pattern != "GET /{$}" {
 		t.Errorf("GET / resolves to pattern %q, want %q", pattern, "GET /{$}")
@@ -83,11 +86,12 @@ func TestMount_RegistersExactlyTheRootGETPattern(t *testing.T) {
 func serveRoot(t *testing.T, version string) string {
 	t.Helper()
 
-	mux := http.NewServeMux()
-	if err := views.Mount(mux, version); err != nil {
+	registrar := routingtest.New()
+	if err := views.Mount(registrar, version); err != nil {
 		t.Fatalf("Mount() error = %v", err)
 	}
 
+	mux := registrar.Mux
 	rec := httptest.NewRecorder()
 
 	mux.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil))
@@ -97,4 +101,35 @@ func serveRoot(t *testing.T, version string) string {
 	}
 
 	return rec.Body.String()
+}
+
+func TestMount_CarriesASummaryForTheListing(t *testing.T) {
+	t.Parallel()
+
+	registrar := routingtest.New()
+	if err := views.Mount(registrar, "test"); err != nil {
+		t.Fatalf("Mount() error = %v", err)
+	}
+
+	if summary := registrar.Summary("GET /{$}"); summary == "" {
+		t.Error("GET /{$} was registered without a summary; the endpoint listing would show it blank")
+	}
+}
+
+func TestMount_WrapsARefusingRegistrar(t *testing.T) {
+	t.Parallel()
+
+	refused := errors.New("register route: rejected")
+
+	registrar := routingtest.New()
+	registrar.Fail(refused)
+
+	err := views.Mount(registrar, "test")
+	if err == nil {
+		t.Fatal("Mount() error = nil, want the registrar's refusal wrapped")
+	}
+
+	if !errors.Is(err, refused) {
+		t.Fatalf("Mount() error = %v, want it to wrap %v", err, refused)
+	}
 }

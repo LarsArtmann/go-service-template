@@ -10,17 +10,24 @@ import (
 	"testing"
 
 	"github.com/example/go-service-template/internal/api"
+	"github.com/example/go-service-template/internal/routing/routingtest"
 	"github.com/larsartmann/go-appkit/httpx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const testVersion = "test-1.2.3"
 
-func newServeMux(version string) *http.ServeMux {
-	mux := http.NewServeMux()
-	api.Register(mux, api.Deps{Version: version})
+// newServeMux registers the routes the way the composition root does: through
+// the routing seam, whose test double serves from a plain mux.
+func newServeMux(t *testing.T, version string) *http.ServeMux {
+	t.Helper()
 
-	return mux
+	registrar := routingtest.New()
+	if err := api.Register(registrar, api.Deps{Version: version}); err != nil {
+		t.Fatalf("api.Register() error = %v", err)
+	}
+
+	return registrar.Mux
 }
 
 func serve(mux *http.ServeMux, request *http.Request) *httptest.ResponseRecorder {
@@ -61,7 +68,7 @@ func decodeErrorBody(t *testing.T, rec *httptest.ResponseRecorder) map[string]st
 func TestRegister_StatusRouteServesJSON(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(testVersion), statusRequest(t, ""))
+	rec := serve(newServeMux(t, testVersion), statusRequest(t, ""))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
@@ -87,7 +94,7 @@ func TestRegister_StatusRouteServesJSON(t *testing.T) {
 func TestRegister_StatusRouteAnswersIfNoneMatch(t *testing.T) {
 	t.Parallel()
 
-	mux := newServeMux(testVersion)
+	mux := newServeMux(t, testVersion)
 
 	first := serve(mux, statusRequest(t, ""))
 
@@ -123,7 +130,7 @@ func TestRegister_StatusRouteAnswersIfNoneMatch(t *testing.T) {
 	}
 
 	// Another build serves another body, so the validator it was given no longer matches.
-	rebuilt := serve(newServeMux("test-2.0.0"), statusRequest(t, etag))
+	rebuilt := serve(newServeMux(t, "test-2.0.0"), statusRequest(t, etag))
 	if rebuilt.Code != http.StatusOK || rebuilt.Body.String() == first.Body.String() {
 		t.Errorf("changed body with the old validator: status = %d, body = %q, want 200 with the new body",
 			rebuilt.Code, rebuilt.Body.String())
@@ -133,7 +140,7 @@ func TestRegister_StatusRouteAnswersIfNoneMatch(t *testing.T) {
 func TestRegister_ExampleRouteBindsValidRequest(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(testVersion), exampleRequest(t, `{"name":"demo"}`))
+	rec := serve(newServeMux(t, testVersion), exampleRequest(t, `{"name":"demo"}`))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
@@ -210,7 +217,7 @@ func TestRegister_ExampleRouteRendersRejections(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			rec := serve(newServeMux(testVersion), exampleRequest(t, tt.body))
+			rec := serve(newServeMux(t, testVersion), exampleRequest(t, tt.body))
 
 			if rec.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want 400; body: %s", rec.Code, rec.Body.String())
@@ -298,9 +305,51 @@ func TestHTTPXErrorResponsesDoNotLeakInternals(t *testing.T) {
 func TestRegister_UnmatchedPathFallsThrough(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(""), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/nope", nil))
+	rec := serve(newServeMux(t, ""), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/nope", nil))
 
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("unmatched path status = %d, want 404 (pretty rendering is the errorpages spine)", rec.Code)
+	}
+}
+
+// The registry seam: what the package registers carries a one-line summary,
+// and a registrar that refuses surfaces as a wrapped error instead of a
+// panic — the service's Handle turns a bad pattern into appkit.route_rejected.
+func TestRegister_RecordsEachRouteWithItsSummary(t *testing.T) {
+	t.Parallel()
+
+	registrar := routingtest.New()
+	if err := api.Register(registrar, api.Deps{Version: testVersion}); err != nil {
+		t.Fatalf("api.Register() error = %v", err)
+	}
+
+	registered := []string{"GET /api/status", "POST /api/examples"}
+
+	for _, pattern := range registered {
+		if summary := registrar.Summary(pattern); summary == "" {
+			t.Errorf("%s was registered without a summary; the endpoint listing would show it blank", pattern)
+		}
+	}
+
+	if first := registrar.Summary("GET /api/status"); first == registrar.Summary("POST /api/examples") {
+		t.Errorf("both routes carry the same summary %q; the listing could not tell them apart", first)
+	}
+}
+
+func TestRegister_WrapsARefusingRegistrar(t *testing.T) {
+	t.Parallel()
+
+	refused := errors.New("register route: rejected")
+
+	registrar := routingtest.New()
+	registrar.Fail(refused)
+
+	err := api.Register(registrar, api.Deps{Version: testVersion})
+	if err == nil {
+		t.Fatal("api.Register() error = nil, want the registrar's refusal wrapped")
+	}
+
+	if !errors.Is(err, refused) {
+		t.Fatalf("api.Register() error = %v, want it to wrap %v", err, refused)
 	}
 }

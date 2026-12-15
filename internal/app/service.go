@@ -151,9 +151,13 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		return nil, fmt.Errorf("build service: %w", err)
 	}
 
-	api.Register(svc.Mux, api.Deps{Version: version})
+	if err := api.Register(svc, api.Deps{Version: version}); err != nil {
+		_ = svc.Close()
 
-	if err := views.Mount(svc.Mux, version); err != nil {
+		return nil, fmt.Errorf("register routes: %w", err)
+	}
+
+	if err := views.Mount(svc, version); err != nil {
 		_ = svc.Close()
 
 		return nil, fmt.Errorf("mount views: %w", err)

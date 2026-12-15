@@ -4,8 +4,9 @@
 package api
 
 import (
-	"net/http"
+	"fmt"
 
+	"github.com/example/go-service-template/internal/routing"
 	"github.com/larsartmann/go-appkit/httpx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
@@ -44,24 +45,34 @@ type exampleResponse struct {
 	Name string `json:"name"`
 }
 
-// Register mounts every route. Pattern strings are ServeMux patterns —
-// method + path; unmatched paths fall through to the preset's pretty 404.
-func Register(mux *http.ServeMux, deps Deps) {
+// Register mounts every route on the registrar. Pattern strings are
+// ServeMux patterns — method + path; unmatched paths fall through to the
+// preset's pretty 404. The composition root passes the preset's Service, so
+// each route is served AND listed under its summary; a pattern the mux
+// rejects comes back as an error (appkit.route_rejected) instead of the
+// panic the bare mux raises.
+func Register(r routing.Registrar, deps Deps) error {
 	// The status body is byte-stable for one build, so Conditional can hash
 	// it into a strong ETag: a poller that sends If-None-Match gets a 304
 	// instead of the body, and a plain GET is unchanged.
-	mux.Handle("GET /api/status", httpx.Conditional(httpx.ResultHandler(
+	if err := r.Handle("GET /api/status", httpx.Conditional(httpx.ResultHandler(
 		func(_ *httpx.Context) (*statusResponse, error) {
 			return &statusResponse{Status: "ok", Version: deps.Version}, nil
 		},
-	)))
+	)), "service status and build version, ETag-cached"); err != nil {
+		return fmt.Errorf("register GET /api/status: %w", err)
+	}
 
 	// The body decodes into createExampleRequest and its Validate runs
 	// before the handler; a decode or validation failure renders as a 400
 	// Rejection whose code names the failing rule.
-	mux.Handle("POST /api/examples", httpx.ResultHandlerWithValidation(
+	if err := r.Handle("POST /api/examples", httpx.ResultHandlerWithValidation(
 		func(_ *httpx.Context, in createExampleRequest) (*exampleResponse, error) {
 			return &exampleResponse{Name: in.Name}, nil
 		},
-	))
+	), "create an example"); err != nil {
+		return fmt.Errorf("register POST /api/examples: %w", err)
+	}
+
+	return nil
 }

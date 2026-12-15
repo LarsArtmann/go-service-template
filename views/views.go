@@ -3,14 +3,18 @@
 package views
 
 import (
-	"net/http"
+	"fmt"
 
 	"github.com/a-h/templ"
+	"github.com/example/go-service-template/internal/routing"
 )
 
-// Mount registers every page on the service mux.
-func Mount(mux *http.ServeMux, version string) error {
-	mux.Handle("GET /{$}", templ.Handler(hello(version)))
+// Mount registers every page on the registrar (the preset's Service in the
+// composition root). A rejected pattern comes back as an error.
+func Mount(r routing.Registrar, version string) error {
+	if err := r.Handle("GET /{$}", templ.Handler(hello(version)), "index page"); err != nil {
+		return fmt.Errorf("mount GET /{$}: %w", err)
+	}
 
 	return nil
 }
