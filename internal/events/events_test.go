@@ -19,7 +19,7 @@ func TestSkeletonWiringRunsItsLifecycle(t *testing.T) {
 
 	ctx := t.Context()
 
-	service, err := events.New(ctx)
+	service, err := events.New(ctx, "events.db")
 	if err != nil {
 		t.Fatalf("construct event service: %v", err)
 	}

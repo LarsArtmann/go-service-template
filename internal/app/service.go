@@ -81,12 +81,25 @@ func Load() (*Config, error) {
 // Serve builds the service (newService) and blocks on Run. Signal handling
 // belongs to the core Run: SIGINT/SIGTERM trigger the full graceful drain
 // (ready-flip → DrainHooks → drain wait → listener close → ShutdownHooks).
+// Behind -tags events, wireEvents adds the event service's lifecycle seams
+// to the same root.
 func Serve(ctx context.Context, cfg *Config) error {
-	svc, err := newService(cfg)
+	configure, release, err := wireEvents(ctx)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = svc.Close() }()
+
+	svc, err := newService(cfg, configure)
+	if err != nil {
+		_ = release(context.WithoutCancel(ctx))
+
+		return err
+	}
+
+	defer func() {
+		_ = svc.Close()
+		_ = release(context.WithoutCancel(ctx))
+	}()
 
 	return svc.Run(ctx) //nolint:wrapcheck // top-level composition root returns the lifecycle error as-is
 }

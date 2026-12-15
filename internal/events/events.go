@@ -1,29 +1,29 @@
 //go:build events
 
-// Package events is the event-sourcing skeleton: a lifecycle-managed
-// cqrs.EventService with the projection DLQ on. Nothing imports it until an
-// adopter wires it into app.Serve, so the default binary carries zero
-// event-sourcing weight until the domain needs it. It is build-tag-gated
-// (enable with `go build -tags events`); delete this file if the service
-// stays CRUD.
+// Package events is the event-sourcing skeleton, wired into the composition
+// root behind the same tag: a lifecycle-managed cqrs.EventService with the
+// projection DLQ on. internal/app/events.go (tag `events`) calls New, starts
+// the projections in a preset StartHook, gates readiness on the service's
+// ready check and joins Shutdown to the spine's shutdown hooks — so an
+// adopter flips the tag and the service carries the plumbing without any
+// code. The default binary compiles internal/app/events_off.go instead and
+// carries zero event-sourcing weight until the domain needs it. Delete this
+// file and app/events.go if the service stays CRUD.
 //
-// Wiring it in (inside app.Serve, behind the same tag):
+// Extending it (an adopter's first projection):
 //
-//	es, err := events.New(ctx)
+//	es, err := events.New(ctx, dsn)
 //	if err != nil {
 //		return err
 //	}
 //	if err := es.Host().Register(myProjection); err != nil {
 //		return err
 //	}
-//	if err := es.StartProjections(ctx); err != nil {
-//		return err
-//	}
+//	// StartProjections already runs in app's StartHook; Shutdown in its
+//	// ShutdownHooks.
 //
 // Pass the run context that lives as long as the process: a helper-scoped
-// context stops every projection worker once the helper returns. Compose
-// es.ReadyCheck into the preset's ReadyCheck and append es.Shutdown to its
-// ShutdownHooks, so projection health and shutdown join the spine. Full
+// context stops every projection worker once the helper returns. Full
 // contracts: the cqrs module README.
 //
 // Redelivery and retry are the consumer's choice; the wrapper installs
@@ -56,13 +56,14 @@ import (
 	"github.com/larsartmann/go-appkit/cqrs"
 )
 
-// New builds the event service with the canonical template posture: SQLite
-// DSN, projection host logging into the default logger, DLQ enabled (poison
+// New builds the event service with the canonical template posture: a
+// caller-supplied SQLite DSN (app wires APP_EVENTS_DSN, default events.db),
+// projection host logging into the default logger, DLQ enabled (poison
 // events quarantined, not fatal). Swap Driver/DSN per deployment, or set
 // ConfigPath to load them from YAML under CQRS_ env overrides.
-func New(_ context.Context) (*cqrs.EventService, error) {
+func New(_ context.Context, dsn string) (*cqrs.EventService, error) {
 	service, err := cqrs.NewEventService(cqrs.EventConfig{ //nolint:exhaustruct_v5 // optional fields keep defaults
-		DSN: "events.db",
+		DSN: dsn,
 		DLQ: &cqrs.DLQConfig{}, //nolint:exhaustruct_v5 // zero values are the DLQ defaults
 	})
 	if err != nil {
