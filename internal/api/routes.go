@@ -5,6 +5,7 @@ package api
 
 import (
 	"fmt"
+	"net/http"
 
 	"github.com/example/go-service-template/internal/routing"
 	"github.com/larsartmann/go-appkit/httpx"
@@ -65,10 +66,12 @@ func Register(r routing.Registrar, deps Deps) error {
 
 	// The body decodes into createExampleRequest and its Validate runs
 	// before the handler; a decode or validation failure renders as a 400
-	// Rejection whose code names the failing rule.
+	// Rejection whose code names the failing rule. A success is 201 Created:
+	// the route creates the resource, so it answers like one
+	// (httpx.WithStatus carries the non-default 2xx beside the payload).
 	if err := r.Handle("POST /api/examples", httpx.ResultHandlerWithValidation(
-		func(_ *httpx.Context, in createExampleRequest) (*exampleResponse, error) {
-			return &exampleResponse{Name: in.Name}, nil
+		func(_ *httpx.Context, in createExampleRequest) (httpx.Status[exampleResponse], error) {
+			return httpx.WithStatus(http.StatusCreated, exampleResponse(in)), nil
 		},
 	), "create an example"); err != nil {
 		return fmt.Errorf("register POST /api/examples: %w", err)

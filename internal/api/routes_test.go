@@ -142,8 +142,9 @@ func TestRegister_ExampleRouteBindsValidRequest(t *testing.T) {
 
 	rec := serve(newServeMux(t, testVersion), exampleRequest(t, `{"name":"demo"}`))
 
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d, want %d Created (a create route answers like one); body: %s",
+			rec.Code, http.StatusCreated, rec.Body.String())
 	}
 
 	var got struct {
