@@ -13,6 +13,7 @@ import (
 	appkit "github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/config"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Name is the service identity — rename it (and the module path) when
@@ -40,6 +41,15 @@ var Version = unstamped
 type Config struct {
 	Addr     string `default:":8080" env:"APP_ADDR"`
 	LogLevel string `default:"info"  env:"APP_LOG_LEVEL"`
+
+	// LogFormat reaches the logs: text, json, or auto (json unless stderr is
+	// a terminal).
+	LogFormat string `default:"auto" env:"APP_LOG_FORMAT"`
+
+	// MetricsUser and MetricsPass mount /metrics together; Basic Auth is
+	// mandatory, so both empty leaves the surface unmounted.
+	MetricsUser string `env:"APP_METRICS_USER"`
+	MetricsPass string `env:"APP_METRICS_PASS"`
 }
 
 // BuildVersion is the one version string /version, /api/status, the index
@@ -57,12 +67,13 @@ func BuildVersion() string {
 }
 
 // Load resolves the config through the config module (precedence
-// flag > env > file > default). Both fields are plain strings, so nothing
-// can be rejected here: an invalid APP_LOG_LEVEL loads verbatim and fails
-// later, in Serve, before any listener binds. No layer is wired beyond env
-// and defaults: add config.WithFile("app.yaml") for a file layer, and give
-// Load a ...config.Option parameter once a cmdguard flag should override
-// env (config.WithValues).
+// flag > env > file > default). Every field is a plain string, so nothing
+// can be rejected here: an invalid APP_LOG_LEVEL or APP_LOG_FORMAT loads
+// verbatim and fails later, in Serve, before any listener binds, and a lone
+// APP_METRICS_* key fails there too (see metricsConfig). No layer is wired
+// beyond env and defaults: add config.WithFile("app.yaml") for a file layer,
+// and give Load a ...config.Option parameter once a cmdguard flag should
+// override env (config.WithValues).
 func Load() (*Config, error) {
 	return config.Load[Config]()
 }
@@ -80,17 +91,62 @@ func Serve(ctx context.Context, cfg *Config) error {
 	return svc.Run(ctx) //nolint:wrapcheck // top-level composition root returns the lifecycle error as-is
 }
 
+// presetOption adjusts the preset Config inside newService, after the
+// service's own settings were mapped and before the service is built.
+// Serve passes none, so the legs stay env-driven; tests and the tagged event
+// wiring use it to pin a leg, a timeout or a hook through the same root an
+// adopter runs. A nil option is skipped.
+type presetOption func(*appkitpreset.Config)
+
+// metricsConfig maps the credentials pair onto the preset's metrics
+// passthrough. Both keys empty keeps /metrics unmounted. Exactly one set is
+// a Rejection before anything is built: core's own guard only refuses a
+// fully unauthenticated surface, so a lone APP_METRICS_USER would otherwise
+// mount Basic Auth with an empty password.
+func metricsConfig(cfg *Config) (*appkit.MetricsConfig, error) {
+	if cfg.MetricsUser == "" && cfg.MetricsPass == "" {
+		return nil, nil //nolint:nilnil // a nil config IS the metrics-off signal
+	}
+
+	if cfg.MetricsUser == "" || cfg.MetricsPass == "" {
+		return nil, errorfamily.NewRejection(
+			"app.metrics_credentials_incomplete",
+			"APP_METRICS_USER and APP_METRICS_PASS mount /metrics together: set both or neither",
+		)
+	}
+
+	return &appkit.MetricsConfig{ //nolint:exhaustruct_v5 // the path and the auth-off switch keep their defaults
+		BasicAuthUser: cfg.MetricsUser,
+		BasicAuthPass: cfg.MetricsPass,
+	}, nil
+}
+
 // newService assembles the service without starting it: the preset spine,
 // the JSON routes, and the views page, all carrying the same BuildVersion.
 // Nothing binds a port until Run, so tests can drive svc.Mux directly.
-func newService(cfg *Config) (*appkit.Service, error) {
+func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 	version := BuildVersion()
 
-	svc, err := appkitpreset.New(appkitpreset.Config{ //nolint:exhaustruct_v5 // legs stay env-driven
-		Addr:     cfg.Addr,
-		LogLevel: appkit.LogLevel(cfg.LogLevel),
-		Version:  version,
-	})
+	metrics, err := metricsConfig(cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	presetCfg := appkitpreset.Config{ //nolint:exhaustruct_v5 // legs stay env-driven
+		Addr:      cfg.Addr,
+		LogLevel:  appkit.LogLevel(cfg.LogLevel),
+		LogFormat: appkit.LogFormat(cfg.LogFormat),
+		Version:   version,
+		Metrics:   metrics,
+	}
+
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&presetCfg)
+		}
+	}
+
+	svc, err := appkitpreset.New(presetCfg)
 	if err != nil {
 		return nil, fmt.Errorf("build service: %w", err)
 	}

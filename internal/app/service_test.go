@@ -10,6 +10,8 @@ import (
 	"time"
 
 	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
+	appkit "github.com/larsartmann/go-appkit"
+	appkitpreset "github.com/larsartmann/go-appkit/preset"
 )
 
 const (
@@ -155,6 +157,87 @@ func TestNewService_RejectsInvalidLogLevelBeforeRun(t *testing.T) {
 	}
 }
 
+func TestNewService_RejectsInvalidLogFormatBeforeRun(t *testing.T) {
+	pinPresetLegs(t)
+
+	svc, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info", LogFormat: "xml"})
+	if err == nil {
+		_ = svc.Close()
+
+		t.Fatal("newService() error = nil, want the log.format_invalid rejection")
+	}
+
+	if !strings.Contains(err.Error(), "log.format_invalid") {
+		t.Fatalf("newService() error = %v, want the log.format_invalid rejection", err)
+	}
+}
+
+// TestNewService_RejectsHalfConfiguredMetricsCredentials pins the guard the
+// framework does not have: core refuses only a fully unauthenticated /metrics,
+// so one half of the pair would mount Basic Auth with an empty half.
+func TestNewService_RejectsHalfConfiguredMetricsCredentials(t *testing.T) {
+	pinPresetLegs(t)
+
+	tests := []struct {
+		name string
+		cfg  Config
+	}{
+		{name: "user without password", cfg: Config{Addr: unbindableAddr, LogLevel: "info", MetricsUser: "prometheus"}},
+		{name: "password without user", cfg: Config{Addr: unbindableAddr, LogLevel: "info", MetricsPass: "secret"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			svc, err := newService(&tt.cfg)
+			if err == nil {
+				_ = svc.Close()
+
+				t.Fatal("newService() error = nil, want the app.metrics_credentials_incomplete rejection")
+			}
+
+			if !strings.Contains(err.Error(), "app.metrics_credentials_incomplete") {
+				t.Fatalf("newService() error = %v, want the app.metrics_credentials_incomplete rejection", err)
+			}
+		})
+	}
+}
+
+// TestNewService_OptionReachesThePresetConfig pins the seam's contract: an
+// option runs after the service's own settings were mapped and changes what
+// gets built. Serve passes none, so production keeps the legs env-driven.
+// NoDashboard is NOT the observable here: it swaps the dashboard at /health
+// for core's plain health family, which answers 200 either way.
+func TestNewService_OptionReachesThePresetConfig(t *testing.T) {
+	pinPresetLegs(t)
+
+	plain, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info"})
+	if err != nil {
+		t.Fatalf("newService() error = %v", err)
+	}
+
+	t.Cleanup(func() { _ = plain.Close() })
+
+	if got := statusOf(t, plain.Mux, "/metrics"); got != http.StatusNotFound {
+		t.Fatalf(
+			"control: GET /metrics status = %d, want %d (metrics stay unmounted without credentials)",
+			got, http.StatusNotFound,
+		)
+	}
+
+	bare, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info"}, func(cfg *appkitpreset.Config) {
+		cfg.Metrics = &appkit.MetricsConfig{AllowUnauthenticated: true}
+	})
+	if err != nil {
+		t.Fatalf("newService(with an option) error = %v", err)
+	}
+
+	t.Cleanup(func() { _ = bare.Close() })
+
+	if got := statusOf(t, bare.Mux, "/metrics"); got != http.StatusOK {
+		t.Fatalf("GET /metrics with a metrics config passed as an option: status = %d, want %d", got, http.StatusOK)
+	}
+}
+
 // TestServe_RejectsInvalidLogLevelWithoutServing is the rejection path a bad
 // env value takes: Load passes it through and Serve fails before Run.
 func TestServe_RejectsInvalidLogLevelWithoutServing(t *testing.T) {
@@ -229,4 +312,15 @@ func get(t *testing.T, mux *http.ServeMux, path string) string {
 	}
 
 	return rec.Body.String()
+}
+
+// statusOf is get without the 200 assertion: the status code of one GET.
+func statusOf(t *testing.T, mux *http.ServeMux, path string) int {
+	t.Helper()
+
+	rec := httptest.NewRecorder()
+
+	mux.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil))
+
+	return rec.Code
 }
