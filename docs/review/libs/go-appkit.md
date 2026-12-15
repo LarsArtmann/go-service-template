@@ -5,7 +5,7 @@
 | Library         | github.com/larsartmann/go-appkit (+ submodules)                                                                                                                                                                                                                                         |
 | Version audited | preset v0.1.2, core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2 (the template's pins), read at go-appkit HEAD `24cafa72b` (2026-12-11)                                                                                                                                           |
 | Template pin    | core v0.14.0, preset v0.1.2, httpx v0.3.0, cqrs v0.11.0, config v0.1.2, otel v0.4.0, realtime v0.2.0, go-sse v0.7.0 (direct — the leg tests import otel, realtime and go-sse); errorpages v0.1.3, health v0.3.2, security v0.3.0, systemd v0.2.0 (indirect) |
-| Latest tag      | current — every pin resolves to an origin tag; go-appkit HEAD carries unreleased preset work (`Config.Endpoints`, the `APPKIT_UI` leg), deliberately not pinned                                                                                                                         |
+| Latest tag      | current for the pinned preset train — every pin resolves to a 2026-12-07 origin tag; the same wave tagged newer submodule minors (errorpages v0.1.4, health v0.4.0, otel v0.4.1, realtime v0.2.1, security v0.3.1, systemd v0.2.1) that await the next preset tag, deliberately not pinned; go-appkit HEAD carries unreleased preset work (`Config.Endpoints`, the `APPKIT_UI` leg) |
 | Adoption score  | 100/100 — 19 of 19 applicable capabilities fully leveraged (Sum 19, Denominator 19)                                                                                                                                                                                                     |
 | Verdict         | Maximal honest utilization at this snapshot: every capability the pinned preset exposes and the archetype can use is wired and proven by a test that boots the composition root; the remaining headroom is upstream passthrough or deployer policy                                      |
 | Consumer HEAD   | go-service-template at `a17e290` (pre-audit HEAD of 2026-12-15; the audit commit follows it)                                                                                                                                                                                            |
@@ -87,8 +87,8 @@ trigger that flips it.
 | Health probes + dashboard                         | Fully leveraged | preset spine; the chain test reaches `/healthz` through the full chain                                                         |
 | Error pages                                       | Fully leveraged | preset spine; 404 asserted in the chain and api tests                                                                          |
 | sd_notify + systemd units                         | Fully leveraged | `systemd/app.service`; `scripts/systemd-smoke.sh`                                                                              |
-| Security leg (standard, strict, body limit)       | Fully leveraged | `internal/app/legs_test.go:39` to `:121`; `systemd/app.service:14` ships `standard`                                            |
-| OTel leg                                          | Fully leveraged | `internal/app/legs_test.go:124` to `:173` (env boot; one server span via the stdout exporter)                                  |
+| Security leg (standard, strict, body limit)      | Fully leveraged | `internal/app/legs_test.go:39` to `:122`; `systemd/app.service:14` ships `standard`                            |
+| OTel leg                                         | Fully leveraged | `internal/app/legs_test.go:124` to `:168` (env boot; one server span via the stdout exporter)                  |
 | Realtime leg                                      | Fully leveraged | `internal/app/legs_test.go:175` to `:281` (broadcast under `NoTimeout`; env mount)                                             |
 | Metrics (passthrough + the both-or-neither guard) | Fully leveraged | `internal/app/service.go:119`; `internal/app/legs_test.go:283` (401 anonymous, 200 + `appkit_build_info` authenticated)        |
 | LogFormat passthrough                             | Fully leveraged | `internal/app/legs_test.go:313` (env rejection) and `:333` (json boots)                                                        |
@@ -97,7 +97,7 @@ trigger that flips it.
 | httpx Negotiate                                   | Not applicable  | one representation per route; flips at the first content-negotiated route                                                      |
 | httpx WriteDeadline                               | Not applicable  | no slow route in the archetype; flips with the first one (SSE already uses `NoTimeout`, not a per-route deadline)              |
 | httpxtest (AssertForwardsInterfaces)              | Not applicable  | the template owns no writer-wrapping middleware; flips with the first one                                                      |
-| core Listener injection                           | Not applicable  | no `preset.Config` passthrough at v0.1.2 (UPSTREAM_INTAKE, open); flips when it ships                                          |
+| core Listener injection                          | Not applicable  | no `preset.Config` passthrough at v0.1.2 (open upstream); flips when it ships                                  |
 | core LogHandler injection                         | Not applicable  | same passthrough gap; flips with it                                                                                            |
 | core `/endpoints` listing                         | Not applicable  | no preset passthrough (open); the route registry seam already feeds it; flips with `Config.Endpoints`                          |
 | cqrs audit trail                                  | Not applicable  | the skeleton registers no commands or queries; flips at the first dispatch                                                     |
@@ -108,7 +108,9 @@ trigger that flips it.
 ## Gaps and opportunities
 
 Everything actionable in this repo is done; what remains is upstream or
-policy, and each row lives in `docs/review/UPSTREAM_INTAKE.md`:
+policy. The `/endpoints` row lives in `docs/review/UPSTREAM_INTAKE.md`; the
+`Listener`, `LogHandler` and metrics-validate gaps are recorded there too
+(intake rows added with this re-audit), pending filing:
 
 - `preset.Config` has no passthrough for `Listener`, `LogHandler` or the
   `/endpoints` listing (three open rows; the unreleased preset HEAD already
@@ -131,11 +133,16 @@ unwired skeleton, mute route registration, silent metrics pair) are closed.
 
 ## Version currency
 
-Current. Every pin resolves to an origin tag stamped in the 2026-12-07
-thirteen-tag wave; the AGENTS.md drift stamp carries the same tuple. go-appkit
-HEAD `24cafa72b` (2026-12-11) carries unreleased preset work that this
-template deliberately does not pin. Re-review trigger: the next appkit
-preset train (which will carry `Config.Endpoints` and the `APPKIT_UI` leg).
+Current for the pinned preset train. Every pin resolves to an origin tag
+stamped in the 2026-12-07 thirteen-tag wave; the AGENTS.md drift stamp carries
+the same tuple. The same wave tagged newer submodule minors (errorpages v0.1.4,
+health v0.4.0, otel v0.4.1, realtime v0.2.1, security v0.3.1, systemd v0.2.1)
+that await the next preset tag — deliberately not pinned: preset tags top out
+at v0.1.2, and hand-pinning submodule minors between stamps breaks the
+refresh ritual. go-appkit HEAD `24cafa72b` (2026-12-11) carries unreleased
+preset work that this template also does not pin. Re-review trigger: the
+next appkit preset train (which will carry `Config.Endpoints` and the
+`APPKIT_UI` leg, and will sweep the submodule minors).
 
 ## Risks
 
@@ -193,5 +200,22 @@ go-appkit `24cafa72b`.
 
 ## Errata
 
-QC pass 2026-12-15: pending — this section records the read-only QC
-subagent's corrections when it reports.
+QC pass 2026-12-15 (a read-only subagent re-derived the score, checked every
+citation against the code and tests, and swept UPSTREAM_INTAKE and the
+dashboard). Three corrections, all applied:
+
+1. The Gaps preamble claimed every item "lives in UPSTREAM_INTAKE", but the
+   three rows added with this re-audit had not been written (only
+   `/endpoints` predated it). The rows are now in UPSTREAM_INTAKE.md and the
+   preamble says so.
+2. "Latest tag: current" overstated currency: the 2026-12-07 wave also
+   tagged six newer submodule minors (errorpages v0.1.4, health v0.4.0,
+   otel v0.4.1, realtime v0.2.1, security v0.3.1, systemd v0.2.1). The row
+   and Version currency now say "current for the pinned preset train" and
+   name them.
+3. Two leg-test region bounds were off by a line (`:121` → `:122` for the
+   security leg; `:173` → `:168` for the otel leg).
+
+Noted without change: the dashboard's rank-1 row sits in table order rather
+than physically first (rank cell and score are correct); the Auditor header
+row's QC clause is satisfied by this section.

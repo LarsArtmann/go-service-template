@@ -166,12 +166,8 @@ has no tags); only the manual dispatch has been observed.
   stash-restore conflict (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133))
   and the recovery recipe: CONTRIBUTING "Pre-commit hook". With the
   auto-commit daemon active, `git stash pop` is not the remedy.
-- **One worktree per task, fast-forward master** — and a worktree is NOT a
-  shelter from the daemon: it scans every directory under `~/projects`, so a
-  linked worktree gets the same per-file heuristic commits (observed
-  2026-12-15 04:51, four commits in nine minutes of edits). Commit each
-  verified unit at once; an unpushed branch can be rewritten with
-  `git reset --soft master`. Recipe: CONTRIBUTING "Worktree workflow".
+- **One worktree per task, fast-forward master** — the recipe is CONTRIBUTING
+  "Worktree workflow"; a worktree is not a shelter from the daemon (below).
 - `.dockerignore` was a Dockerfile-era leftover, not posture — removed
   2026-12-03. BuildFlow's gitignore-upserter only writes one when a Dockerfile
   exists, and it did not regenerate after removal (verified). A planted
@@ -194,41 +190,31 @@ has no tags); only the manual dispatch has been observed.
   2026-11-24 to 26, not a templ version difference (0.3.1100 and 0.3.1123
   emit the same shape). The devShell deliberately ships no templ.
 - Signal handling is the framework's (core `Run`); no second NotifyContext.
-- Two preset facts the tests pin: `testkit.Serve` on a preset-built service
-  needs `Timeouts.DrainDelay = appkit.NoDrainDelay` (production default 5 s),
-  and `preset.Config.NoDashboard` does NOT remove `/health` — it swaps the
-  dashboard for core's plain health family, which answers 200 either way.
-  `config.Keys` returns keys SORTED, not in declaration order.
-- Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines commonly
-  have other services squatting 8080; the app classifies the bind failure
-  as `[Infrastructure:server.listen_failed]`.
+- Preset facts the tests pin: `testkit.Serve` needs
+  `Timeouts.DrainDelay = appkit.NoDrainDelay`; `NoDashboard` swaps `/health`
+  for core's plain health family (200 either way); `config.Keys` returns keys
+  SORTED, not in declaration order.
+- Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines squat 8080;
+  the app classifies the bind failure as `[Infrastructure:server.listen_failed]`.
 - **Every `nix build` re-points a workspace link** (`result` or its
   `--out-link`), so a step reading a link two earlier builds in one job gets the
   wrong output (CI run 47264562905: `archive not found: result/layout`). Give
   a later-read artifact its own `--out-link`; the out-link guard
   `scripts/ci-nix-out-links.py` (flake check `ci-nix-out-links`) fails CI.
 - **Confirm every `edit` with `git diff`.** The Crush edit tool reported
-  success twice on `ci.yml` without writing the file (2026-12-04; cause
-  unknown, not reproduced since).
-- **The auto-git daemon is `pma`, unit `projects-management-automation.service`:
-  it commits the working tree but never pushes.** `auto_push: false` in
-  `/etc/projects-management-automation/service.yaml`: sessions push. While
-  `127.0.0.1:52625` is down its messages are heuristic (`chore: auto-commit N
-  changed file(s) (heuristic)`). It is no safety net: a batch inside
-  `min_commit_interval` (120 s) is deleted, not deferred ([pma #357](https://github.com/LarsArtmann/projects-management-automation/issues/357));
-  since its 2026-12-04 22:21 restart its Go build gate fails whenever `go`
-  must write its cache (`~/.cache/go-build` ends at `/mnt/buildcache`,
-  read-only inside the unit, no `GOCACHE`; [pma #358](https://github.com/LarsArtmann/projects-management-automation/issues/358)),
-  logged as `tree does not build` with an exponential cooldown; and it starves
-  under load (`batch queue full`; TODO rows 38-39). Check `journalctl -u
-  projects-management-automation.service | grep <repo>` before relying on it.
-  Commit coherent work yourself (2026-11-22 `fb7200c`: eleven files from three
-  authors; 2026-12-04: a whitespace edit sat uncommitted five hours). More
-  than one session can hold the main checkout (another actor pushed
-  `origin/master` from it on 2026-12-04): stage your own paths only
-  (`git add <file>`), never `git add -A`, and run `git fetch` and `git
-  status -sb` right before any history rewrite. Its heuristic commits
-  also make `HEAD` useless as a citation: resolve every `done at <hash>`
-  verdict with `git log -S'<phrase>' -- <path>` (8 of 22 verdicts in the
-  2026-12-03 pass on `2026-11-24_23-56` named unrelated auto-commits,
-  corrected 2026-12-06).
+  success twice on `ci.yml` without writing (2026-12-04; unreproduced).
+- **The auto-git daemon (`pma`, unit `projects-management-automation.service`)
+  commits the working tree but never pushes, also inside linked worktrees** —
+  it scans every directory under `~/projects` (observed 2026-12-15). It is no
+  safety net: a batch inside `min_commit_interval` is deleted, not deferred
+  ([pma #357](https://github.com/LarsArtmann/projects-management-automation/issues/357)),
+  and its Go build gate fails when `go` must write its cache ([pma #358](https://github.com/LarsArtmann/projects-management-automation/issues/358);
+  starvation: TODO rows 38-39). Commit each verified unit yourself within
+  seconds of the last test; on an unpushed branch fold a daemon commit away
+  with `git reset --soft <last-good>` plus one real commit. More than one
+  session holds the main checkout: stage your own paths only (never
+  `git add -A`), `git fetch` + `git status -sb` before any history rewrite,
+  and resolve every `done at <hash>` verdict with `git log -S'<phrase>' --
+  <path>` — heuristic commits make `HEAD` useless as a citation (8 of 22
+  verdicts in the 2026-12-03 pass were unrelated auto-commits). Details:
+  TODO rows 38-39, CONTRIBUTING "Worktree workflow".
