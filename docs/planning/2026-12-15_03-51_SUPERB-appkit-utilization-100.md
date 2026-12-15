@@ -416,3 +416,31 @@ Steps are sorted by importance inside each phase.
 ## 9. Execution record
 
 Appended as tasks finish; nothing above is rewritten.
+
+- 2026-12-15 06:26-20:22, one session (worktree `wt/appkit-utilization-100`,
+  folded into master as `2313139` and pushed): every L1 task landed in
+  commit order 007293d (plan) → fadc8a8 (A-2.1) → 427156f (status report) →
+  bf31a33 (daemon gotcha) → 812e745 (A-1.1) → 51ae424 (A-3.1) → 79eb470
+  (A-4.1) → db7f508 (A-5.1-5.4) → bf3d207 (A-7.1) → aca48a0 (A-7.2) →
+  a17e290 (A-8.x) → c92802f (A-9/A-10) → 1440476 (gomod truth) → a12c094
+  (A-13.1 QC corrections + the gate's file-size/AGENTS caps) → 2313139
+  (dprint rewrap). The pma daemon interleaved five heuristic commits inside
+  the worktree; each was folded away with `git reset --soft <last-good>` and
+  one detailed commit (the documented mitigation).
+- Deviations from the plan, all documented: race-per-commit downgraded to
+  race-at-gates during the host-load window (A-4.1/A-5.x were still
+  race-tested at the gates); legs_test.go and routes_test.go had to be SPLIT
+  (the plan's single-file tests grew past the 350-line file-size gate);
+  AGENTS.md needed a 15-line compression to stay under its 220-line cap; the
+  `--edge` probe ran as part of the default probe run and then standalone;
+  the docs cadence gate stayed red (accepted, TODO row 41).
+- Gates at ship time: go vet + both test trees (default and `-tags events`,
+  incl. race) green; buildflow dev mode's only error-level finding is the
+  accepted docs-gates cadence; audit-series clean over 21 reports;
+  docs-command-smoke self-test clean; systemd-unit-verify and
+  ci-nix-out-links flake checks build; systemd-smoke PASS (READY, watchdog,
+  STOPPING, five drain phases); dogfood probe clean on the nix-built binary
+  whose /version stamp equals the pushed commit hash.
+- CI: run 49625678573 on `2313139` = success (3m18s), including the new
+  "Test (events tag)" step; the Dependency Graph run 1793050650 succeeded.
+  The worktree and branch were removed after the merge.
