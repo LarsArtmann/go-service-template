@@ -37,6 +37,11 @@ jobs:
       - name: Vet (events tag)
         run: go vet -tags events ./...
 
+      # And now run them: internal/app/events_test.go boots the tagged
+      # composition root end to end, which no other gate runs by default.
+      - name: Test (events tag)
+        run: go test -tags events ./... -race -count=1
+
       # views/*_templ.go are committed so plain `go build` works without a
       # templ install. Regenerate and compare byte for byte: a .templ edit
       # without a regen, or a templ bump in go.mod without one, fails here.
