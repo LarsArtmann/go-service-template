@@ -90,7 +90,10 @@ Mapped 2026-12-03:
 ## Worktree workflow
 
 The auto-commit daemon commits the main checkout every few minutes. Work in
-a worktree so your commits carry real messages:
+a worktree so your commits carry real messages — and commit each verified
+unit at once anyway: the daemon also scans worktree directories under
+`~/projects` and will make per-file heuristic commits of anything left
+dirty (observed 2026-12-15).
 
 ```bash
 git worktree add ../go-service-template-<task> -b wt/<task> master

@@ -166,8 +166,12 @@ has no tags); only the manual dispatch has been observed.
   stash-restore conflict (BuildFlow [#133](https://github.com/LarsArtmann/BuildFlow/issues/133))
   and the recovery recipe: CONTRIBUTING "Pre-commit hook". With the
   auto-commit daemon active, `git stash pop` is not the remedy.
-- **One worktree per task, fast-forward master** (the daemon commits the main
-  checkout with heuristic messages). Recipe: CONTRIBUTING "Worktree workflow".
+- **One worktree per task, fast-forward master** — and a worktree is NOT a
+  shelter from the daemon: it scans every directory under `~/projects`, so a
+  linked worktree gets the same per-file heuristic commits (observed
+  2026-12-15 04:51, four commits in nine minutes of edits). Commit each
+  verified unit at once; an unpushed branch can be rewritten with
+  `git reset --soft master`. Recipe: CONTRIBUTING "Worktree workflow".
 - `.dockerignore` was a Dockerfile-era leftover, not posture — removed
   2026-12-03. BuildFlow's gitignore-upserter only writes one when a Dockerfile
   exists, and it did not regenerate after removal (verified). A planted
