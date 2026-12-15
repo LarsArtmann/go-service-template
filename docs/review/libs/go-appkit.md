@@ -4,7 +4,7 @@
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library         | github.com/larsartmann/go-appkit (+ submodules)                                                                                                                                                                                                                                         |
 | Version audited | preset v0.1.2, core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2 (the template's pins), read at go-appkit HEAD `24cafa72b` (2026-12-11)                                                                                                                                           |
-| Template pin    | core v0.14.0, preset v0.1.2, httpx v0.3.0, cqrs v0.11.0, config v0.1.2 (direct); errorpages v0.1.3, health v0.3.2, otel v0.4.0, realtime v0.2.0, security v0.3.0, systemd v0.2.0, go-sse v0.7.0 (the leg tests import otel, realtime and go-sse directly, so gomod-check promotes them) |
+| Template pin    | core v0.14.0, preset v0.1.2, httpx v0.3.0, cqrs v0.11.0, config v0.1.2, otel v0.4.0, realtime v0.2.0, go-sse v0.7.0 (direct — the leg tests import otel, realtime and go-sse); errorpages v0.1.3, health v0.3.2, security v0.3.0, systemd v0.2.0 (indirect) |
 | Latest tag      | current — every pin resolves to an origin tag; go-appkit HEAD carries unreleased preset work (`Config.Endpoints`, the `APPKIT_UI` leg), deliberately not pinned                                                                                                                         |
 | Adoption score  | 100/100 — 19 of 19 applicable capabilities fully leveraged (Sum 19, Denominator 19)                                                                                                                                                                                                     |
 | Verdict         | Maximal honest utilization at this snapshot: every capability the pinned preset exposes and the archetype can use is wired and proven by a test that boots the composition root; the remaining headroom is upstream passthrough or deployer policy                                      |
@@ -181,9 +181,9 @@ go-appkit `24cafa72b`.
 | httpx                          | v0.3.0           | DIRECT                         | maximal for a two-route archetype (4 of 7 batteries; 3 N/A with reasons) |
 | config                         | v0.1.2           | DIRECT                         | maximal (Load, Keys, Rejection surface)                                  |
 | cqrs                           | v0.11.0          | DIRECT (behind `-tags events`) | maximal for a skeleton (lifecycle wired; audit trail N/A)                |
-| security                       | v0.3.0           | GRAPH (preset-applied)         | maximal (both profiles exercised; the units ship standard)               |
-| otel                           | v0.4.0           | GRAPH (preset-applied)         | maximal (span-per-request proven)                                        |
-| realtime                       | v0.2.0           | GRAPH (preset-applied)         | maximal (broadcast proven; #109 pairing pinned)                          |
+| security    | v0.3.0   | GRAPH (preset-applied)   | maximal (both profiles exercised; the units ship standard)  |
+| otel        | v0.4.0   | DIRECT (leg tests)       | maximal (span-per-request proven)                           |
+| realtime    | v0.2.0   | DIRECT (leg tests)       | maximal (broadcast proven; #109 pairing pinned)             |
 | health                         | v0.3.2           | GRAPH (preset-applied)         | maximal (probes + dashboard)                                             |
 | errorpages                     | v0.1.3           | GRAPH (preset-applied)         | maximal (404/405 spine)                                                  |
 | systemd                        | v0.2.0           | GRAPH (preset-applied)         | maximal (notify contract smoked)                                         |
