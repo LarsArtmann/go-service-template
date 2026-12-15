@@ -9,6 +9,10 @@ Type=notify
 # copy result/bin/app, or a static build) and point ExecStart at it.
 ExecStart=%h/.local/bin/app serve
 Environment=APP_ADDR=:8080
+# Same production posture as the system unit: the standard security profile
+# (production headers + 1 MiB body limit). strict needs origins in code, so
+# it is not set here.
+Environment=APPKIT_SECURITY=standard
 # The appkit/systemd module sends READY=1 post-listen, STOPPING=1 at drain
 # start, and keeps the watchdog at WatchdogSec/2 — Type=notify + this value
 # complete the contract. systemd pulls the service on failure; appkit's

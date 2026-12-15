@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- 2026-12-15: the go-appkit utilization work (plan
+  `docs/planning/2026-12-15_03-51_SUPERB-appkit-utilization-100.md`). The
+  composition root gains a `presetOption` seam plus `APP_LOG_FORMAT` and the
+  `APP_METRICS_USER`/`APP_METRICS_PASS` pair (both or neither, else the
+  `app.metrics_credentials_incomplete` rejection — core accepts a half pair).
+  Routes and pages register through the new `internal/routing.Registrar`:
+  served AND listed under a one-line summary, and a bad pattern comes back as
+  an error instead of the mux's panic. The create example answers 201
+  Created via `httpx.WithStatus`. `internal/app/chain_test.go` walks every
+  surface through the real middleware stack via `testkit.Serve`, and
+  `internal/app/legs_test.go` exercises each env leg (security standard and
+  strict incl. the #84 fail-fast, otel with a stdout-exporter span, realtime
+  under `NoTimeout` per #109, metrics behind Basic Auth, the log-format
+  grammar). The event skeleton is wired into `app.Serve` behind
+  `-tags events` (`APP_EVENTS_DSN`; projections in a StartHook, ready check
+  on /readyz, shutdown in the spine's hooks) and CI now runs the tagged
+  tree's tests (`Test (events tag)`). Both systemd units ship
+  `APPKIT_SECURITY=standard`.
 - 2026-12-04: the out-link guard, `scripts/ci-nix-out-links.py`, and its
   flake check `checks.<system>.ci-nix-out-links`. Rule, per job and in
   step order: a workflow step that reads a `nix build` workspace link

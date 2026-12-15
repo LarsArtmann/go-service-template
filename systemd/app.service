@@ -7,6 +7,11 @@ Wants=network-online.target
 Type=notify
 ExecStart=/usr/local/bin/app serve
 Environment=APP_ADDR=:8080
+# Production posture: the standard security profile ships the production
+# header set (HSTS, nosniff, frame options, referrer policy) and the 1 MiB
+# body limit. strict is NOT an env switch: it needs Config.Security.Origins
+# in code, and the grammar fails fast without them.
+Environment=APPKIT_SECURITY=standard
 # The appkit/systemd module sends READY=1 post-listen, STOPPING=1 at drain
 # start, and keeps the watchdog at WatchdogSec/2 — Type=notify + this value
 # complete the contract. systemd pulls the service on failure; appkit's

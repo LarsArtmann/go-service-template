@@ -63,9 +63,10 @@ merge bar is CI plus the dev gate either way.
 | Path                 | What it carries                                                                                                                                                                                                                                            |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                                                                                                                                                    |
-| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string                                                                                                                                                        |
-| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation; classified no-leak errors                                                                                                                                                       |
-| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`), delete if CRUD                                                                                                                                                                              |
+| `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string; the legs stay env-driven (`presetOption` is the test/tag seam)                                                                                        |
+| `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation (201 Created); classified no-leak errors                                                                                                                                         |
+| `internal/routing/`  | The route registry seam: route packages take a `Registrar` (one `Handle` call with a summary, served AND listed); `routingtest` is the test double                                                                                                         |
+| `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`) and wired into `app.Serve` by `internal/app/events.go`; delete both if CRUD                                                                                                                  |
 | `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                                                                                                                                              |
 | `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                                                                                                                                         |
 | `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN and the patch floor pinned, no-Dockerfile rule, vulnix in runtime-closure mode)                                                                                                                                  |
@@ -102,6 +103,15 @@ merge bar is CI plus the dev gate either way.
 - Pretty classified 404/405 error pages (preset spine, opt-out `APPKIT_ERRORPAGES=off`)
 - Legs: `APPKIT_OTEL=on|off`, `APPKIT_REALTIME=on|off` (SSE hub at `/events`),
   `APPKIT_SECURITY=none|standard|strict` (frozen env grammar; explicit code wins)
+- `/metrics` behind Basic Auth — mounted only when `APP_METRICS_USER` AND
+  `APP_METRICS_PASS` are both set (the template guards the half pair core
+  would accept); log format via `APP_LOG_FORMAT=text|json|auto` (default `auto`)
+- Routes register through the service, not the bare mux (`internal/routing.Registrar`),
+  so they are served AND listed under a one-line summary; `-tags events` wires
+  the cqrs skeleton into the same root (`APP_EVENTS_DSN`, default `events.db`)
+- Pairings the legs need: SSE wants `Timeouts.WriteTimeout` off or long
+  (go-appkit #109); `APPKIT_SECURITY=strict` needs `Config.Security.Origins`
+  in code — the shipped systemd units set `standard`
 - SIGINT/SIGTERM → full graceful drain with one grep-able log line per phase
 - sd_notify READY/STOPPING/watchdog when running under the systemd unit (proven
   by `scripts/systemd-smoke.sh` against a real user manager)
@@ -110,10 +120,12 @@ merge bar is CI plus the dev gate either way.
 
 ```bash
 go build ./... && go test ./... -race -count=1   # the suite
+go test -tags events ./... -race -count=1        # the tagged event wiring (CI runs it too)
 go run ./cmd/app serve &                          # boots on :8080
 curl -s localhost:8080/api/status && curl -s localhost:8080/healthz
-curl -s -X POST localhost:8080/api/examples -d '{"name":"demo"}'   # validated example route
+curl -si -X POST localhost:8080/api/examples -d '{"name":"demo"}' | head -1   # 201 Created
 curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
+APP_METRICS_USER=prom APP_METRICS_PASS=secret go run ./cmd/app serve &   # /metrics appears
 scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
 scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
 systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/app

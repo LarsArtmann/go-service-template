@@ -194,6 +194,11 @@ has no tags); only the manual dispatch has been observed.
   2026-11-24 to 26, not a templ version difference (0.3.1100 and 0.3.1123
   emit the same shape). The devShell deliberately ships no templ.
 - Signal handling is the framework's (core `Run`); no second NotifyContext.
+- Two preset facts the tests pin: `testkit.Serve` on a preset-built service
+  needs `Timeouts.DrainDelay = appkit.NoDrainDelay` (production default 5 s),
+  and `preset.Config.NoDashboard` does NOT remove `/health` — it swaps the
+  dashboard for core's plain health family, which answers 200 either way.
+  `config.Keys` returns keys SORTED, not in declaration order.
 - Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines commonly
   have other services squatting 8080; the app classifies the bind failure
   as `[Infrastructure:server.listen_failed]`.
