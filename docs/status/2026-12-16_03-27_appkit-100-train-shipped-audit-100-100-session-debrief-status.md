@@ -193,6 +193,7 @@ worktree and branch removed, the plan's §9 execution record appended.
 <!-- fresh:skip: forward-looking suggestions, not claims about the current tree -->
 
 **Immediate (this repo, small):**
+
 1. Run the docs-health ANNOTATE + ARCHIVE ritual on the 17 live reports (row
    41); this report and the 07-54 report are the newest candidates.
 2. Harvest §f into TODO_LIST.md / ROADMAP.md (the freshness gate skips these
@@ -218,89 +219,89 @@ worktree and branch removed, the plan's §9 execution record appended.
 **Upstream (needs verify-before-filing first):**
 11. Verify + file: no `Listener`/`LogHandler` passthrough on `preset.Config`.
 12. Verify + file: no `Endpoints` passthrough on `preset.Config` (the
-    unreleased HEAD already has it — file as "ship it in a tag").
+unreleased HEAD already has it — file as "ship it in a tag").
 13. Verify + file: core `MetricsConfig.validate` accepts a half Basic Auth
-    pair.
+pair.
 14. Chase the SSE WriteTimeout pairing upstream (#109/go-sse #19 still open).
 15. Track preset v0.1.3 for the six submodule minors + `Config.Endpoints` +
-    `APPKIT_UI`; stamp in one ritual when it tags.
+`APPKIT_UI`; stamp in one ritual when it tags.
 16. pma: worktree scanning (daemon commits inside linked worktrees) — needs
-    an issue with the 2026-12-15 evidence.
+an issue with the 2026-12-15 evidence.
 17. pma rows 38-39 (build-gate failure + starvation) remain parked.
 
 **Tests/quality:**
 18. Race-battery `-count=5` soak on the realtime leg (the SSE timing path is
-    the newest and least soaked).
+the newest and least soaked).
 19. A test that pins `svc.Handle`'s panic-free error path end-to-end through
-    `newService` (today only the seam test covers the registrar side).
+`newService` (today only the seam test covers the registrar side).
 20. Snapshot test for the endpoint listing output (summaries rendered), so
-    the "served AND listed" claim is pinned on the listing side too.
+the "served AND listed" claim is pinned on the listing side too.
 21. Coverage read after the splits (legs 164/260, routes 315/51) — confirm
-    `internal/api` is still ~100% and `internal/app` did not lose the
-    stream-test coverage in the move.
+`internal/api` is still ~100% and `internal/app` did not lose the
+stream-test coverage in the move.
 22. `chain_test.go` grew to 146 lines with the 201 assertion — keep an eye on
-    the 350 cap as legs grow.
+the 350 cap as legs grow.
 23. Table-drive the leg env-grammar tests if a fourth leg arrives.
 24. Add `TestLoad_RejectsHalfMetricsCredentials` parity at the Load layer (it
-    exists at newService; the env-grammar row claims both).
+exists at newService; the env-grammar row claims both).
 25. Wire `golangci-lint`'s `bodyclose`-style check for the probe script's
-    curl usage (manual audit only today).
+curl usage (manual audit only today).
 
 **Docs:**
 26. README "Verify" block: add the `--edge` probe invocation.
 27. FEATURES: the metrics row cites only the leg test — add the probe leg
-    once #3 lands.
+once #3 lands.
 28. CONTRIBUTING: the dogfood contract should mention the 201 + metrics
-    probe legs once they exist.
+probe legs once they exist.
 29. DOMAIN_LANGUAGE: add `Bind surface` (400 `bind.unreadable_body` vs the
-    typed 413) — the distinction was the session's best discovery and is
-    only in test comments.
+typed 413) — the distinction was the session's best discovery and is
+only in test comments.
 30. CHANGELOG: the 2026-12-15 entry says "the create example answers 201" —
-    fine; add the bind-surface discovery when #29 lands.
+fine; add the bind-surface discovery when #29 lands.
 31. AGENTS.md is at exactly 220/220 — the next fact needs a trade; decide
-    which bullet retires.
+which bullet retires.
 32. docs/review/UPSTREAM_INTAKE.md: date-stamp the three new rows' evidence
-    (they cite this session; add file:line evidence for the filing pass).
+(they cite this session; add file:line evidence for the filing pass).
 33. Mark the 2026-11-23 go-appkit snapshot's errata convention in the
-    dashboard's method section (it references "the index author"; the
-    re-audit addendum covers it — check it reads cleanly).
+dashboard's method section (it references "the index author"; the
+re-audit addendum covers it — check it reads cleanly).
 
 **Fleet/infra:**
 34. FlakeHub auth warning: either register or silence the step in CI.
 35. `nix run .#app-image-load` remains unproven (podman socket failure
-    documented) — decide retire-or-fix.
+documented) — decide retire-or-fix.
 36. The `image-push.yml` `v*` trigger has never fired — decide whether the
-    repo should cut a `v*` tag to exercise the publish path.
+repo should cut a `v*` tag to exercise the publish path.
 37. Public image pull-back ritual (last 2026-12-03) — schedule one after the
-    next image change.
+next image change.
 38. pma daemon: batch-deletion inside `min_commit_interval` (#357) still
-    risks silent work loss in OTHER repos; the fold recipe is in AGENTS.
+risks silent work loss in OTHER repos; the fold recipe is in AGENTS.
 39. The bash tool's PIPESTATUS gap: keep the redirect-to-file pattern in the
-    session notes (it bit twice today).
+session notes (it bit twice today).
 40. Consider `buildflow --step-timeout test-race=15m` as a committed default
-    in `.buildflow.yml` so the first dev run on a quiet machine does not
-    false-fail at 15s.
+in `.buildflow.yml` so the first dev run on a quiet machine does not
+false-fail at 15s.
 
 **Bigger (ROADMAP fuel):**
 41. Adopt preset `Config.Endpoints` on the next train (the registry seam
-    already feeds it).
+already feeds it).
 42. Evaluate the `APPKIT_UI` appshell leg for a templ page upgrade path.
 43. otel: consider a collector-less metrics exporter demo (the leg test
-    proves traces only).
+proves traces only).
 44. cqrs: the audit trail flips at the first real command — design the first
-    command deliberately or delete the skeleton.
+command deliberately or delete the skeleton.
 45. security: a strict-origins-on-a-page-route test (the 403 path is tested
-    on JSON only).
+on JSON only).
 46. httpx: WriteDeadline/Negotiate flip triggers are documented; wire one
-    when a route needs it, not before.
+when a route needs it, not before.
 47. testkit: propose upstream a `NoDrainDelay` preset helper so every
-    consumer stops hand-setting it (library-deep-dive candidate).
+consumer stops hand-setting it (library-deep-dive candidate).
 48. Error-family: the `LogError` re-exported-but-unused finding (intake row)
-    intersects the events wiring's new log surface — review together.
+intersects the events wiring's new log surface — review together.
 49. Re-run the fleet library audit series' go-appkit report only when preset
-    v0.1.3 tags (the report's own re-review trigger).
+v0.1.3 tags (the report's own re-review trigger).
 50. Decide the v0.1.2 → adopter story: cut a template release tag so
-    adopters can pin a revision instead of a moving master.
+adopters can pin a revision instead of a moving master.
 
 ## g) The 3 questions I cannot answer myself
 
