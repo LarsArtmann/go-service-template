@@ -1,0 +1,15 @@
+package views
+
+import "github.com/larsartmann/templ-components/display"
+
+// home is the index page: the service's own status as a page header and one
+// card. It is a fragment; the shell's frame supplies the document.
+templ home(version string) {
+	@display.PageHeader(display.PageHeaderProps{
+		Title:    "It runs.",
+		Subtitle: "Scaffolded from go-service-template · version " + version + ".",
+	})
+	@display.Card(display.DefaultCardProps()) {
+		<p>The preset spine already serves <code>/healthz</code>, <code>/readyz</code>, <code>/version</code>, and pretty 404s.</p>
+	}
+}
