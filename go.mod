@@ -6,14 +6,18 @@ require (
 	github.com/a-h/templ v0.3.1100
 	github.com/larsartmann/cmdguard/v5 v5.1.0
 	github.com/larsartmann/go-appkit v0.14.0
+	github.com/larsartmann/go-appkit/appshell v0.1.1
 	github.com/larsartmann/go-appkit/config v0.1.2
 	github.com/larsartmann/go-appkit/cqrs v0.11.0
 	github.com/larsartmann/go-appkit/httpx v0.3.0
 	github.com/larsartmann/go-appkit/otel v0.4.0
 	github.com/larsartmann/go-appkit/preset v0.1.2
 	github.com/larsartmann/go-appkit/realtime v0.2.0
+	github.com/larsartmann/go-appkit/security v0.3.0
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-sse v0.7.0
+	github.com/larsartmann/httputil v1.9.0
+	github.com/larsartmann/templ-components v1.28.0
 )
 
 require (
@@ -69,10 +73,8 @@ require (
 	github.com/knadh/koanf/providers/env v1.1.0 // indirect
 	github.com/knadh/koanf/providers/file v1.2.1 // indirect
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
-	github.com/larsartmann/go-appkit/appshell v0.1.1 // indirect
 	github.com/larsartmann/go-appkit/errorpages v0.1.3 // indirect
 	github.com/larsartmann/go-appkit/health v0.3.2 // indirect
-	github.com/larsartmann/go-appkit/security v0.3.0 // indirect
 	github.com/larsartmann/go-appkit/systemd v0.2.0 // indirect
 	github.com/larsartmann/go-atomic-write v0.6.2 // indirect
 	github.com/larsartmann/go-branded-id v0.7.1 // indirect
@@ -122,11 +124,9 @@ require (
 	github.com/larsartmann/go-output/table v0.38.7 // indirect
 	github.com/larsartmann/go-output/tree v0.38.7 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
-	github.com/larsartmann/httputil v1.9.0 // indirect
 	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/samber-do-auditlog v0.12.3 // indirect
-	github.com/larsartmann/templ-components v1.28.0 // indirect
 	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
 	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
 	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
