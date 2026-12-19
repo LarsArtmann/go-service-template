@@ -69,6 +69,7 @@ require (
 	github.com/knadh/koanf/providers/env v1.1.0 // indirect
 	github.com/knadh/koanf/providers/file v1.2.1 // indirect
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
+	github.com/larsartmann/go-appkit/appshell v0.1.1 // indirect
 	github.com/larsartmann/go-appkit/errorpages v0.1.3 // indirect
 	github.com/larsartmann/go-appkit/health v0.3.2 // indirect
 	github.com/larsartmann/go-appkit/security v0.3.0 // indirect
@@ -125,12 +126,12 @@ require (
 	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/samber-do-auditlog v0.12.3 // indirect
-	github.com/larsartmann/templ-components v1.27.2 // indirect
-	github.com/larsartmann/templ-components/datastar v1.27.2 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.27.2 // indirect
-	github.com/larsartmann/templ-components/htmx v1.27.2 // indirect
-	github.com/larsartmann/templ-components/icons v1.27.2 // indirect
-	github.com/larsartmann/templ-components/utils v1.27.2 // indirect
+	github.com/larsartmann/templ-components v1.28.0 // indirect
+	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
+	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
+	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
