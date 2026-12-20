@@ -15,24 +15,31 @@ import (
 // Build is the one error gate: an invalid declaration comes back as one
 // Rejection that lists every problem.
 func NewShell(name, version string) (*appshell.Shell, error) {
-	builder := appshell.New(appshell.Config{ //nolint:exhaustruct_v5 // the policy axes keep their defaults: no runtime script, plain navigation, the script theme, a per-request nonce
+	// The policy axes keep their defaults: no runtime script, plain
+	// navigation, the script theme and a per-request nonce.
+	config := appshell.Config{ //nolint:exhaustruct_v5 // the defaults are the policy here
 		Title:       name + " " + version,
 		Runtimes:    appshell.RuntimesNone,
 		Nonce:       nonce,
 		CSRFHeaders: csrfHeaders,
-	})
+	}
 
-	builder.Page(appshell.Page{ //nolint:exhaustruct_v5 // the page is public and unparametrized: no icon, description, gate or carried parameter
+	// The page is public and unparametrized: no icon, description, gate or
+	// carried parameter, and its navigation row keeps the defaults too.
+	page := appshell.Page{ //nolint:exhaustruct_v5 // the zero values are the page's policy
 		ID:      "home",
 		Pattern: "GET /{$}",
 		Title:   "Home",
-		Nav:     &appshell.NavEntry{},
-		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) { //nolint:ireturn // appshell's page contract returns a templ.Component
+		Nav:     &appshell.NavEntry{}, //nolint:exhaustruct_v5 // an empty row lists the page under its own title
+		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
 			return home(version), nil
 		},
-	})
+	}
 
-	return builder.Build() //nolint:wrapcheck // the shell's own Rejection already lists every problem; a prefix would name none of them
+	builder := appshell.New(config)
+	builder.Page(page)
+
+	return builder.Build() //nolint:wrapcheck // the shell's Rejection already lists every problem
 }
 
 // nonce is the shell's Nonce hook: the nonce of the request, read from the
@@ -52,7 +59,10 @@ func csrfHeaders(r *http.Request) string {
 		return ""
 	}
 
-	value, _ := json.Marshal(map[string]string{httputil.DefaultCSRFHeaderName: token})
+	value, err := json.Marshal(map[string]string{httputil.DefaultCSRFHeaderName: token})
+	if err != nil {
+		return ""
+	}
 
 	return string(value)
 }

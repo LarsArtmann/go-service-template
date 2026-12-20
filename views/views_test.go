@@ -11,6 +11,9 @@ import (
 	"github.com/example/go-service-template/views"
 )
 
+// serviceName is the name the shell's document titles end with.
+const serviceName = "app"
+
 func TestMount_RootPageRendersTheVersion(t *testing.T) {
 	t.Parallel()
 
@@ -46,9 +49,7 @@ func TestMount_RegistersExactlyTheRootGETPattern(t *testing.T) {
 	t.Parallel()
 
 	registrar := routingtest.New()
-	if err := views.Mount(registrar, "test"); err != nil {
-		t.Fatalf("Mount() error = %v", err)
-	}
+	views.Mount(registrar, serviceName, "test")
 
 	mux := registrar.Mux
 	root := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
@@ -87,9 +88,7 @@ func serveRoot(t *testing.T, version string) string {
 	t.Helper()
 
 	registrar := routingtest.New()
-	if err := views.Mount(registrar, version); err != nil {
-		t.Fatalf("Mount() error = %v", err)
-	}
+	views.Mount(registrar, serviceName, version)
 
 	mux := registrar.Mux
 	rec := httptest.NewRecorder()
@@ -107,16 +106,17 @@ func TestMount_CarriesASummaryForTheListing(t *testing.T) {
 	t.Parallel()
 
 	registrar := routingtest.New()
-	if err := views.Mount(registrar, "test"); err != nil {
-		t.Fatalf("Mount() error = %v", err)
-	}
+	views.Mount(registrar, serviceName, "test")
 
 	if summary := registrar.Summary("GET /{$}"); summary == "" {
 		t.Error("GET /{$} was registered without a summary; the endpoint listing would show it blank")
 	}
 }
 
-func TestMount_WrapsARefusingRegistrar(t *testing.T) {
+// TestMount_StopsOnARefusingRegistrar pins the one failure Mount has: a
+// registrar that refuses the page pattern. Mount returns no error, so the
+// shell's rejection for that pattern is the panic value.
+func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
 	refused := errors.New("register route: rejected")
@@ -124,12 +124,20 @@ func TestMount_WrapsARefusingRegistrar(t *testing.T) {
 	registrar := routingtest.New()
 	registrar.Fail(refused)
 
-	err := views.Mount(registrar, "test")
-	if err == nil {
-		t.Fatal("Mount() error = nil, want the registrar's refusal wrapped")
-	}
+	defer func() {
+		value, ok := recover().(error)
+		if !ok {
+			t.Fatalf("Mount() went on past the registrar's refusal; recover() = %v", value)
+		}
 
-	if !errors.Is(err, refused) {
-		t.Fatalf("Mount() error = %v, want it to wrap %v", err, refused)
-	}
+		if !errors.Is(value, refused) {
+			t.Fatalf(
+				"Mount() panicked with %v, want a rejection that carries the registrar's refusal %v",
+				value,
+				refused,
+			)
+		}
+	}()
+
+	views.Mount(registrar, serviceName, "test")
 }

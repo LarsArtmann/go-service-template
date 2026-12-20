@@ -135,7 +135,7 @@ func metricsConfig(cfg *Config) (*appkit.MetricsConfig, error) {
 }
 
 // newService assembles the service without starting it: the preset spine,
-// the JSON routes, and the views page, all carrying the same BuildVersion.
+// the JSON routes, and the browser UI, all carrying the same BuildVersion.
 // Nothing binds a port until Run, so tests can drive svc.Mux directly.
 func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 	version := BuildVersion()
@@ -170,11 +170,7 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		return nil, fmt.Errorf("register routes: %w", err)
 	}
 
-	if err := views.Mount(svc, version); err != nil {
-		_ = svc.Close()
-
-		return nil, fmt.Errorf("mount views: %w", err)
-	}
+	views.Mount(svc, Name, version)
 
 	return svc, nil
 }
