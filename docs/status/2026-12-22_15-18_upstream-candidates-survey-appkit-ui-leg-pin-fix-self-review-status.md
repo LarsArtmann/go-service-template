@@ -427,9 +427,21 @@ Context for the inline corrections above; the body is otherwise unchanged.
   `Content-Type: application/json`; `POST /api/examples` answers 201 with
   `Content-Type: text/plain; charset=utf-8`, the #107 regression. The route
   test reads the recorder's live header map, which cannot see it.
-- Records updated in the same pass: `docs/review/UPSTREAM_INTAKE.md` (three
-  rows re-stated, one row added for #107), `TODO_LIST.md` (row 42 added, row
-  30 noted), `FEATURES.md` (the `POST /api/examples` row moved to
-  PARTIALLY_FUNCTIONAL; row counts 40 and 7).
+- Records updated in the same pass: `docs/review/UPSTREAM_INTAKE.md` (rows
+  #108, #109, `/endpoints`, `Endpoints` and hub health re-stated, one row
+  added for #107), `TODO_LIST.md` (row 42 added, row 30 noted),
+  `FEATURES.md` (the `POST /api/examples` row moved to PARTIALLY_FUNCTIONAL;
+  row counts 40 and 7), `README.md` (the "Verify" block now lists
+  `scripts/probe.sh --edge result/bin/app`, which closes item 26 of the
+  2026-12-16 report, annotated `done at c58140b`).
+- Two notes from recording this. `Config.Endpoints` first shipped in preset
+  v0.1.2 (`git tag --contains`), not only in v0.2.0 as a2 says. And a new
+  living-doc line can push a word over the generic threshold (8 lines) and
+  un-harvest old items: row 42's `BLOCKED` made `block` generic and surfaced
+  2026-12-16 item 26 as truly unharvested (fixed for real), while the TODO
+  header's first wording, `--state open`, made `state` generic and un-harvested
+  two items that row 21 covers (reworded). `docs-gates freshness .
+  --explain-item <needle>` names the token; `docs-gates run .` is back at its
+  15:49 findings.
 - Not done: nothing filed upstream, nothing adopted (blocked on the tags),
   the other rows of section f untouched.
