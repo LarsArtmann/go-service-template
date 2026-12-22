@@ -248,7 +248,7 @@ exists at newService; the env-grammar row claims both).
 curl usage (manual audit only today).
 
 **Docs:**
-26. README "Verify" block: add the `--edge` probe invocation.
+26. ~~README "Verify" block: add the `--edge` probe invocation.~~ done at `c58140b`
 27. FEATURES: the metrics row cites only the leg test — add the probe leg
 once #3 lands.
 28. CONTRIBUTING: the dogfood contract should mention the 201 + metrics
