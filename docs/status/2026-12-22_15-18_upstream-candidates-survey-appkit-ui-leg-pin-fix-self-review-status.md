@@ -96,17 +96,19 @@
    Scope: the survey itself changed no file of this repo.
 2. **Four intake rows re-verified at HEAD** (the 2026-12-03 intake says its
    `open` rows are not re-verified):
-  - "No option passthrough for the health probe and the dashboard" and "SSE
-    streams cut by the 30s WriteTimeout" ~~are still open (#108, #109)~~ done —
-    closed COMPLETED upstream at 15:56Z; fixes on master
-    (`Config.HealthOptions`, `Config.DashboardOptions`, `preset/stream.go`),
-    in no tag yet (annotated 2026-12-22 17:15 CET).
-   - "No `Endpoints` passthrough on `preset.Config`" is RESOLVED upstream:
-     preset v0.2.0 (tagged 2026-12-19) ships `Config.Endpoints`
-     (`preset/config.go:55`, preset CHANGELOG `## [0.2.0]`). The intake row is
-     stale.
-   - "A half metrics credentials pair passes core's validate" is still true:
-     `metrics.go:85` rejects only when both fields are empty.
+
+- "No option passthrough for the health probe and the dashboard" and "SSE
+  streams cut by the 30s WriteTimeout" ~~are still open (#108, #109)~~ done —
+  closed COMPLETED upstream at 15:56Z; fixes on master
+  (`Config.HealthOptions`, `Config.DashboardOptions`, `preset/stream.go`),
+  in no tag yet (annotated 2026-12-22 17:15 CET).
+- "No `Endpoints` passthrough on `preset.Config`" is RESOLVED upstream:
+  preset v0.2.0 (tagged 2026-12-19) ships `Config.Endpoints`
+  (`preset/config.go:55`, preset CHANGELOG `## [0.2.0]`). The intake row is
+  stale.
+- "A half metrics credentials pair passes core's validate" is still true:
+  `metrics.go:85` rejects only when both fields are empty.
+
 3. **A test-isolation defect is found, fixed and verified.** `pinPresetLegs`
    pinned four `APPKIT_*` switches; preset v0.2.0, which `go.mod` already
    requires, reads a fifth (`APPKIT_UI`, `preset/env.go:16`). With
