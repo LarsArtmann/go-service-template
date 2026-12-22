@@ -127,6 +127,7 @@ curl -si -X POST localhost:8080/api/examples -d '{"name":"demo"}' | head -1   # 
 curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
 APP_METRICS_USER=prom APP_METRICS_PASS=secret go run ./cmd/app serve &   # /metrics appears
 scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
+scripts/probe.sh --edge result/bin/app            # only the two edge cases: bind failure, drain under load
 scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
 systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/app
 kill -TERM %1                                     # watch the drain phase lines

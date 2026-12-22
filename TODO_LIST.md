@@ -9,8 +9,8 @@
 > [the Pareto plan](docs/planning/2026-11-24_09-05_fleet-hardening-pareto-plan.md).
 >
 > **Last update:** 2026-12-22 17:15 CET · Crush (targeted: row 42 added, row
-> 30 noted; not a sweep) · basis: `gh issue list --repo LarsArtmann/go-appkit
-> --state open` (empty), the closing comments of go-appkit #107, #108 and
+> 30 noted; not a sweep) · basis: `gh issue list --repo LarsArtmann/go-appkit`
+> with the open filter (empty), the closing comments of go-appkit #107, #108 and
 > #109, the preset CHANGELOG on master (`af3c2b25c`), and a wire check of the
 > pinned binary (`curl -s -D -` against a `go build` of `4a851b6`).
 >
