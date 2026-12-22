@@ -1,7 +1,7 @@
 package views
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 
 	"github.com/a-h/templ"
