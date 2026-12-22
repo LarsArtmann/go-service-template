@@ -289,7 +289,9 @@ func setStamps(t *testing.T, stamped, toolchain string) {
 
 // pinPresetLegs forces the preset's env-switched legs onto their defaults,
 // so an exported APPKIT_* variable cannot change what the composition root
-// builds.
+// builds. One line per leg the preset reads from the environment: a leg
+// added to the preset joins here (and cmd/app's copy) or an exported switch
+// leaks into the tests.
 func pinPresetLegs(t *testing.T) {
 	t.Helper()
 
@@ -297,6 +299,7 @@ func pinPresetLegs(t *testing.T) {
 	t.Setenv("APPKIT_REALTIME", "off")
 	t.Setenv("APPKIT_ERRORPAGES", "on")
 	t.Setenv("APPKIT_SECURITY", "none")
+	t.Setenv("APPKIT_UI", "off")
 }
 
 // get serves a GET request against mux and returns the 200 body.
