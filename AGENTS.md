@@ -193,7 +193,7 @@ has no tags); only the manual dispatch has been observed.
 - Preset facts the tests pin: `testkit.Serve` needs
   `Timeouts.DrainDelay = appkit.NoDrainDelay`; `NoDashboard` swaps `/health`
   for core's plain health family (200 either way); `config.Keys` returns keys
-  SORTED, not in declaration order.
+  SORTED, not in declaration order; `pinPresetLegs` (app and cmd/app copies) pins every env-switched leg, `APPKIT_UI` included: a new preset leg joins both.
 - Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines squat 8080;
   the app classifies the bind failure as `[Infrastructure:server.listen_failed]`.
 - **Every `nix build` re-points a workspace link** (`result` or its
