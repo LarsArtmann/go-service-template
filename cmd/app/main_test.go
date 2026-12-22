@@ -260,7 +260,8 @@ func stampToolchain(t *testing.T, stamp string) {
 }
 
 // pinPresetLegs forces the preset's env-switched legs onto their defaults,
-// so an exported APPKIT_* variable cannot change what serve builds.
+// so an exported APPKIT_* variable cannot change what serve builds. It is
+// internal/app's copy, leg for leg (APPKIT_UI included since preset v0.2.0).
 func pinPresetLegs(t *testing.T) {
 	t.Helper()
 
@@ -268,6 +269,7 @@ func pinPresetLegs(t *testing.T) {
 	t.Setenv("APPKIT_REALTIME", "off")
 	t.Setenv("APPKIT_ERRORPAGES", "on")
 	t.Setenv("APPKIT_SECURITY", "none")
+	t.Setenv("APPKIT_UI", "off")
 }
 
 // runCaptured calls run with os.Stdout and os.Stderr swapped for pipes, so
