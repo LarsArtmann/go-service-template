@@ -139,10 +139,10 @@
 From this session's own observations only:
 
 1. A regression gate for "every preset leg is pinned in tests" (f6, f29).
-2. Whether go-appkit #107 ("httpx: writeResult sets Content-Type after
-   WriteHeader, so success responses lose the JSON type") reaches this
-   template's `GET /api/status` at httpx v0.3.0. Noticed in the issue list;
-   a `curl -sI` on a booted binary settles it (f10).
+2. ~~Whether go-appkit #107 ("httpx: writeResult sets Content-Type after~~ done — Answered 2026-12-22 17:11 CET, on a go build of 4a851b6 at the pinned httpx v0.3.0: GET /api/status answers application/json, but POST /api/examples answers 201 as text/plain; charset=utf-8 on the wire (upstream fix on master 8473b4754, in no tag yet; TODO row 42).
+   ~~WriteHeader, so success responses lose the JSON type") reaches this~~
+   ~~template's `GET /api/status` at httpx v0.3.0. Noticed in the issue list;~~
+   ~~a `curl -sI` on a booted binary settles it (f10).~~
 3. The `scannererr` warning at `internal/app/legs_stream_test.go:67`
    (`bufio.Scanner` in a Scan loop without a final `scanner.Err()` check).
    Seen in the editor diagnostics of every file read; the code was not opened
