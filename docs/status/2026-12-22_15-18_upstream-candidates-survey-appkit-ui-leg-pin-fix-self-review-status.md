@@ -20,9 +20,13 @@
 >   clean; `gofmt -l internal cmd views` empty.
 > - `dprint check AGENTS.md` exit 0; `AGENTS.md` 220 lines (`wc -l`) at
 >   `25b4a69`, at `ec63f08` and in the worktree.
-> - `docs-gates run .` exit 1 (output kept at
->   `~/.cache/docs-gates-template-check.txt`): freshness, audit-all, annotate
->   and cadence FAIL, none of them caused by this session (detail in d13).
+> - `docs-gates run .` exit 1, twice: at about 13:45 on the tree without
+>   this report (freshness, audit-all, annotate, cadence FAIL; output kept at
+>   `~/.cache/docs-gates-template-check.txt`) and at about 15:45 with it
+>   (audit-all, annotate, cadence FAIL; freshness PASS only because this
+>   report is now the newest and its section f carries the house skip marker;
+>   output kept at `~/.cache/status-2026-12-22/docs-gates-final.txt`). None of
+>   the red gates is caused by this session (detail in d13).
 > - `buildflow --build-mode dev` on the fixed tree, 15:22 to 15:24 CET, binary
 >   `0e03d4804…-dirty`, exit 69: 76 step results success, 0 failed;
 >   `golangci-lint:detect`, `test-race`, `dprint-format:detect`,
@@ -65,17 +69,18 @@
 >   was not read; the 21 reports under `docs/review/libs/` were not re-read.
 > - No ghost-system sweep was made.
 >
-> Report written at HEAD `3abb033` (run at report time; that commit is the
-> daemon's sweep of this report's first draft at 15:28:57). The code this
-> report describes is `ec63f08`.
+> Report written at HEAD `c8b16d3` (run at report time). That commit and
+> `3abb033` before it are the daemon's sweeps of this report's own earlier
+> drafts (15:28:57 and 15:43:24); the final text lands in the sweep after
+> `c8b16d3`. The code this report describes is `ec63f08`.
 
 ## Self-review in three lines
 
-| Your question | Short answer | Detail |
-| ------------- | ------------ | ------ |
-| What did you forget? | I recorded none of the 12 new upstream candidates in `docs/review/UPSTREAM_INTAKE.md`, and called the fix done before the repo's gate had run. | d1, d3, e1, e3 |
+| Your question                    | Short answer                                                                                                                                                                                         | Detail                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| What did you forget?             | I recorded none of the 12 new upstream candidates in `docs/review/UPSTREAM_INTAKE.md`, and called the fix done before the repo's gate had run.                                                       | d1, d3, e1, e3              |
 | What could you have done better? | Fan the reading out to subagents, read the two scripts I recommended, land the fix as one commit, word three claims more carefully, and not write this report before its background evidence was in. | d2, d5 to d8, e4 to e6, e10 |
-| What could you still improve? | 34 items, ranked, in section f. | f |
+| What could you still improve?    | 34 items, ranked, in section f.                                                                                                                                                                      | f                           |
 
 ## a) FULLY DONE
 
@@ -201,8 +206,10 @@ From this session's own observations only:
    the stamp-table drift and the annotate finding.
 8. **I wrote this report before its background evidence was in.** The daemon
    committed the first draft at 15:28:57 (`3abb033`) with a placeholder in
-   the scope block and a malformed row in section f. Corrected in place
-   afterwards; the placeholder was never true, only incomplete.
+   the scope block and a malformed row in section f, and a second draft at
+   15:43:24 (`c8b16d3`) that still quoted the docs-gates state of the earlier
+   run and an unformatted table. Corrected in place afterwards; the
+   placeholder was never true, only incomplete.
 
 **What was already broken in the repo (found, not caused):**
 
@@ -235,10 +242,12 @@ From this session's own observations only:
     still shows the `v4` import path") link go-nix-helpers #12, which is the
     templ treefmt issue. No cmdguard issue title matches either finding;
     where or whether they were filed is unknown.
-13. **`docs-gates run .` is red on four gates, none from this session:**
-    freshness and audit-all on three unharvested section-f items (22, 23, 35)
-    of the 2026-12-16 report; annotate on that report's line 106 ("space
-    stripped around inline code"); cadence on 17 unarchived reports, oldest
+13. **`docs-gates run .` is red, none of it from this session.** Without this
+    report four gates fail; with it three, because `freshness` reads only the
+    newest report and this one carries the house skip marker. The debt stays
+    visible in `audit-all`: three unharvested section-f items (22, 23, 35) of
+    the 2026-12-16 report. `annotate` fails on that report's line 106 ("space
+    stripped around inline code"); `cadence` on 17 unarchived reports, oldest
     30 days (TODO row 41). This report makes it 18.
 14. **Warnings on non-test code that contradict a closed TODO claim.** erraudit
     reports 5: `fmt.Errorf` with `%w` outside go-error-family at
@@ -301,42 +310,42 @@ TODO_LIST.md was NOT updated from this list: the instruction for this report
 was to write it and then wait. Rows 1 to 9 are the short list; rows 32 to 34
 are ROADMAP fuel or depend on upstream.
 
-| #  | Task                                                                                                                                                                      | Impact | Effort | Category      |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| 1  | Record the 12 candidates of Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md` and amend TODO row 30.                                                             | High   | S      | Documentation |
-| 2  | Bring `AGENTS.md` to 219 newline-terminated lines: the structure linter counts a trailing-newline file as N+1 and fails the dev gate at 220 (proven on scratch copies).     | High   | S      | Documentation |
+| #  | Task                                                                                                                                                                                                                                                 | Impact | Effort | Category      |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
+| 1  | Record the 12 candidates of Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md` and amend TODO row 30.                                                                                                                                     | High   | S      | Documentation |
+| 2  | Bring `AGENTS.md` to 219 newline-terminated lines: the structure linter counts a trailing-newline file as N+1 and fails the dev gate at 220 (proven on scratch copies).                                                                              | High   | S      | Documentation |
 | 3  | Bump the Go floor from 1.27.4 to 1.27.5: govulncheck reports 6 reachable standard-library vulnerabilities, each fixed in go1.27.5. Touches go.mod, `.buildflow.yml` GOTOOLCHAIN, `flake.nix` goTarballVersion, `goTarballHash.nix`, the stamp table. | High   | M      | Bug           |
-| 4  | Correct the intake: mark the `Endpoints` passthrough row resolved at preset v0.2.0; find where (or whether) the two cmdguard findings were filed and fix their `#12` links. | Medium | S      | Documentation |
-| 5  | Harvest the three unharvested section-f items of the 2026-12-16 report (22, 23, 35) and this report's rows into TODO_LIST.md / ROADMAP.md.                                   | High   | S      | Documentation |
-| 6  | Add the mechanical leg-pin gate: a test that reads the pinned preset's `env.go` from the module cache and fails on an `APPKIT_*` literal `pinPresetLegs` does not pin.        | High   | S      | Quality       |
-| 7  | Run the docs-health ANNOTATE and ARCHIVE ritual (TODO row 41; 18 unarchived reports after this one, the oldest 30 days old).                                                 | High   | M      | Documentation |
-| 8  | Repair the annotate finding at `docs/status/2026-12-16_03-27_…status.md:106` (space stripped around inline code).                                                            | Low    | S      | Documentation |
-| 9  | Resolve ROADMAP open question 1 (commit policy under Crush) and rewrite the `AGENTS.md` gotcha to match.                                                                       | High   | S      | Documentation |
-| 10 | Check go-appkit #107 against this template: boot the binary and `curl -sI /api/status`; if the JSON content type is missing, record it as a preset-intake row.                | High   | S      | Bug           |
-| 11 | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (unchecked `scanner.Err()` after the Scan loop) and fix it, or suppress it with a reason.        | Medium | S      | Quality       |
-| 12 | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against v0.3.1118; check every row).                                                              | Medium | S      | Documentation |
-| 13 | Collapse the two `pinPresetLegs` copies into one small test-support package until go-appkit ships a helper (Appendix A, row 2); art-dupl flags the duplicate.                  | Medium | S      | Quality       |
-| 14 | Decide on `Config.UI` (question 2); if yes, replace the hooks in `views/shell.go` with a home-page Contributor.                                                                 | Medium | M      | Feature       |
-| 15 | Adopt `Config.Endpoints` (preset v0.2.0) so the route listing is served; summaries are already registered through `svc.Handle`. Decide the guard (auth is the default).          | Medium | S      | Feature       |
-| 16 | Stamp `github.com/larsartmann/cmdguard/v5/pkg/version.injected` from the flake; if `app version` and `/version` agree, delete `app.Version` and `BuildVersion`.                 | Low    | S      | Cleanup       |
-| 17 | Run `scripts/image-smoke.sh` on the current image (last proof 2026-12-03; carried from the 2026-12-16 report).                                                                 | Medium | M      | Quality       |
-| 18 | Run a fresh-adopter dogfood: clone, rename, build, probe (carried from the 2026-12-16 report).                                                                                 | Medium | M      | Quality       |
-| 19 | Extend `scripts/probe.sh` with the 201 assertion and a metrics leg (carried from the 2026-12-16 report).                                                                       | Low    | S      | Quality       |
-| 20 | Add the `.mypy_cache` exclude to `.buildflow.yml` (carried; the finding returns on every python-touching run).                                                                 | Low    | S      | Cleanup       |
-| 21 | Run the verify-before-filing pass over the intake's `open` go-appkit rows, then file per your intake answer (TODO row 30).                                                     | High   | L      | Documentation |
-| 22 | Once filing is allowed: drafts for the two cheap asks, `appkit.Registrar` and the testkit leg-pin helper, each with its verified diagnosis and minimal diff.                      | Medium | S      | Documentation |
-| 23 | Triage the dev gate's warnings on non-test code: the 5 erraudit findings and the 2 branching-flow swap hazards (d14); fix, or record each as a deliberate keep.                 | Medium | S      | Quality       |
-| 24 | Write the AGENTS.md cap rule into CONTRIBUTING (219 newline-terminated lines) and re-wrap the 168-character preset-facts line inside that budget.                               | Low    | S      | Documentation |
-| 25 | Decide the fleet-standard `.golangci.yml` (this copy and go-appkit's differ by 25 lines; go-appkit alone carries twelve standalone copies) and converge on one source.           | Low    | M      | Quality       |
-| 26 | Read the two scripts recommended unread (d5) and confirm or withdraw Appendix A rows 8 and 10.                                                                                  | Medium | S      | Documentation |
-| 27 | Read the one-line change to `views/shell.go` in `25b4a69` (12:12 today, made before this session by another actor) and confirm it is intentional.                                | Low    | S      | Cleanup       |
-| 28 | Identify what pushed master between 13:40 and 15:04 CET today, or confirm it was a session; the `AGENTS.md` line "the daemon ... never pushes" held (`auto_push: false`).        | Low    | S      | Documentation |
-| 29 | Add a CI step that runs the suite with every `APPKIT_*` switch exported to a non-default value (`APPKIT_UI=on APPKIT_SECURITY=strict`), the shape that found today's defect.      | Medium | S      | Quality       |
-| 30 | Fix `TODO_LIST.md`'s header: it says "Last sweep: 2026-12-06" while row 30 was amended on 2026-12-15 and rows 38 and 41 changed since.                                           | Low    | S      | Documentation |
-| 31 | Add an errata note to `docs/review/libs/go-appkit.md` (the 100/100 report predates preset v0.2.0): the flip triggers for the UI leg and the endpoint listing have fired.          | Medium | S      | Documentation |
-| 32 | When go-nix-helpers ships an image-layout output, replace the sed on `apps.app-image-load.program` (`flake.nix:194`) with it.                                                  | Medium | S      | Cleanup       |
-| 33 | Take go-nix-helpers #12 (templ treefmt exclusion) when it lands and delete the local `treefmt.programs` excludes in `flake.nix`.                                                 | Low    | S      | Cleanup       |
-| 34 | Run BuildFlow itself in CI instead of the hand-wired steps (ROADMAP theme 4), so a red dev gate such as rows 2 and 3 is seen on every push.                                     | Medium | L      | Quality       |
+| 4  | Correct the intake: mark the `Endpoints` passthrough row resolved at preset v0.2.0; find where (or whether) the two cmdguard findings were filed and fix their `#12` links.                                                                          | Medium | S      | Documentation |
+| 5  | Harvest the three unharvested section-f items of the 2026-12-16 report (22, 23, 35) and this report's rows into TODO_LIST.md / ROADMAP.md.                                                                                                           | High   | S      | Documentation |
+| 6  | Add the mechanical leg-pin gate: a test that reads the pinned preset's `env.go` from the module cache and fails on an `APPKIT_*` literal `pinPresetLegs` does not pin.                                                                               | High   | S      | Quality       |
+| 7  | Run the docs-health ANNOTATE and ARCHIVE ritual (TODO row 41; 18 unarchived reports after this one, the oldest 30 days old).                                                                                                                         | High   | M      | Documentation |
+| 8  | Repair the annotate finding at `docs/status/2026-12-16_03-27_…status.md:106` (space stripped around inline code).                                                                                                                                    | Low    | S      | Documentation |
+| 9  | Resolve ROADMAP open question 1 (commit policy under Crush) and rewrite the `AGENTS.md` gotcha to match.                                                                                                                                             | High   | S      | Documentation |
+| 10 | Check go-appkit #107 against this template: boot the binary and `curl -sI /api/status`; if the JSON content type is missing, record it as a preset-intake row.                                                                                       | High   | S      | Bug           |
+| 11 | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (unchecked `scanner.Err()` after the Scan loop) and fix it, or suppress it with a reason.                                                                              | Medium | S      | Quality       |
+| 12 | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against v0.3.1118; check every row).                                                                                                                                    | Medium | S      | Documentation |
+| 13 | Collapse the two `pinPresetLegs` copies into one small test-support package until go-appkit ships a helper (Appendix A, row 2); art-dupl flags the duplicate.                                                                                        | Medium | S      | Quality       |
+| 14 | Decide on `Config.UI` (question 2); if yes, replace the hooks in `views/shell.go` with a home-page Contributor.                                                                                                                                      | Medium | M      | Feature       |
+| 15 | Adopt `Config.Endpoints` (preset v0.2.0) so the route listing is served; summaries are already registered through `svc.Handle`. Decide the guard (auth is the default).                                                                              | Medium | S      | Feature       |
+| 16 | Stamp `github.com/larsartmann/cmdguard/v5/pkg/version.injected` from the flake; if `app version` and `/version` agree, delete `app.Version` and `BuildVersion`.                                                                                      | Low    | S      | Cleanup       |
+| 17 | Run `scripts/image-smoke.sh` on the current image (last proof 2026-12-03; carried from the 2026-12-16 report).                                                                                                                                       | Medium | M      | Quality       |
+| 18 | Run a fresh-adopter dogfood: clone, rename, build, probe (carried from the 2026-12-16 report).                                                                                                                                                       | Medium | M      | Quality       |
+| 19 | Extend `scripts/probe.sh` with the 201 assertion and a metrics leg (carried from the 2026-12-16 report).                                                                                                                                             | Low    | S      | Quality       |
+| 20 | Add the `.mypy_cache` exclude to `.buildflow.yml` (carried; the finding returns on every python-touching run).                                                                                                                                       | Low    | S      | Cleanup       |
+| 21 | Run the verify-before-filing pass over the intake's `open` go-appkit rows, then file per your intake answer (TODO row 30).                                                                                                                           | High   | L      | Documentation |
+| 22 | Once filing is allowed: drafts for the two cheap asks, `appkit.Registrar` and the testkit leg-pin helper, each with its verified diagnosis and minimal diff.                                                                                         | Medium | S      | Documentation |
+| 23 | Triage the dev gate's warnings on non-test code: the 5 erraudit findings and the 2 branching-flow swap hazards (d14); fix, or record each as a deliberate keep.                                                                                      | Medium | S      | Quality       |
+| 24 | Write the AGENTS.md cap rule into CONTRIBUTING (219 newline-terminated lines) and re-wrap the 168-character preset-facts line inside that budget.                                                                                                    | Low    | S      | Documentation |
+| 25 | Decide the fleet-standard `.golangci.yml` (this copy and go-appkit's differ by 25 lines; go-appkit alone carries twelve standalone copies) and converge on one source.                                                                               | Low    | M      | Quality       |
+| 26 | Read the two scripts recommended unread (d5) and confirm or withdraw Appendix A rows 8 and 10.                                                                                                                                                       | Medium | S      | Documentation |
+| 27 | Read the one-line change to `views/shell.go` in `25b4a69` (12:12 today, made before this session by another actor) and confirm it is intentional.                                                                                                    | Low    | S      | Cleanup       |
+| 28 | Identify what pushed master between 13:40 and 15:04 CET today, or confirm it was a session; the `AGENTS.md` line "the daemon ... never pushes" held (`auto_push: false`).                                                                            | Low    | S      | Documentation |
+| 29 | Add a CI step that runs the suite with every `APPKIT_*` switch exported to a non-default value (`APPKIT_UI=on APPKIT_SECURITY=strict`), the shape that found today's defect.                                                                         | Medium | S      | Quality       |
+| 30 | Fix `TODO_LIST.md`'s header: it says "Last sweep: 2026-12-06" while row 30 was amended on 2026-12-15 and rows 38 and 41 changed since.                                                                                                               | Low    | S      | Documentation |
+| 31 | Add an errata note to `docs/review/libs/go-appkit.md` (the 100/100 report predates preset v0.2.0): the flip triggers for the UI leg and the endpoint listing have fired.                                                                             | Medium | S      | Documentation |
+| 32 | When go-nix-helpers ships an image-layout output, replace the sed on `apps.app-image-load.program` (`flake.nix:194`) with it.                                                                                                                        | Medium | S      | Cleanup       |
+| 33 | Take go-nix-helpers #12 (templ treefmt exclusion) when it lands and delete the local `treefmt.programs` excludes in `flake.nix`.                                                                                                                     | Low    | S      | Cleanup       |
+| 34 | Run BuildFlow itself in CI instead of the hand-wired steps (ROADMAP theme 4), so a red dev gate such as rows 2 and 3 is seen on every push.                                                                                                          | Medium | L      | Quality       |
 
 ## g) Questions I cannot answer myself
 
@@ -366,20 +375,20 @@ are ROADMAP fuel or depend on upstream.
 Checked at go-appkit `f96322d8` (preset tags v0.1.0 to v0.2.0), go-nix-helpers
 `7309f0d`, cmdguard `f53ac97`, BuildFlow `8643d29d8`, docs-gates `4701bec`.
 
-| #  | Asset here                                                  | Target                  | Why it belongs upstream (and what was checked)                                                                                                                                      |
-| -- | ----------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1  | `internal/routing` + `routingtest` (61 lines)               | go-appkit               | `routing.Registrar` (`routing.go:15`) re-declares `appshell.Router` (`appshell/appshell.go:132`), identical method set; core's `Service.Handle` is `routes.go:19`.                  |
-| 2  | `pinPresetLegs` (two copies), `serveChain`                  | go-appkit `testkit`     | `testkit.NewService` applies `NoDrainDelay` (`testkit/testkit.go:110-112`) but nothing reaches a preset-built service; the leg list lives in `preset/env.go:12-16`.                   |
-| 3  | `wireEvents` (`internal/app/events.go:28-54`)               | go-appkit               | The lifecycle adapter for `cqrs.EventService` appears in no non-test code; `integration/cqrs_lifecycle_test.go` wires it by hand. Preset does not import cqrs today: a design call.  |
-| 4  | `systemd-smoke.sh` (386 lines), `probe.sh`, `image-smoke.sh` | go-appkit `scripts/`    | go-appkit's `scripts/` holds `example-smoke.sh` (health, one route, one shutdown line) and no systemd or image smoke. Other repos were not searched.                                |
-| 5  | `metricsConfig` half-pair rejection (`service.go:119-135`)  | go-appkit core          | `metrics.go:85` rejects only the fully empty pair.                                                                                                                                 |
-| 6  | `image-smoke-archive` (`flake.nix:183-225`)                 | go-nix-helpers          | It extracts the module's skopeo from `app-image-load` with a sed (`flake.nix:194`); the module owns `image-load`, `image-push` and `container-structure` (`go-standard.nix:1718-1887`). |
-| 7  | `systemd-unit-verify` (`flake.nix:97-122`)                  | go-nix-helpers          | The module has no systemd option (the word appears once, in a comment at `pure-functions.nix:220`).                                                                                 |
-| 8  | `ci-nix-out-links.py` (425 lines, UNREAD)                   | BuildFlow               | A grep for `out-link` over BuildFlow's Go sources finds nothing; only `.github/actions/buildflow/action.yml:36` uses one.                                                          |
-| 9  | `docs-command-smoke.sh`                                    | docs-gates              | The documented-command inventory and the FEATURES row-count gate exist in no docs-gates subcommand (freshness, audit-all, annotate, routing, cadence, run).                          |
-| 10 | `audit-series.py` (245 lines, UNREAD)                       | library-deep-dive skill | The skill directory has `assets/` and `references/`, no scripts; `audit-series` appears nowhere in it. The SKILL.md itself was not read.                                             |
-| 11 | `systemd/app.service`, `app-user.service`                   | go-appkit `systemd`     | The module documents the notify contract in `doc.go` and ships `example/main.go`, no unit file. Lower value.                                                                         |
-| 12 | `.golangci.yml`                                             | one owner, TBD          | 287 lines here against 312 in go-appkit; go-appkit's has `tests: true`, an errcheck exclude list and an `order:` block that this copy lacks, and its own script says twelve standalone copies exist. |
+| #  | Asset here                                                   | Target                  | Why it belongs upstream (and what was checked)                                                                                                                                                       |
+| -- | ------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | `internal/routing` + `routingtest` (61 lines)                | go-appkit               | `routing.Registrar` (`routing.go:15`) re-declares `appshell.Router` (`appshell/appshell.go:132`), identical method set; core's `Service.Handle` is `routes.go:19`.                                   |
+| 2  | `pinPresetLegs` (two copies), `serveChain`                   | go-appkit `testkit`     | `testkit.NewService` applies `NoDrainDelay` (`testkit/testkit.go:110-112`) but nothing reaches a preset-built service; the leg list lives in `preset/env.go:12-16`.                                  |
+| 3  | `wireEvents` (`internal/app/events.go:28-54`)                | go-appkit               | The lifecycle adapter for `cqrs.EventService` appears in no non-test code; `integration/cqrs_lifecycle_test.go` wires it by hand. Preset does not import cqrs today: a design call.                  |
+| 4  | `systemd-smoke.sh` (386 lines), `probe.sh`, `image-smoke.sh` | go-appkit `scripts/`    | go-appkit's `scripts/` holds `example-smoke.sh` (health, one route, one shutdown line) and no systemd or image smoke. Other repos were not searched.                                                 |
+| 5  | `metricsConfig` half-pair rejection (`service.go:119-135`)   | go-appkit core          | `metrics.go:85` rejects only the fully empty pair.                                                                                                                                                   |
+| 6  | `image-smoke-archive` (`flake.nix:183-225`)                  | go-nix-helpers          | It extracts the module's skopeo from `app-image-load` with a sed (`flake.nix:194`); the module owns `image-load`, `image-push` and `container-structure` (`go-standard.nix:1718-1887`).              |
+| 7  | `systemd-unit-verify` (`flake.nix:97-122`)                   | go-nix-helpers          | The module has no systemd option (the word appears once, in a comment at `pure-functions.nix:220`).                                                                                                  |
+| 8  | `ci-nix-out-links.py` (425 lines, UNREAD)                    | BuildFlow               | A grep for `out-link` over BuildFlow's Go sources finds nothing; only `.github/actions/buildflow/action.yml:36` uses one.                                                                            |
+| 9  | `docs-command-smoke.sh`                                      | docs-gates              | The documented-command inventory and the FEATURES row-count gate exist in no docs-gates subcommand (freshness, audit-all, annotate, routing, cadence, run).                                          |
+| 10 | `audit-series.py` (245 lines, UNREAD)                        | library-deep-dive skill | The skill directory has `assets/` and `references/`, no scripts; `audit-series` appears nowhere in it. The SKILL.md itself was not read.                                                             |
+| 11 | `systemd/app.service`, `app-user.service`                    | go-appkit `systemd`     | The module documents the notify contract in `doc.go` and ships `example/main.go`, no unit file. Lower value.                                                                                         |
+| 12 | `.golangci.yml`                                              | one owner, TBD          | 287 lines here against 312 in go-appkit; go-appkit's has `tests: true`, an errcheck exclude list and an `order:` block that this copy lacks, and its own script says twelve standalone copies exist. |
 
 Already upstream, so this template adopts instead of filing:
 
