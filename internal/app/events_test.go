@@ -58,6 +58,7 @@ func TestWireEvents_FillsTheLifecycleSeams(t *testing.T) {
 // binds, readiness goes green through the event service's ready check, and a
 // cancelled context drains cleanly with the store closed.
 func TestServe_WiresTheEventServiceEndToEnd(t *testing.T) {
+	pinPresetLegs(t)
 	t.Setenv("APP_EVENTS_DSN", filepath.Join(t.TempDir(), "events.db"))
 
 	addr := testkit.FreeAddr(t)
