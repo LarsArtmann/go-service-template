@@ -11,6 +11,9 @@
 >   BuildFlow `8643d29d8`, docs-gates `4701bec`; issue states read with `gh
 >   issue view` / `gh issue list` on 2026-12-22 (#108 OPEN, #109 OPEN, #107
 >   OPEN on go-appkit; go-nix-helpers #12 OPEN).
+>   ~~#108 OPEN, #109 OPEN, #107 OPEN on go-appkit~~ True at 15:25 CET; all
+>   three were closed COMPLETED between 15:55:59Z and 15:56:05Z with their
+>   fixes on master and in no tag (annotated 2026-12-22 17:15 CET).
 > - The test-isolation defect and its fix: `APPKIT_UI=on go test ./internal/app
 >   -count=1 -run TestNewService_OptionReachesThePresetConfig` FAILED before
 >   the fix (`[rejection:preset.ui_no_pages]`); after it, `APPKIT_UI=on go
@@ -57,7 +60,8 @@
 >   locally.
 > - Who pushed master between 13:40 and 15:04 CET. Not me; the journal since
 >   13:00 shows no push for this repo.
-> - Whether go-appkit #107 reaches this template's JSON routes.
+> - ~~Whether go-appkit #107 reaches this template's JSON routes.~~ Verified
+>   2026-12-22 17:11 CET, see c2.
 > - The code behind the `scannererr` warning at
 >   `internal/app/legs_stream_test.go:67` (seen in editor diagnostics only).
 > - Whether the erraudit, art-dupl and branching-flow warnings of the dev gate
@@ -93,7 +97,10 @@
 2. **Four intake rows re-verified at HEAD** (the 2026-12-03 intake says its
    `open` rows are not re-verified):
    - "No option passthrough for the health probe and the dashboard" and "SSE
-     streams cut by the 30s WriteTimeout" are still open (#108, #109).
+     streams cut by the 30s WriteTimeout" ~~are still open (#108, #109)~~ were
+     open at 15:25 CET; both closed COMPLETED at 15:56Z, fixes on master
+     (`Config.HealthOptions`, `Config.DashboardOptions`, `preset/stream.go`)
+     and in no tag (annotated 2026-12-22 17:15 CET).
    - "No `Endpoints` passthrough on `preset.Config`" is RESOLVED upstream:
      preset v0.2.0 (tagged 2026-12-19) ships `Config.Endpoints`
      (`preset/config.go:55`, preset CHANGELOG `## [0.2.0]`). The intake row is
@@ -321,7 +328,7 @@ are ROADMAP fuel or depend on upstream.
 | 7  | Run the docs-health ANNOTATE and ARCHIVE ritual (TODO row 41; 18 unarchived reports after this one, the oldest 30 days old).                                                                                                                         | High   | M      | Documentation |
 | 8  | Repair the annotate finding at `docs/status/2026-12-16_03-27_…status.md:106` (space stripped around inline code).                                                                                                                                    | Low    | S      | Documentation |
 | 9  | Resolve ROADMAP open question 1 (commit policy under Crush) and rewrite the `AGENTS.md` gotcha to match.                                                                                                                                             | High   | S      | Documentation |
-| 10 | Check go-appkit #107 against this template: boot the binary and `curl -sI /api/status`; if the JSON content type is missing, record it as a preset-intake row.                                                                                       | High   | S      | Bug           |
+| 10 | Check go-appkit #107 against this template: boot the binary and `curl -sI /api/status`; if the JSON content type is missing, record it as a preset-intake row. Done 2026-12-22 17:11 CET: reproduces on `POST /api/examples` (c2); recorded in the intake and as TODO row 42.                                                                                       | High   | S      | Bug           |
 | 11 | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (unchecked `scanner.Err()` after the Scan loop) and fix it, or suppress it with a reason.                                                                              | Medium | S      | Quality       |
 | 12 | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against v0.3.1118; check every row).                                                                                                                                    | Medium | S      | Documentation |
 | 13 | Collapse the two `pinPresetLegs` copies into one small test-support package until go-appkit ships a helper (Appendix A, row 2); art-dupl flags the duplicate.                                                                                        | Medium | S      | Quality       |
@@ -368,7 +375,9 @@ are ROADMAP fuel or depend on upstream.
    plus a testkit double; a preset leg-pin helper) have verified diagnoses
    and small diffs. The 2026-12-15 plan says record only, and ROADMAP open
    question 2 leaves the intake form to you. Tried: both documents say it is
-   your call. Decides f21 and f22.
+   your call. Decides f21 and f22. Annotated 2026-12-22 17:15 CET: by then
+   go-appkit had zero open issues; the twelve candidates of Appendix A are
+   still unfiled.
 
 ## Appendix A: the survey, as delivered (wording corrected per e6)
 
@@ -401,3 +410,24 @@ Already upstream, so this template adopts instead of filing:
   unbuilt here (b4).
 
 Already filed: the templ treefmt exclusion, go-nix-helpers #12 (open).
+
+## Annotation (2026-12-22 17:15 CET)
+
+Context for the inline corrections above; the body is otherwise unchanged.
+
+- go-appkit (`LarsArtmann/go-appkit`, local HEAD `af3c2b25c`) has zero open
+  issues: #107, #108 and #109 were closed COMPLETED between 15:55:59Z and
+  15:56:05Z, each with a resolution comment naming its commits. The fixes are
+  on master and in no tag (latest tags read at 17:09 CET: preset v0.2.0,
+  httpx v0.3.0, root v0.14.0).
+- Wire check of this template at the pinned versions (17:11 CET, `go build` of
+  `4a851b6`, `curl -s -D -`): `GET /api/status` answers
+  `Content-Type: application/json`; `POST /api/examples` answers 201 with
+  `Content-Type: text/plain; charset=utf-8`, the #107 regression. The route
+  test reads the recorder's live header map, which cannot see it.
+- Records updated in the same pass: `docs/review/UPSTREAM_INTAKE.md` (three
+  rows re-stated, one row added for #107), `TODO_LIST.md` (row 42 added, row
+  30 noted), `FEATURES.md` (the `POST /api/examples` row moved to
+  PARTIALLY_FUNCTIONAL; row counts 40 and 7).
+- Not done: nothing filed upstream, nothing adopted (blocked on the tags),
+  the other rows of section f untouched.
