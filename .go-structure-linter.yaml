@@ -1,0 +1,7 @@
+suppressions:
+  - rule: assets-directory
+    reason: >
+      The brand files in internal/brand/assets are embedded by package brand
+      (internal/brand/brand.go, //go:embed), and a directive reaches only the
+      files under its own package directory: a repository-root assets/ could
+      not be embedded. scripts/logo.py generates them there.
