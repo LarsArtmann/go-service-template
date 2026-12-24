@@ -153,6 +153,13 @@ if [ "$EDGE_ONLY" -eq 0 ]; then
 	done
 	expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/")" "GET /"
 	expect 404 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/nope")" "GET /nope"
+	# The brand files the shell's document links (scripts/logo.py generates
+	# them): a 404 here leaves the tab without its icon and the navigation
+	# without its mark.
+	for ep in favicon.svg mark.svg apple-touch-icon.png logo.svg manifest.webmanifest; do
+		expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "localhost:$PORT/$ep")" "GET /$ep"
+	done
+	expect image/svg+xml "$(curl -s -o /dev/null -w '%{content_type}' "localhost:$PORT/favicon.svg")" "GET /favicon.svg type"
 	# The preset mounts the probe without a method guard (no WithAllowedMethods
 	# passthrough yet - upstream gap, filed with the T-24.x preset options), so
 	# a stray POST is answered 200 today. The assertion pins the CURRENT

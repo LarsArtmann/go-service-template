@@ -159,6 +159,11 @@ for ep in healthz readyz startupz api/status version health; do
 done
 expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")" "/ (views page)"
 expect 404 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/nope")" "/nope"
+# The brand files the shell's document links ride in the same image as the
+# page that links them.
+for ep in favicon.svg mark.svg apple-touch-icon.png manifest.webmanifest; do
+	expect 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/$ep")" "/$ep (brand file)"
+done
 
 VERSION="$(curl -s "$BASE/version" | jq -r '.version')"
 expect "$EXPECT" "$VERSION" "/version stamp (rev-identical image)"
