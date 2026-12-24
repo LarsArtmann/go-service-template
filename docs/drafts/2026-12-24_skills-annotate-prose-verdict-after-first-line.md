@@ -16,7 +16,7 @@ filed: (pending)
 `go run ./assets/annotate.go prose --dry-run <report> "## c)" '2:v:Answered ...'` on a four-line item (`b45e8a3`, 2026-12-22):
 
 ```
-DRY ... item 2 (lines 149-152):
+DRY ... item 2 (lines 142-145):
   - 2. Whether go-appkit #107 ("httpx: writeResult sets Content-Type after
   + 2. ~~Whether go-appkit #107 ("httpx: writeResult sets Content-Type after~~ done — Answered 2026-12-22 17:11 CET, ...
   -    WriteHeader, so success responses lose the JSON type") reaches this
@@ -27,7 +27,7 @@ DRY ... item 2 (lines 149-152):
   +    ~~a `curl -sI` on a booted binary settles it (f10).~~
 ```
 
-The landed form is in `docs/status/2026-12-22_15-18_upstream-candidates-survey-appkit-ui-leg-pin-fix-self-review-status.md` lines 149 to 152 of LarsArtmann/go-service-template (`e6d8a86`): a struck line, the verdict, then three struck fragments of the same sentence.
+The landed form is in `docs/status/2026-12-22_15-18_upstream-candidates-survey-appkit-ui-leg-pin-fix-self-review-status.md` of LarsArtmann/go-service-template (lines 142 to 145 at `e6d8a86`): a struck line, the verdict, then three struck fragments of the same sentence.
 
 ## Root cause (source)
 

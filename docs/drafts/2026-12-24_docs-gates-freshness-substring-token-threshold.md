@@ -66,6 +66,6 @@ The comment above `tokenDFOver` records that genericity stays on raw substring c
 
 ## To verify
 
-In LarsArtmann/go-service-template at `c58140b`, `docs-gates freshness . --explain-item "edge"` prints `block DF=7 DISTINCTIVE`, and at `c58140b` with the first header wording restored the two "state DB" items stay `harvested`.
+In a copy of LarsArtmann/go-service-template at `c58140b`, `docs-gates freshness . --explain-item "edge"` prints `block DF=7 DISTINCTIVE`; a living line that quotes `--state open` leaves `state` below the generic threshold and the two "state DB" items `harvested`.
 
 💘 Generated with Crush
