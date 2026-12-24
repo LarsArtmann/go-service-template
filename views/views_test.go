@@ -1,6 +1,7 @@
 package views_test
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -211,8 +212,10 @@ func TestMount_CarriesASummaryForTheListing(t *testing.T) {
 func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
-	registrar := routingtest.New()
-	registrar.Fail(routingtest.ErrRefused)
+	refused := errors.New("register route: rejected")
 
-	routingtest.AssertPanicsWith(t, routingtest.ErrRefused, func() { views.Mount(registrar, serviceName, "test") })
+	registrar := routingtest.New()
+	registrar.Fail(refused)
+
+	routingtest.AssertPanicsWith(t, refused, func() { views.Mount(registrar, serviceName, "test") })
 }
