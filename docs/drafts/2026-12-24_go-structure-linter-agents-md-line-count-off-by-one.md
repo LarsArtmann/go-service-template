@@ -42,12 +42,12 @@ BuildFlow pins the old code twice, at `4f3b719e3`: `flake.nix:126` (`?ref=refs/t
 
 ## Fix
 
-- [ ] Cut the next tag from master (`57737fb6` is 48 commits past `v0.11.5`).
+- [ ] Cut the next tag from master (`57737fb6` is 32 commits past `v0.11.5`; master is 48).
 - [ ] BuildFlow moves `flake.nix:126` and the four `go.mod` lines to that tag; the consumer's excess line disappears without an edit to its `AGENTS.md`.
 
 ## To verify
 
-- `go-structure-linter --output json <repo>` on a repo whose `AGENTS.md` has exactly `MaxLines` newline-terminated lines: no agent-config finding.
+- `go-structure-linter --output json <repo>` on a repo whose `AGENTS.md` has exactly `MaxLines` newline-terminated lines: no line-count finding for `AGENTS.md`.
 - The same file with one more line still reports, excess 1.
 
 💘 Generated with Crush

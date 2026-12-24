@@ -40,7 +40,7 @@ func metricsAuth(cfg *MetricsConfig, next http.Handler) http.Handler {
 
 ## Where the gap already bites
 
-LarsArtmann/go-service-template guards it in the consumer, `internal/app/service.go:125` at `0546c14`:
+LarsArtmann/go-service-template guards it in the consumer, `internal/app/service.go:124` at `0546c14`:
 
 ```go
 if cfg.MetricsUser == "" || cfg.MetricsPass == "" {

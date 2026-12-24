@@ -13,11 +13,11 @@ filed: (pending)
 
 ## What the module has
 
-`7309f0d`: the word `systemd` appears once in the module sources, in a comment (`pure-functions.nix:220`). There is no unit option and no check.
+`7309f0d`: the word `systemd` appears once in the repository's Nix sources, in a comment (`pure-functions.nix:220`). There is no unit option and no check.
 
 ## What the consumer wrote
 
-LarsArtmann/go-service-template at `0546c14`, `flake.nix:97-122`: a `runCommand` with `nativeBuildInputs = [ pkgs.systemd ]` that runs `systemd-analyze --user verify` on `systemd/app-user.service`, with the traps in its comments:
+LarsArtmann/go-service-template at `0546c14`, `flake.nix:97-120`: a `runCommand` with `nativeBuildInputs = [ pkgs.systemd ]` that runs `systemd-analyze --user verify` on `systemd/app-user.service`, with the traps in its comments:
 
 - system-scope `verify` mkdirs `/run/systemd` unconditionally and the build sandbox has no `/run`, so the check pins the user unit (the system unit was proven host-side on systemd 262);
 - a bare template unit fails verify on the missing executable, so `ExecStart` is rewritten to the flake-built binary;

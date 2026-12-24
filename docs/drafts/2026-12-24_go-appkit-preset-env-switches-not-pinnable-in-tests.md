@@ -16,7 +16,7 @@ filed: (pending)
 LarsArtmann/go-service-template, 2026-12-22, before the fix in `57ca293`:
 
 ```
-$ APPKIT_UI=on go test ./internal/app -count=1 -run TestServe_WiresTheEventServiceEndToEnd
+$ APPKIT_UI=on go test -tags events ./internal/app -count=1 -run TestServe_WiresTheEventServiceEndToEnd
     events_test.go:76: GET /readyz never went 200 in time; the event service's ready check is not wired
 ```
 

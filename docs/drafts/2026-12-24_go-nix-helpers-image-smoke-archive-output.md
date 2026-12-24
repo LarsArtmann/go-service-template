@@ -16,7 +16,7 @@ filed: (pending)
 `7309f0d`, `modules/go-standard.nix`:
 
 ```nix
-# :747
+# :746
 # OCI container image (nix2container backend). All outputs are
 # Linux-only: packages.<package>-image, apps <package>-image-load /
 # <package>-image-push, checks.container-structure.
@@ -48,7 +48,7 @@ test -n "$skopeo_nix" || { echo "no nix-transport skopeo found in app-image-load
 ## Fix
 
 - [ ] In the `container` option, next to `-image-load` and `-image-push`: a `checks.<system>.<package>-image-smoke-archive` build that runs the module's own skopeo into `oci-archive:`, so no consumer parses a `PATH` export.
-- [ ] Name it in the `enable` description (`:757-762`) beside load, push and the structure check.
+- [ ] Name it in the `enable` description (`:755-763`) beside load, push and the structure check.
 
 ## To verify
 
