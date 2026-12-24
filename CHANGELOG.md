@@ -74,6 +74,16 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-24: nine upstream issues filed from the two 2026-12-22 status
+  reports after a verify pass at each owning repo's HEAD: go-appkit #140,
+  #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12
+  and #13, go-structure-linter #22 (drafts under `docs/drafts/`, rows in
+  `docs/review/UPSTREAM_INTAKE.md`). The dev gate's `AGENTS.md has 221
+  lines` finding is traced to go-structure-linter v0.11.5, which counts a
+  newline-terminated file one line too many; the fix is on its master in
+  no tag and BuildFlow pins the tag (TODO row 43). The file itself is at
+  its 220-line budget, so the earlier "bring it to 219 lines" item is
+  withdrawn.
 - 2026-12-07: the appkit tuple stamped in one ritual, now that preset has
   tagged again: preset v0.1.1 → v0.1.2, core v0.13.1 → v0.14.0, httpx
   v0.2.0 → v0.3.0, cqrs v0.10.0 → v0.11.0, config v0.1.1 → v0.1.2. Preset's
