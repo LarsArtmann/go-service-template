@@ -10,6 +10,8 @@ import (
 	appkit "github.com/larsartmann/go-appkit"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/testkit"
+
+	"github.com/example/go-service-template/internal/brand"
 )
 
 // serveChain boots the composition root the way a client meets it: a real
@@ -142,5 +144,53 @@ func TestChain_ServesEveryRouteThroughTheMiddlewareStack(t *testing.T) {
 	metrics := chainDo(t, ts, http.MethodGet, "/metrics", "", nil)
 	if metrics.Code != http.StatusNotFound {
 		t.Errorf("GET /metrics status = %d, want 404 (unmounted without credentials)", metrics.Code)
+	}
+}
+
+// TestChain_BrandOwnsTheTabIcon is the full-chain proof of the one route
+// two owners want: the preset's health dashboard registers /favicon.svg
+// without a method and answers its own mark there, while the brand's GET
+// pattern is the more specific one. The service's mark therefore answers on
+// every page, the dashboard's included, which links that path. A dashboard
+// that ever registers the same GET pattern makes newService panic on the
+// double registration, and this test fails with it.
+func TestChain_BrandOwnsTheTabIcon(t *testing.T) {
+	pinPresetLegs(t)
+
+	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"})
+
+	for _, asset := range brand.Assets() {
+		served := chainDo(t, ts, http.MethodGet, asset.Route, "", nil)
+		if served.Code != http.StatusOK {
+			t.Errorf("GET %s status = %d, want 200; body: %s", asset.Route, served.Code, served.Body)
+
+			continue
+		}
+
+		if served.Body != string(asset.Bytes()) {
+			t.Errorf("GET %s does not answer the brand's bytes; another route owner won", asset.Route)
+		}
+	}
+
+	dashboard := chainDo(t, ts, http.MethodGet, "/health", "", nil)
+	if dashboard.Code != http.StatusOK {
+		t.Fatalf("GET /health status = %d, want 200; body: %s", dashboard.Code, dashboard.Body)
+	}
+
+	if !strings.Contains(dashboard.Body, `href="`+brand.FaviconRoute+`"`) {
+		t.Errorf("GET /health does not link %s, so its tab would not show the service's mark; body: %s",
+			brand.FaviconRoute, dashboard.Body)
+	}
+}
+
+// TestBrand_CarriesTheServiceName pins the generated files to the identity
+// they were generated from: scripts/logo.py reads Name, and a renamed
+// service that did not run `nix run .#logo` still shows the old one.
+func TestBrand_CarriesTheServiceName(t *testing.T) {
+	t.Parallel()
+
+	if manifest := brand.Manifest(); manifest.Name != Name {
+		t.Errorf("the brand files were generated for %q, the service is %q; run `nix run .#logo`",
+			manifest.Name, Name)
 	}
 }
