@@ -146,7 +146,9 @@ def letter_markup(font: str, letter: str, height: float) -> str:
         sys.exit(f"the glyph {letter!r} has no outline")
     x_min, y_min, x_max, y_max = bounds.bounds
     if y_max == y_min:
-        sys.exit(f"the glyph {letter!r} has no height to scale; use another initial (--name)")
+        sys.exit(
+            f"the glyph {letter!r} has no height to scale; use another initial (--name)"
+        )
 
     scale = height / (y_max - y_min)
     pen = SVGPathPen(glyphs)
@@ -244,7 +246,9 @@ def scaled(glyph: str, factor: float) -> str:
 
 def mark_svg(font: str, name: str, variant: str) -> str:
     if variant == "favicon":
-        body = tile_body(letter(font, name, FAVICON_LETTER_HEIGHT), FAVICON_RADIUS, False)
+        body = tile_body(
+            letter(font, name, FAVICON_LETTER_HEIGHT), FAVICON_RADIUS, False
+        )
 
         return document(name, TILE, TILE, TITLE_ID, body)
     if variant == "full-bleed":
@@ -252,7 +256,13 @@ def mark_svg(font: str, name: str, variant: str) -> str:
 
         return document(name, TILE, TILE, TITLE_ID, tile_body(glyph, 0, False))
 
-    return document(name, TILE, TILE, TITLE_ID, tile_body(letter(font, name, LETTER_HEIGHT), RADIUS, True))
+    return document(
+        name,
+        TILE,
+        TILE,
+        TITLE_ID,
+        tile_body(letter(font, name, LETTER_HEIGHT), RADIUS, True),
+    )
 
 
 def lockup_svg(font: str, name: str, word_color: str) -> str:
@@ -267,7 +277,11 @@ def lockup_svg(font: str, name: str, word_color: str) -> str:
 def manifest(name: str) -> str:
     icons = []
     for src, sizes, purpose in MANIFEST_ICONS:
-        icon = {"src": f"/{src}", "sizes": sizes, "type": "image/svg+xml" if src.endswith(".svg") else "image/png"}
+        icon = {
+            "src": f"/{src}",
+            "sizes": sizes,
+            "type": "image/svg+xml" if src.endswith(".svg") else "image/png",
+        }
         if purpose:
             icon["purpose"] = purpose
         icons.append(icon)
@@ -294,7 +308,17 @@ def manifest(name: str) -> str:
 
 def rasterize(svg: str, size: int, out: Path, rsvg: str) -> None:
     subprocess.run(
-        [rsvg, "--width", str(size), "--height", str(size), "--format", "png", "--output", str(out)],
+        [
+            rsvg,
+            "--width",
+            str(size),
+            "--height",
+            str(size),
+            "--format",
+            "png",
+            "--output",
+            str(out),
+        ],
         input=svg.encode("utf-8"),
         check=True,
     )
@@ -322,19 +346,41 @@ def drift(committed: Path, fresh: Path) -> list[str]:
         if not target.exists():
             problems.append(f"{name}: missing (run `nix run .#logo`)")
         elif target.read_bytes() != (fresh / name).read_bytes():
-            problems.append(f"{name}: differs from the generator (run `nix run .#logo`)")
+            problems.append(
+                f"{name}: differs from the generator (run `nix run .#logo`)"
+            )
 
     return problems
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=OUT_DIR, help="the directory the files are written to")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=OUT_DIR,
+        help="the directory the files are written to",
+    )
     parser.add_argument("--font", required=True, help="path to the wordmark font (ttf)")
-    parser.add_argument("--rsvg", default="rsvg-convert", help="the rsvg-convert binary")
-    parser.add_argument("--name-source", type=Path, default=NAME_SOURCE, help="the Go file that holds the Name constant")
-    parser.add_argument("--name", help="the service's name, instead of reading --name-source")
-    parser.add_argument("--check", action="store_true", help="compare the committed files instead of writing")
+    parser.add_argument(
+        "--rsvg", default="rsvg-convert", help="the rsvg-convert binary"
+    )
+    parser.add_argument(
+        "--name-source",
+        type=Path,
+        default=NAME_SOURCE,
+        help="the Go file that holds the Name constant",
+    )
+    parser.add_argument(
+        "--name", help="the service's name, instead of reading --name-source"
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="compare the committed files instead of writing",
+    )
     args = parser.parse_args()
 
     name = service_name(args.name_source, args.name).strip()
