@@ -9,10 +9,6 @@ import (
 	"testing"
 )
 
-// ErrRefused is the refusal a test arms a Registrar with, and the one
-// AssertPanicsWith then expects back.
-var ErrRefused = errors.New("register route: rejected")
-
 // Registrar stands in for the preset's Service. Every route a package
 // registers is served from Mux, exactly as the service serves it, and what
 // was asked for (pattern, summary) is recorded for assertions.
@@ -34,10 +30,9 @@ func (r *Registrar) Fail(err error) {
 }
 
 // AssertPanicsWith runs fn and fails the test unless fn panics with an
-// error that carries refusal. A Mount returns no error, so a panic is the
-// only way it can stop on a refused pattern before it serves a
-// half-registered UI; this is the assertion every route package's refusal
-// test makes.
+// error that carries refusal: the assertion of a Mount's refusal test. A
+// Mount returns no error, so a panic is the only way it can stop on a
+// refused pattern before it serves a half-registered UI.
 func AssertPanicsWith(t *testing.T, refusal error, fn func()) {
 	t.Helper()
 
