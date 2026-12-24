@@ -28,8 +28,9 @@ All notable changes to this project are documented in this file.
   `scripts/probe.sh` and `scripts/image-smoke.sh` assert the brand routes;
   `scripts/docs-command-smoke.sh` classifies the two commands. The README
   carries the lockup and a Brand section, and the rename ritual its step.
-  `routingtest.AssertPanicsWith` is the one refusal assertion behind the
-  route packages' Mount tests, and `.go-structure-linter.yaml` records why
+  `routingtest.AssertStopsOnRefusal` is the one refusal assertion behind the
+  route packages' Mount tests, the brand's own panics carry coded errors
+  (`brand.*`, go-error-family), and `.go-structure-linter.yaml` records why
   the brand files sit beside their package (an embed directive reaches no
   other directory).
 - 2026-12-15: the go-appkit utilization work (plan
