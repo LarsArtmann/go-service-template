@@ -146,10 +146,10 @@
 1. **Harvesting either report of today** into TODO_LIST and ROADMAP. Why not:
    you said wait. Priority: high; 23 items wait in section f and 34 in the
    15:18 report.
-2. **Recording the 12 upstream candidates** in the intake (15:18 report, f1).
-   Why not: same. Priority: high, they exist only in that report.
-3. **Trimming `AGENTS.md` to 219 lines** (15:18 report, f2). Why not: same.
-   Priority: high, it is one of the two reasons the dev gate exits 69.
+2. ~~**Recording the 12 upstream candidates** in the intake (15:18 report, f1).~~ done — Recorded 2026-12-24: nine filed (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22); four kept as unfiled on purpose, last section of docs/review/UPSTREAM_INTAKE.md
+   ~~Why not: same. Priority: high, they exist only in that report.~~
+3. ~~**Trimming `AGENTS.md` to 219 lines** (15:18 report, f2). Why not: same.~~ **Superseded — TODO row 43 (premise withdrawn 2026-12-24: the file is at its 220-line budget; the count is go-structure-linter v0.11.5's off-by-one, filed as #22).**
+   ~~Priority: high, it is one of the two reasons the dev gate exits 69.~~
 4. **Raising the Go floor to 1.27.5** (15:18 report, f3), which closes the
    six standard-library vulnerabilities govulncheck reports at 1.27.4. Why
    not: same. Priority: medium.
@@ -162,7 +162,7 @@
    line 106. Why not: out of scope. Priority: medium, three red gate rows.
 8. **The `Config.UI` decision** (15:18 report, g2). Owner's call; noted in
    TODO row 42.
-9. **Filing anything upstream.** Owner's call (15:18 report, g3).
+9. ~~**Filing anything upstream.** Owner's call (15:18 report, g3).~~ done — Filed 2026-12-24, all nine, at the owner's choice (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22)
 
 ## d) TOTALLY FUCKED UP
 
@@ -181,7 +181,7 @@
    content type. Severity: medium, it is why the row in FEATURES said
    FULLY_FUNCTIONAL. Root cause: asserting on the recorder instead of the
    wire.
-3. **I broke the docs gate with four new lines, and repaired it the same
+3. **I broke the docs gate with four new lines, and repaired it the same **→ the substring mechanism behind it is filed as docs-gates #21**
    turn.** After my edits `docs-gates run .` reported six unharvested items
    instead of three. Cause, found with `--explain-item` on this tree and on
    a copy of `4a851b6`: the gate treats a word on eight or more living-doc
@@ -206,7 +206,7 @@
    of my own side effect. If you wanted strict waiting, these are the commits
    to review: `a985a33`, `d65dcc6`, `c58140b`, `39ed66d`, and the five that
    touch the 15:18 report. Question g1 asks where the bar is.
-6. **The dev gate exits 69 for reasons older than today** (carried):
+6. **The dev gate exits 69 for reasons older than today** (carried): **→ its AGENTS.md source is the stale linter pin, TODO row 43 (go-structure-linter #22); the other sources stay open**
    `AGENTS.md` reads 221 lines against a maximum of 220, and three docs gates
    are red. CI stays green because `ci.yml` runs no BuildFlow.
 7. **Go 1.27.4 carries six reachable standard-library vulnerabilities**,
@@ -237,13 +237,13 @@
    Fix: two lines in `AGENTS.md` once it is under the cap, and the same
    lesson in the fleet's `references/lessons.md`, since the rule holds for
    every repo that runs the battery.
-2. **The annotate tool has no mode for blockquote bullets and list
-   sub-bullets.** Impact: five of today's seven annotations were hand-rolled,
-   which is exactly what the skill forbids. Fix: a bullet mode in
-   `docs-health/assets/annotate.go`, or a rule that names the hand form.
-3. **For a multi-line prose item the tool prints the verdict after the first
-   physical line**, so the reader meets "done" mid-sentence (15:18 report,
-   item c2). Fix: print it after the last line of the item.
+2. ~~**The annotate tool has no mode for blockquote bullets and list~~ done — Filed 2026-12-24 as SKILLS #12
+   ~~sub-bullets.** Impact: five of today's seven annotations were hand-rolled,~~
+   ~~which is exactly what the skill forbids. Fix: a bullet mode in~~
+   ~~`docs-health/assets/annotate.go`, or a rule that names the hand form.~~
+3. ~~**For a multi-line prose item the tool prints the verdict after the first~~ done — Filed 2026-12-24 as SKILLS #13
+   ~~physical line**, so the reader meets "done" mid-sentence (15:18 report,~~
+   ~~item c2). Fix: print it after the last line of the item.~~
 4. **Assert response headers on the wire.** Impact: a shipped defect that
    the route tests, the chain test and the dogfood probe all missed. Fix:
    read `rec.Result().Header` or go through `httptest.NewServer` in
@@ -266,8 +266,8 @@
 | #  | Task                                                                                                                                                                                                      | Impact | Effort | Category      |
 | -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
 | 1  | Decide the 201 content-type defect: wait for the httpx tag (TODO row 42) or land an in-template workaround now (question g3); record the answer in row 42.                                                | High   | S      | Bug           |
-| 2  | Record the 12 upstream candidates of the 15:18 report's Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md`; mark its rows 8 and 10 "unread" until the two scripts are read (15:18 report, f1). | High   | S      | Documentation |
-| 3  | Trim `AGENTS.md` to 219 lines and use the freed lines for the docs-gates threshold rule (15:18 report, f2; e1).                                                                                           | High   | S      | Quality       |
+| ~~2~~  | ~~Record the 12 upstream candidates of the 15:18 report's Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md`; mark its rows 8 and 10 "unread" until the two scripts are read (15:18 report, f1).~~ done — nine filed 2026-12-24 (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22); four recorded as unfiled on purpose, last section of docs/review/UPSTREAM_INTAKE.md | ~~High~~ | ~~S~~ | ~~Documentation~~ |
+| ~~3~~  | ~~Trim `AGENTS.md` to 219 lines and use the freed lines for the docs-gates threshold rule (15:18 report, f2; e1).~~ **Superseded — TODO row 43 (premise withdrawn 2026-12-24: go-structure-linter v0.11.5's off-by-one, filed as #22).** | ~~High~~ | ~~S~~ | ~~Quality~~ |
 | 4  | Raise the Go floor to 1.27.5; refresh `goTarballHash.nix` and `vendorHash.nix`; confirm govulncheck is clean (15:18 report, f3).                                                                          | Medium | M      | Bug           |
 | 5  | Correct the two cmdguard rows of the intake: they cite go-nix-helpers #12; find where the findings were filed or mark the citation wrong (15:18 report, f4, the remainder).                               | Medium | S      | Documentation |
 | 6  | Harvest both reports of 2026-12-22 into `TODO_LIST.md` and `ROADMAP.md` (34 items there, 23 here; 15:18 report, f5).                                                                                      | High   | M      | Documentation |
@@ -280,13 +280,13 @@
 | 13 | Add the regression gate for "every preset leg is pinned in tests" (15:18 report, f6 and f29).                                                                                                             | Medium | S      | Quality       |
 | 14 | Split `scripts/docs-command-smoke.sh` output so a gate red is not reported as a classification failure (e6); check what CI's job runs.                                                                    | Low    | S      | Quality       |
 | 15 | Decide on `Config.UI`: adopt the preset's framed shell or keep `views/shell.go` (15:18 report, g2).                                                                                                       | Medium | S      | Feature       |
-| 16 | Decide file-or-record for the two cheap go-appkit asks, `appkit.Registrar` with a testkit double and a preset leg-pin helper (15:18 report, f21 and f22); upstream has zero open issues now.              | Medium | S      | Documentation |
+| ~~16~~ | ~~Decide file-or-record for the two cheap go-appkit asks, `appkit.Registrar` with a testkit double and a preset leg-pin helper (15:18 report, f21 and f22); upstream has zero open issues now.~~ done — Decided and filed 2026-12-24: go-appkit #142 and #141 | ~~Medium~~ | ~~S~~ | ~~Documentation~~ |
 | 17 | Answer the commit-policy question (ROADMAP open question 1; question g2) and record the answer in `AGENTS.md` (15:18 report, f9).                                                                         | High   | S      | Quality       |
 | 18 | Read `scripts/ci-nix-out-links.py` and `scripts/audit-series.py` before anything is filed about them (15:18 report, f26).                                                                                 | Low    | S      | Documentation |
 | 19 | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (15:18 report, f11).                                                                                                        | Low    | S      | Quality       |
 | 20 | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against v0.3.1118; check every row; 15:18 report, f12).                                                                      | Low    | S      | Documentation |
 | 21 | Put the docs-gates threshold lesson into the fleet's `references/lessons.md`, by commit in the crush-config repo (e1).                                                                                    | Medium | S      | Documentation |
-| 22 | Propose the two annotate-tool improvements in the SKILLS repo (e2 and e3).                                                                                                                                | Low    | S      | Quality       |
+| ~~22~~ | ~~Propose the two annotate-tool improvements in the SKILLS repo (e2 and e3).~~ done — Filed 2026-12-24 as SKILLS #12 and #13 | ~~Low~~ | ~~S~~ | ~~Quality~~ |
 | 23 | The other items of the 15:18 report (f13 to f20, f23 to f25, f27, f28, f30 to f34) stay open as written there; none was started this turn.                                                                | Medium | M      | Documentation |
 
 ## g) Questions I cannot answer myself

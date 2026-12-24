@@ -127,11 +127,11 @@
 
 ## b) PARTIALLY DONE
 
-1. **Upstream intake recording: 0 of 12.** The repo's rule (2026-12-15 plan,
-   section 6.5) is that upstream findings are recorded in
-   `docs/review/UPSTREAM_INTAKE.md`; TODO row 30 tracks that file. The twelve
-   candidates exist only in the chat reply and in Appendix A. Blocker: none;
-   I treated the question as read-only. Effort: S (f1).
+1. ~~**Upstream intake recording: 0 of 12.** The repo's rule (2026-12-15 plan,~~ done — Recorded 2026-12-24: nine filed (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22); the other four candidates kept as unfiled on purpose, last section of docs/review/UPSTREAM_INTAKE.md
+   ~~section 6.5) is that upstream findings are recorded in~~
+   ~~`docs/review/UPSTREAM_INTAKE.md`; TODO row 30 tracks that file. The twelve~~
+   ~~candidates exist only in the chat reply and in Appendix A. Blocker: none;~~
+   ~~I treated the question as read-only. Effort: S (f1).~~
 2. **Intake corrections.** One stale row (`Endpoints`, resolved) and two
    mis-cited rows (d12) are identified, not edited. Effort: S (f4).
 3. **Adopt `Config.UI` in place of the hand-built shell** (`views/shell.go`
@@ -158,11 +158,11 @@ From this session's own observations only:
    (f11).
 4. The `AGENTS.md` version stamp table says templ v0.3.1100; `go.mod:6`
    requires v0.3.1118. Noticed while reading `go.mod`, not reconciled (f12).
-5. The red gates (d10, d11, d13): the AGENTS.md line count, the Go floor, the
+5. The red gates (d10, d11, d13): the AGENTS.md line count, the Go floor, the **→ its AGENTS.md source is a stale go-structure-linter pin, TODO row 43 (go-structure-linter #22); the Go floor and CI halves stay open**
    archive ritual of TODO row 41, the three unharvested items of the
    2026-12-16 report, one annotate finding.
-6. Filing anything upstream. The standing default is record only; your
-   intake answer is pending (TODO row 30, question 3).
+6. ~~Filing anything upstream. The standing default is record only; your~~ done — Filed 2026-12-24 at the owner's choice of all nine (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22)
+   ~~intake answer is pending (TODO row 30, question 3).~~
 7. Carried, untouched, from the 2026-12-16 report: the fresh-adopter dogfood,
    the image smoke on the current image, the `probe.sh` extension (201
    assertion, metrics leg), the `.mypy_cache` exclude.
@@ -227,7 +227,7 @@ From this session's own observations only:
    developer with `APPKIT_UI=on` exported saw failures, and the tagged test
    blamed the event service. Severity before the fix: confusing local
    failures only; CI exports no such variable. Fixed this session (a3).
-10. **The dev gate exits 69, and CI does not know.** Two error sources, both
+10. **The dev gate exits 69, and CI does not know.** Two error sources, both **→ the AGENTS.md source is the stale linter pin, TODO row 43 (go-structure-linter #22); the file itself has exactly 220 lines**
     older than this session: the four red docs gates (d13) and the structure
     linter, which counts `AGENTS.md` as 221 lines against a maximum of 220.
     That finding is proven on the pre-session file (`25b4a69`), so it is not
@@ -300,10 +300,10 @@ From this session's own observations only:
 8. **Run the suite once with the environment hostile.** Exporting every
    `APPKIT_*` switch to a non-default value in CI (f29) is what found today's
    defect in one command.
-9. **Write the structure linter's AGENTS.md rule down outside AGENTS.md**
-   (CONTRIBUTING): 219 newline-terminated lines, because the linter counts
-   one more. AGENTS.md is the file under the cap and cannot hold its own
-   rule (f24).
+9. ~~**Write the structure linter's AGENTS.md rule down outside AGENTS.md**~~ **Superseded — TODO row 43 and go-structure-linter #22 (the N plus 1 count is a v0.11.5 defect that master does not have; AGENTS.md is at its budget).**
+   ~~(CONTRIBUTING): 219 newline-terminated lines, because the linter counts~~
+   ~~one more. AGENTS.md is the file under the cap and cannot hold its own~~
+   ~~rule (f24).~~
 10. **Never write a report before its evidence is in.** Start the long check,
     draft in memory, write the file once. The daemon commits whatever is on
     disk within minutes (d8).
@@ -321,8 +321,8 @@ are ROADMAP fuel or depend on upstream.
 
 | #  | Task                                                                                                                                                                                                                                                                          | Impact | Effort | Category      |
 | -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| 1  | Record the 12 candidates of Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md` and amend TODO row 30.                                                                                                                                                              | High   | S      | Documentation |
-| 2  | Bring `AGENTS.md` to 219 newline-terminated lines: the structure linter counts a trailing-newline file as N+1 and fails the dev gate at 220 (proven on scratch copies).                                                                                                       | High   | S      | Documentation |
+| ~~1~~  | ~~Record the 12 candidates of Appendix A as `open` rows in `docs/review/UPSTREAM_INTAKE.md` and amend TODO row 30.~~ done — nine filed 2026-12-24 (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22); the other four recorded as unfiled on purpose, last section of docs/review/UPSTREAM_INTAKE.md | ~~High~~ | ~~S~~ | ~~Documentation~~ |
+| ~~2~~  | ~~Bring `AGENTS.md` to 219 newline-terminated lines: the structure linter counts a trailing-newline file as N+1 and fails the dev gate at 220 (proven on scratch copies).~~ **Superseded — TODO row 43 (premise withdrawn 2026-12-24: the count is go-structure-linter v0.11.5's off-by-one, filed as #22; AGENTS.md has exactly 220 lines).** | ~~High~~ | ~~S~~ | ~~Documentation~~ |
 | 3  | Bump the Go floor from 1.27.4 to 1.27.5: govulncheck reports 6 reachable standard-library vulnerabilities, each fixed in go1.27.5. Touches go.mod, `.buildflow.yml` GOTOOLCHAIN, `flake.nix` goTarballVersion, `goTarballHash.nix`, the stamp table.                          | High   | M      | Bug           |
 | 4  | Correct the intake: mark the `Endpoints` passthrough row resolved at preset v0.2.0; find where (or whether) the two cmdguard findings were filed and fix their `#12` links.                                                                                                   | Medium | S      | Documentation |
 | 5  | Harvest the three unharvested section-f items of the 2026-12-16 report (22, 23, 35) and this report's rows into TODO_LIST.md / ROADMAP.md.                                                                                                                                    | High   | S      | Documentation |
@@ -373,13 +373,13 @@ are ROADMAP fuel or depend on upstream.
    service starts with, not something the code can settle. Tried: compared
    `views/shell.go` with `preset/ui.go` line by line; the hooks are
    identical, the leg's extra behavior is the open question. Decides f14.
-3. **File or keep recording?** The two cheap go-appkit asks (`appkit.Registrar`
-   plus a testkit double; a preset leg-pin helper) have verified diagnoses
-   and small diffs. The 2026-12-15 plan says record only, and ROADMAP open
-   question 2 leaves the intake form to you. Tried: both documents say it is
-   your call. Decides f21 and f22. Annotated 2026-12-22 17:15 CET: by then
-   go-appkit had zero open issues; the twelve candidates of Appendix A are
-   still unfiled.
+3. ~~**File or keep recording?** The two cheap go-appkit asks (`appkit.Registrar`~~ done — Answered 2026-12-24: file; nine issues filed (go-appkit #140, #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12 and #13, go-structure-linter #22)
+   ~~plus a testkit double; a preset leg-pin helper) have verified diagnoses~~
+   ~~and small diffs. The 2026-12-15 plan says record only, and ROADMAP open~~
+   ~~question 2 leaves the intake form to you. Tried: both documents say it is~~
+   ~~your call. Decides f21 and f22. Annotated 2026-12-22 17:15 CET: by then~~
+   ~~go-appkit had zero open issues; the twelve candidates of Appendix A are~~
+   ~~still unfiled.~~
 
 ## Appendix A: the survey, as delivered (wording corrected per e6)
 
