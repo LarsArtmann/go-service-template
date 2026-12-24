@@ -1,0 +1,21 @@
+package views
+
+import "github.com/example/go-service-template/internal/brand"
+
+// brandLockup is the shell's brand slot: the mark beside the service's
+// name, linking home. The sidebar wraps it in a flex row and the mobile
+// navigation renders it above its list, so it is one self-contained link.
+templ brandLockup(name string) {
+	<a href="/" class="flex items-center gap-2.5 font-semibold text-gray-900 dark:text-white">
+		<img src={ brand.MarkRoute } width="28" height="28" alt=""/>
+		<span>{ name }</span>
+	</a>
+}
+
+// brandHead is the shell's HeadExtra: the brand links the library's
+// document leaves out. The tab icon is not among them; it goes through the
+// PageProps hook.
+templ brandHead() {
+	<link rel="apple-touch-icon" href={ brand.TouchIconRoute }/>
+	<link rel="manifest" href={ brand.ManifestRoute }/>
+}
