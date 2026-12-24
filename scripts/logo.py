@@ -36,11 +36,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406
+
+from fontTools.pens.boundsPen import BoundsPen  # type: ignore[import-not-found]
+from fontTools.pens.svgPathPen import SVGPathPen  # type: ignore[import-not-found]
+from fontTools.pens.transformPen import TransformPen  # type: ignore[import-not-found]
+from fontTools.ttLib import TTFont  # type: ignore[import-not-found]
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "internal" / "brand" / "assets"
@@ -116,8 +121,6 @@ def service_name(source: Path, override: str | None) -> str:
 
 def open_font(font: str):
     """The font's face and its glyph set."""
-    from fontTools.ttLib import TTFont
-
     face = TTFont(font)
 
     return face, face.getGlyphSet()
@@ -134,10 +137,6 @@ def glyph_of(face, glyphs, char: str):
 def letter_markup(font: str, letter: str, height: float) -> str:
     """The letter as one path, its outline `height` units tall and centered
     on the tile."""
-    from fontTools.pens.boundsPen import BoundsPen
-    from fontTools.pens.svgPathPen import SVGPathPen
-    from fontTools.pens.transformPen import TransformPen
-
     face, glyphs = open_font(font)
     glyph = glyph_of(face, glyphs, letter)
     bounds = BoundsPen(glyphs)
@@ -164,9 +163,6 @@ def letter_markup(font: str, letter: str, height: float) -> str:
 def wordmark_path(font: str, text: str, size: float, x: float) -> tuple[str, float]:
     """The wordmark as one path at `size`: it starts at x and stands on a
     baseline of 0. Returns the path and the cursor after the last glyph."""
-    from fontTools.pens.svgPathPen import SVGPathPen
-    from fontTools.pens.transformPen import TransformPen
-
     face, glyphs = open_font(font)
     scale = size / face["head"].unitsPerEm
     outlines: list[str] = []
@@ -185,8 +181,6 @@ def wordmark_baseline(font: str, text: str, size: float) -> str:
     """The baseline that centers the text's body on the tile. The body is its
     cap or x-height band; descenders stay out of the measure, so a name like
     "app" does not sit high."""
-    from fontTools.pens.boundsPen import BoundsPen
-
     face, glyphs = open_font(font)
     scale = size / face["head"].unitsPerEm
     top = 0.0
@@ -307,7 +301,7 @@ def manifest(name: str) -> str:
 
 
 def rasterize(svg: str, size: int, out: Path, rsvg: str) -> None:
-    subprocess.run(
+    subprocess.run(  # nosec B603
         [
             rsvg,
             "--width",
