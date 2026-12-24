@@ -15,12 +15,12 @@ filed: (pending)
 
 LarsArtmann/go-service-template, binary `0893fc4`, 2026-12-22. One TODO row and one header line were added; three old report items changed verdict:
 
-| Tree   | New living line                               | `docs-gates freshness . --explain-item`                                                                  |
-| ------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| before | none (`4a851b6`)                              | `block DF=7 DISTINCTIVE`, `edge DF=1`: item 26 of the 2026-12-16 report is `harvested`                    |
-| after  | TODO row 42, status `BLOCKED`                 | `block DF=8 generic`: the same item is `UNHARVESTED`                                                      |
-| before | none (`4a851b6`)                              | `state DF=7 DISTINCTIVE`: two "state DB" items are `harvested`                                             |
-| after  | TODO header quoting `gh issue list --state open` | `state DF=8 generic`: both items are `UNHARVESTED`                                                     |
+| Tree   | New living line                                  | `docs-gates freshness . --explain-item`                                                |
+| ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| before | none (`4a851b6`)                                 | `block DF=7 DISTINCTIVE`, `edge DF=1`: item 26 of the 2026-12-16 report is `harvested` |
+| after  | TODO row 42, status `BLOCKED`                    | `block DF=8 generic`: the same item is `UNHARVESTED`                                   |
+| before | none (`4a851b6`)                                 | `state DF=7 DISTINCTIVE`: two "state DB" items are `harvested`                         |
+| after  | TODO header quoting `gh issue list --state open` | `state DF=8 generic`: both items are `UNHARVESTED`                                     |
 
 `docs-gates run .` went from 3 to 6 unharvested items, and back to 3 once the header stopped quoting the flag. The `block` case happened to be a true positive (item 26 was never routed); the two `state` cases were false (TODO row 21 covers them).
 
