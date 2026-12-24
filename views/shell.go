@@ -8,13 +8,20 @@ import (
 	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/security"
 	"github.com/larsartmann/httputil"
+	"github.com/larsartmann/templ-components/layout"
+
+	"github.com/example/go-service-template/internal/brand"
 )
 
 // NewShell builds the browser UI: the shell's frame around one page, the
-// service's status at GET /{$}. name and version suffix every document title.
-// Build is the one error gate: an invalid declaration comes back as one
-// Rejection that lists every problem.
+// service's status at GET /{$}. name and version suffix every document
+// title, and the brand fills the sidebar and the document's head: the mark
+// beside the name, the service's own tab icon and the theme color the mark
+// was drawn with. Build is the one error gate: an invalid declaration comes
+// back as one Rejection that lists every problem.
 func NewShell(name, version string) (*appshell.Shell, error) {
+	manifest := brand.Manifest()
+
 	// The policy axes keep their defaults: no runtime script, plain
 	// navigation, the script theme and a per-request nonce.
 	config := appshell.Config{ //nolint:exhaustruct_v5 // the defaults are the policy here
@@ -22,6 +29,12 @@ func NewShell(name, version string) (*appshell.Shell, error) {
 		Runtimes:    appshell.RuntimesNone,
 		Nonce:       nonce,
 		CSRFHeaders: csrfHeaders,
+		Brand:       brandLockup(name),
+		HeadExtra:   brandHeadLink,
+		PageProps:   pageProps(manifest.ThemeColor),
+		NavSurfaces: appshell.NavSurfaces{ //nolint:exhaustruct_v5 // the other knobs keep the shell's built-ins
+			MobileBrand: brandLockup(name),
+		},
 	}
 
 	// The page is public and unparametrized: no icon, description, gate or
@@ -40,6 +53,25 @@ func NewShell(name, version string) (*appshell.Shell, error) {
 	builder.Page(page)
 
 	return builder.Build() //nolint:wrapcheck // the shell's Rejection already lists every problem
+}
+
+// pageProps is the shell's PageProps hook: the tab icon is the service's
+// own, and the theme colors are the manifest's, the ones the mark was drawn
+// with, so the browser's chrome matches the mark in light and in dark mode.
+func pageProps(themeColor string) func(*http.Request, layout.PageProps) layout.PageProps {
+	return func(_ *http.Request, props layout.PageProps) layout.PageProps {
+		props.Favicon = brand.FaviconRoute
+		props.ThemeColor = themeColor
+		props.DarkThemeColor = themeColor
+
+		return props
+	}
+}
+
+// brandHeadLink is the shell's HeadExtra hook: the brand links the library's
+// document leaves out (brand.templ lists them).
+func brandHeadLink(*http.Request) templ.Component {
+	return brandHead()
 }
 
 // nonce is the shell's Nonce hook: the nonce of the request, read from the
