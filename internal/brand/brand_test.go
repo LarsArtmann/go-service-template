@@ -66,11 +66,11 @@ func TestAssets_RastersHaveTheSizeTheirNamePromises(t *testing.T) {
 	t.Parallel()
 
 	wantSize := map[string]int{
-		"/icon-192.png":              192,
-		"/icon-512.png":              512,
-		"/icon-maskable-192.png":     192,
-		"/icon-maskable-512.png":     512,
-		TouchIconRoute:               180, //nolint:mnd // iOS home-screen size, the one the platform asks for
+		"/icon-192.png":          192,
+		"/icon-512.png":          512,
+		"/icon-maskable-192.png": 192,
+		"/icon-maskable-512.png": 512,
+		TouchIconRoute:           180, // iOS home-screen size, the one the platform asks for
 	}
 	checks := 0
 
@@ -113,7 +113,8 @@ func TestMount_ServesEveryFileUnderItsRoute(t *testing.T) {
 
 	for _, asset := range Assets() {
 		rec := httptest.NewRecorder()
-		registrar.Mux.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, asset.Route, nil))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, asset.Route, nil)
+		registrar.Mux.ServeHTTP(rec, req)
 
 		if rec.Code != http.StatusOK {
 			t.Errorf("GET %s status = %d, want %d", asset.Route, rec.Code, http.StatusOK)
@@ -235,8 +236,10 @@ func TestManifest_IconsResolveToServedFiles(t *testing.T) {
 		}
 	}
 
+	// The touch icon is the one raster the manifest leaves out: iOS reads
+	// it from the page's apple-touch-icon link, not from the manifest.
 	for _, asset := range Assets() {
-		if asset.ContentType == pngContentType && !offered[asset.Route] {
+		if asset.ContentType == pngContentType && asset.Route != TouchIconRoute && !offered[asset.Route] {
 			t.Errorf("%s is served but the manifest does not offer it", asset.Route)
 		}
 	}

@@ -52,7 +52,7 @@ const cacheControl = "public, max-age=86400"
 // binary: it is for light surfaces in docs, not for a route.
 //
 //go:embed assets/mark.svg assets/favicon.svg assets/icon-192.png assets/icon-512.png assets/icon-maskable-192.png assets/icon-maskable-512.png assets/apple-touch-icon.png assets/logo.svg assets/manifest.webmanifest
-var files embed.FS //nolint:gochecknoglobals // the brand files are part of the binary
+var files embed.FS
 
 // Asset is one brand file: the route it answers at, its media type, the
 // line the endpoint listing shows, and its bytes. A file is served under its
@@ -113,13 +113,13 @@ func Mount(svc routing.Registrar) {
 // AppManifest is the web app manifest: what a browser reads when the page is
 // installed. The generator derives its icon list and its colors from the
 // same geometry as the icons, which is why the shell takes its theme color
-// from here instead of repeating it.
+// from here instead of repeating it. Its keys are the W3C spec's, snake_case.
 type AppManifest struct {
 	Name       string            `json:"name"`
-	ShortName  string            `json:"short_name"`
-	StartURL   string            `json:"start_url"`
+	ShortName  string            `json:"short_name"` //nolint:tagliatelle // the spec's key, not this repo's camelCase
+	StartURL   string            `json:"start_url"`  //nolint:tagliatelle // the spec's key, not this repo's camelCase
 	Display    string            `json:"display"`
-	ThemeColor string            `json:"theme_color"`
+	ThemeColor string            `json:"theme_color"` //nolint:tagliatelle // the spec's key, not this repo's camelCase
 	Icons      []AppManifestIcon `json:"icons"`
 }
 
