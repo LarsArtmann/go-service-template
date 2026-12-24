@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-appkit
 title: metrics: validate accepts a half Basic Auth pair, so the endpoint is guarded by an empty user or password
-filed: (pending)
+filed: LarsArtmann/go-appkit#140 (https://github.com/LarsArtmann/go-appkit/issues/140)
 -->
 
 > [!NOTE]

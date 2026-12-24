@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-appkit
 title: "core: export one Registrar interface; appshell.Router and every consumer re-declare Handle(pattern, handler, summary)"
-filed: (pending)
+filed: LarsArtmann/go-appkit#142 (https://github.com/LarsArtmann/go-appkit/issues/142)
 -->
 
 > [!NOTE]

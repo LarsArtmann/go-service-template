@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-appkit
 title: "preset: tests cannot pin the five APPKIT_* switches without the process env; a leaked APPKIT_UI=on fails an unrelated test"
-filed: (pending)
+filed: LarsArtmann/go-appkit#141 (https://github.com/LarsArtmann/go-appkit/issues/141)
 -->
 
 > [!NOTE]

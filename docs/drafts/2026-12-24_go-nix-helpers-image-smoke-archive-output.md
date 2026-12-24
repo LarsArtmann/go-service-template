@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-nix-helpers
 title: "go-standard: an OCI-layout smoke output so a consumer without a container daemon can boot its image"
-filed: (pending)
+filed: LarsArtmann/go-nix-helpers#13 (https://github.com/LarsArtmann/go-nix-helpers/issues/13)
 -->
 
 > [!NOTE]

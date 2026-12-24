@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/SKILLS
 title: "docs-health annotate: no mode for bullets and list sub-bullets, so those annotations get hand-rolled"
-filed: (pending)
+filed: LarsArtmann/SKILLS#12 (https://github.com/LarsArtmann/SKILLS/issues/12)
 -->
 
 > [!NOTE]

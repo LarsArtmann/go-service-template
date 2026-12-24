@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-nix-helpers
 title: "go-standard: a systemd-unit-verify check; the module ships no unit check and every adopter re-finds the sandbox traps"
-filed: (pending)
+filed: LarsArtmann/go-nix-helpers#14 (https://github.com/LarsArtmann/go-nix-helpers/issues/14)
 -->
 
 > [!NOTE]

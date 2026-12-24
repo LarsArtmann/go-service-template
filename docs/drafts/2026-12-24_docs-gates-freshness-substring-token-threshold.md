@@ -1,7 +1,7 @@
 <!--
 repo: Artmann-Technologies/docs-gates
 title: "freshness: substring token matches let a longer word count (BLOCKED for block), and one new living line can flip old items to UNHARVESTED"
-filed: (pending)
+filed: Artmann-Technologies/docs-gates#21 (https://github.com/Artmann-Technologies/docs-gates/issues/21)
 -->
 
 > [!NOTE]

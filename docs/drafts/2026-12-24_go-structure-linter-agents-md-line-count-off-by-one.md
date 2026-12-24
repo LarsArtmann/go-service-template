@@ -1,7 +1,7 @@
 <!--
 repo: LarsArtmann/go-structure-linter
 title: agent-config: v0.11.5 counts a newline-terminated AGENTS.md one line too many; the fix (57737fb6) is in no tag
-filed: (pending)
+filed: LarsArtmann/go-structure-linter#22 (https://github.com/LarsArtmann/go-structure-linter/issues/22)
 -->
 
 > [!NOTE]
