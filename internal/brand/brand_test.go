@@ -144,7 +144,8 @@ func TestMount_AnswersOnlyGETAndHEAD(t *testing.T) {
 	head := httptest.NewRecorder()
 	registrar.Mux.ServeHTTP(head, httptest.NewRequestWithContext(t.Context(), http.MethodHead, FaviconRoute, nil))
 	if head.Code != http.StatusOK || head.Body.Len() != 0 {
-		t.Errorf("HEAD %s = %d with %d bytes, want %d with no body", FaviconRoute, head.Code, head.Body.Len(), http.StatusOK)
+		t.Errorf("HEAD %s = %d with %d bytes, want %d with no body",
+			FaviconRoute, head.Code, head.Body.Len(), http.StatusOK)
 	}
 
 	post := httptest.NewRecorder()
