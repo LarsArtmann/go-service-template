@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="brand-title">
+  <title id="brand-title">app</title>
+  <defs>
+    <linearGradient id="brand-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="#0f172a"/>
+  <rect x="0.75" y="0.75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g fill="url(#brand-gradient)"><g transform="translate(29.206 26)"><path d="M0 44 11.57 0H26.02L37.59 44H29.04L26.65 34.32H10.94L8.55 44ZM12.89 26.65H24.7L19.36 5.22H18.23Z"/></g></g>
+</svg>
