@@ -206,8 +206,8 @@ func TestMount_CarriesASummaryForTheListing(t *testing.T) {
 }
 
 // TestMount_StopsOnARefusingRegistrar pins the one failure Mount has: a
-// registrar that refuses the page pattern. Mount returns no error, so the
-// shell's rejection for that pattern is the panic value.
+// registrar that refuses a pattern. Mount returns no error, so a refusal
+// is the panic value; the brand files are registered first, so theirs is.
 func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
