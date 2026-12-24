@@ -1,5 +1,10 @@
 # go-service-template
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="internal/brand/assets/logo.svg">
+  <img src="internal/brand/assets/logo-light.svg" alt="go-service-template" width="300">
+</picture>
+
 The fleet's service archetype: clone, rename, ship. Scaffolds everything
 AROUND the code so a new service's first hour is one clone — the go-appkit
 preset spine (graceful drain, health + dashboard, error pages, sd_notify,
@@ -33,8 +38,12 @@ Then rename (the only mechanical step). Every place the template name lives:
 3. **Image name** — the OCI image is `container.registry` (`ghcr.io/larsartmann`
    by default) + the package name, so `pname` renames the repository too. Set
    `container.registry` when the project's remote is not GitHub.
-4. `go mod tidy && go build ./...` — green by construction.
-5. **Prove it:** re-run the `grep -rl` from step 1 — it must print nothing —
+4. **Brand** — `nix run .#logo`. The mark is the initial of the new `Name`
+   (the generator reads that constant), so one run regenerates every icon,
+   lockup and the manifest. Skipping it fails `nix flake check`
+   (`logo-drift`) and `go test` (`TestBrand_CarriesTheServiceName`).
+5. `go mod tidy && go build ./...` — green by construction.
+6. **Prove it:** re-run the `grep -rl` from step 1 — it must print nothing —
    then `go build ./... && go test ./... -race -count=1`. Verified on a copy
    of this commit: the rewrite leaves zero old-path matches and the suite
    passes under the new module path.
@@ -66,13 +75,14 @@ merge bar is CI plus the dev gate either way.
 | `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string; the legs stay env-driven (`presetOption` is the test/tag seam)                                                                                        |
 | `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation (201 Created); classified no-leak errors                                                                                                                                         |
 | `internal/routing/`  | The route registry seam: route packages take a `Registrar` (one `Handle` call with a summary, served AND listed); `routingtest` is the test double                                                                                                         |
+| `internal/brand/`    | The service's face: the generated mark, icons, lockups and manifest, embedded and served from one table ([Brand](#brand))                                                                                                                                  |
 | `internal/events/`   | cqrs EventService skeleton — build-tag gated (`-tags events`) and wired into `app.Serve` by `internal/app/events.go`; delete both if CRUD                                                                                                                  |
-| `views/`             | One templ page (generated `.go` committed — no templ install needed to build)                                                                                                                                                                              |
+| `views/`             | One templ page and the brand lockup the shell shows (generated `.go` committed — no templ install needed to build)                                                                                                                                         |
 | `flake.nix`          | go-nix-helpers go-standard: build + devShell + treefmt + OCI image                                                                                                                                                                                         |
 | `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN and the patch floor pinned, no-Dockerfile rule, vulnix in runtime-closure mode)                                                                                                                                  |
 | `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot, `nix-checks`: every flake check) and `image-push.yml` (publish to GHCR)                                                                                        |
 | `systemd/`           | `Type=notify` + `WatchdogSec` units for both systemd managers: `app.service` (system: `DynamicUser` + hardening) and `app-user.service` (user manager: no `User=`/`DynamicUser=`, `WantedBy=default.target`) — both pair with the preset's sd_notify spine |
-| `scripts/`           | `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate), `ci-nix-out-links.py` (CI out-link guard)                                                                               |
+| `scripts/`           | `logo.py` (the brand generator), `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate), `ci-nix-out-links.py` (CI out-link guard)                                              |
 | `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                                                                                                                                                  |
 | `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                                                                                                                                        |
 | `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                                                                                                                                                     |
@@ -94,6 +104,7 @@ merge bar is CI plus the dev gate either way.
 | Event sourcing / projections    | `internal/events` (`-tags events`)                                                 | `go-cqrs-lite` / `cqrs-htmx` for a full CQRS app                             |
 | A secret, token or API key      | Env via the config module (`internal/app.Config`)                                  | `go-credentials-store` when secrets outlive a deploy                         |
 | A file-watching or daemon loop  | A preset lifecycle hook in `internal/app`                                          | `go-filewatcher`, `go-daemon`                                                |
+| A mark, an icon, a lockup       | `scripts/logo.py` (the geometry block), then `nix run .#logo`                      | —                                                                            |
 
 ## The framework surface you inherited
 
@@ -115,6 +126,53 @@ merge bar is CI plus the dev gate either way.
 - SIGINT/SIGTERM → full graceful drain with one grep-able log line per phase
 - sd_notify READY/STOPPING/watchdog when running under the systemd unit (proven
   by `scripts/systemd-smoke.sh` against a real user manager)
+
+## Brand
+
+Every service shows a face: the tab icon, the icons a launcher draws, the
+mark beside its name. The archetype ships the whole set, generated from one
+definition and wired end to end, so a scaffolded service has it on its first
+boot and an adopter replaces it in one place.
+
+| File                                | What it is                                            | Used by                                    |
+| ----------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| `mark.svg`                          | The mark: the service's initial on an ink tile        | The navigation, a dashboard tile elsewhere |
+| `favicon.svg`                       | The tab icon: the same initial, larger                | Every page's tab, the dashboard's included |
+| `icon-192.png`, `icon-512.png`      | The mark as PNG on the rounded tile                   | The web app manifest                       |
+| `icon-maskable-192.png`, `-512.png` | Full-bleed, the initial inside the launcher safe zone | The manifest (`purpose: maskable`)         |
+| `apple-touch-icon.png`              | 180 px full-bleed (iOS masks square icons itself)     | `<link rel="apple-touch-icon">`            |
+| `logo.svg`, `logo-light.svg`        | Lockups: the mark beside the outlined name            | Dark and light surfaces (this README)      |
+| `manifest.webmanifest`              | The web app manifest, its icon list included          | `<link rel="manifest">`                    |
+
+All of them live in `internal/brand/assets/`, are **generated** by
+[`scripts/logo.py`](scripts/logo.py) and committed. Never edit one by hand:
+
+```bash
+nix run .#logo              # regenerate the committed files
+nix run .#logo -- --check   # exit 1 when a committed file differs
+```
+
+- **The name is `internal/app.Name`.** The generator reads that constant: the
+  initial stands on the tile, the name is the wordmark and the manifest's
+  `name`. Forgetting the run after a rename fails the flake check
+  `logo-drift` (the same comparison, hermetic).
+- **The mark is a geometry block.** The tile's ink, the letter's gradient and
+  its two heights sit at the top of `scripts/logo.py`; a different letterform
+  is a different `brandFont` in `flake.nix` (Space Grotesk 2.0.0, OFL-1.1,
+  outlined so no lockup needs the webfont).
+- **One table serves them.** [`internal/brand`](internal/brand/brand.go)
+  embeds the files, and `Assets()` is the one list behind the routes, the
+  shell's links and the tests: a brand file cannot be linked without being
+  served. `views.Mount` registers them before the shell's pages.
+- **`/favicon.svg` has two owners.** The preset's health dashboard registers
+  that path without a method and answers its own mark there; the brand's
+  `GET` pattern is the more specific one, so the service's icon answers on
+  every page, the dashboard's included. `TestChain_BrandOwnsTheTabIcon` pins
+  it through the real middleware chain.
+- **Outside the binary** a deployment reads the mark from the package:
+  `app.brandAssets + "/mark.svg"` (the flake's `passthru`: a flat store path
+  with `mark.svg`, `logo.svg` and `logo-light.svg`), which rides the same
+  revision as the binary it belongs to.
 
 ## Verify
 
