@@ -149,7 +149,8 @@ func TestMount_AnswersOnlyGETAndHEAD(t *testing.T) {
 	}
 
 	post := httptest.NewRecorder()
-	registrar.Mux.ServeHTTP(post, httptest.NewRequestWithContext(t.Context(), http.MethodPost, MarkRoute, nil))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, MarkRoute, nil)
+	registrar.Mux.ServeHTTP(post, req)
 	if post.Code != http.StatusMethodNotAllowed {
 		t.Errorf("POST %s status = %d, want %d", MarkRoute, post.Code, http.StatusMethodNotAllowed)
 	}
