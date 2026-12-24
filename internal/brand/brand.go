@@ -46,12 +46,14 @@ const (
 // carry no content hash, so a longer lifetime would outlive a changed mark.
 const cacheControl = "public, max-age=86400"
 
-// files holds every served brand file. The directive names them one by one
+// files holds every served brand file. The directives name them one by one
 // on purpose: a listed file that is missing fails the build here, not the
 // first request. logo-light.svg is the one lockup that stays out of the
 // binary: it is for light surfaces in docs, not for a route.
-//
-//go:embed assets/mark.svg assets/favicon.svg assets/icon-192.png assets/icon-512.png assets/icon-maskable-192.png assets/icon-maskable-512.png assets/apple-touch-icon.png assets/logo.svg assets/manifest.webmanifest
+
+//go:embed assets/mark.svg assets/favicon.svg assets/icon-192.png assets/icon-512.png
+//go:embed assets/icon-maskable-192.png assets/icon-maskable-512.png assets/apple-touch-icon.png
+//go:embed assets/logo.svg assets/manifest.webmanifest
 var files embed.FS
 
 // Asset is one brand file: the route it answers at, its media type, the
