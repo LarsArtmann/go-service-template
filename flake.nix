@@ -271,7 +271,7 @@
                 runtimeInputs = brandToolchain ++ [ pkgs.git ];
                 text = ''
                   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-                  python3 ${./scripts/logo.py} --out "$root/internal/brand/assets" --font ${brandFont} "$@"
+                  python3 ${./scripts/logo.py} --out "$root/internal/brand/assets" --font ${brandFont} --name-source "$root/internal/app/service.go" "$@"
                 '';
               }
             );
