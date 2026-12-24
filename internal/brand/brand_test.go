@@ -2,11 +2,11 @@ package brand
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -157,7 +157,8 @@ func TestMount_AnswersOnlyGETAndHEAD(t *testing.T) {
 
 	// logo-light.svg is the lockup for light surfaces in docs: it is not a
 	// route, and neither is anything else under the brand's names.
-	if _, pattern := registrar.Mux.Handler(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/logo-light.svg", nil)); pattern != "" {
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/logo-light.svg", nil)
+	if _, pattern := registrar.Mux.Handler(request); pattern != "" {
 		t.Error("GET /logo-light.svg resolves to a pattern; only the files in Assets are served")
 	}
 }
@@ -168,23 +169,10 @@ func TestMount_AnswersOnlyGETAndHEAD(t *testing.T) {
 func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
-	refused := errors.New("register route: rejected")
-
 	registrar := routingtest.New()
-	registrar.Fail(refused)
+	registrar.Fail(routingtest.ErrRefused)
 
-	defer func() {
-		value, ok := recover().(error)
-		if !ok {
-			t.Fatalf("Mount() went on past the registrar's refusal; recover() = %v", value)
-		}
-
-		if !errors.Is(value, refused) {
-			t.Fatalf("Mount() panicked with %v, want the registrar's refusal %v", value, refused)
-		}
-	}()
-
-	Mount(registrar)
+	routingtest.AssertPanicsWith(t, routingtest.ErrRefused, func() { Mount(registrar) })
 }
 
 // TestManifest_IconsResolveToServedFiles pins the two halves of the brand
@@ -194,11 +182,6 @@ func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 func TestManifest_IconsResolveToServedFiles(t *testing.T) {
 	t.Parallel()
 
-	byRoute := map[string]Asset{}
-	for _, asset := range Assets() {
-		byRoute[asset.Route] = asset
-	}
-
 	manifest := Manifest()
 	if manifest.Name == "" {
 		t.Error("the manifest carries no name")
@@ -207,11 +190,8 @@ func TestManifest_IconsResolveToServedFiles(t *testing.T) {
 		t.Fatal("the manifest offers no icons")
 	}
 
-	offered := map[string]bool{}
 	for _, icon := range manifest.Icons {
-		offered[icon.Source] = true
-
-		asset, served := byRoute[icon.Source]
+		asset, served := assetServedAt(icon.Source)
 		if !served {
 			t.Errorf("the manifest offers %s, which Assets does not serve", icon.Source)
 
@@ -241,8 +221,20 @@ func TestManifest_IconsResolveToServedFiles(t *testing.T) {
 	// The touch icon is the one raster the manifest leaves out: iOS reads
 	// it from the page's apple-touch-icon link, not from the manifest.
 	for _, asset := range Assets() {
-		if asset.ContentType == pngContentType && asset.Route != TouchIconRoute && !offered[asset.Route] {
+		offered := slices.ContainsFunc(manifest.Icons, func(icon AppManifestIcon) bool { return icon.Source == asset.Route })
+		if asset.ContentType == pngContentType && asset.Route != TouchIconRoute && !offered {
 			t.Errorf("%s is served but the manifest does not offer it", asset.Route)
 		}
 	}
+}
+
+// assetServedAt returns the asset Assets serves at route.
+func assetServedAt(route string) (Asset, bool) {
+	for _, asset := range Assets() {
+		if asset.Route == route {
+			return asset, true
+		}
+	}
+
+	return Asset{}, false
 }
