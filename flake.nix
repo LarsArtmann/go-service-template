@@ -44,12 +44,14 @@
         let
           # The wordmark's source font (OFL-1.1), outlined by scripts/logo.py
           # so a lockup never needs the webfont. Pinned to upstream tag 2.0.0.
-          brandFont = (pkgs.fetchFromGitHub {
-            owner = "floriankarsten";
-            repo = "space-grotesk";
-            rev = "7220f5d04813fe83babe76d4fd23e02275021280";
-            hash = "sha256-frHmgB3CU+YACIMj0kdeAwrUoVAOZL2xj80fmoHdMao=";
-          }) + "/fonts/ttf/static/SpaceGrotesk-Bold.ttf";
+          brandFont =
+            (pkgs.fetchFromGitHub {
+              owner = "floriankarsten";
+              repo = "space-grotesk";
+              rev = "7220f5d04813fe83babe76d4fd23e02275021280";
+              hash = "sha256-frHmgB3CU+YACIMj0kdeAwrUoVAOZL2xj80fmoHdMao=";
+            })
+            + "/fonts/ttf/static/SpaceGrotesk-Bold.ttf";
           # scripts/logo.py needs python with fontTools for the outlines and
           # rsvg-convert for the rasters.
           brandToolchain = [
