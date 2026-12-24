@@ -1,12 +1,16 @@
 // Package routingtest provides the test double for routing.Registrar: a
 // plain mux behind the seam, so route-package tests exercise what the
-// composition root passes them without booting a service.
+// composition root passes them without booting a service, plus the one
+// assertion every Mount's refusal test makes.
 package routingtest
 
 import (
 	"errors"
 	"net/http"
 	"testing"
+
+	"github.com/example/go-service-template/internal/routing"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Registrar stands in for the preset's Service. Every route a package
@@ -29,25 +33,30 @@ func (r *Registrar) Fail(err error) {
 	r.err = err
 }
 
-// AssertPanicsWith runs fn and fails the test unless fn panics with an
-// error that carries refusal: the assertion of a Mount's refusal test. A
-// Mount returns no error, so a panic is the only way it can stop on a
-// refused pattern before it serves a half-registered UI.
-func AssertPanicsWith(t *testing.T, refusal error, fn func()) {
+// AssertStopsOnRefusal runs mount with a Registrar that refuses every
+// pattern, and fails the test unless mount panics carrying that refusal. A
+// Mount returns no error, so a panic is the only way it can stop before it
+// serves a half-registered UI.
+func AssertStopsOnRefusal(t *testing.T, mount func(routing.Registrar)) {
 	t.Helper()
+
+	refused := errorfamily.NewOrchestration("route.refused", "register route: rejected")
+
+	registrar := New()
+	registrar.Fail(refused)
 
 	defer func() {
 		value, ok := recover().(error)
 		if !ok {
-			t.Fatalf("the call went on past the registrar's refusal; recover() = %v", value)
+			t.Fatalf("the mount went on past the registrar's refusal; recover() = %v", value)
 		}
 
-		if !errors.Is(value, refusal) {
-			t.Fatalf("the call panicked with %v, want one that carries the registrar's refusal %v", value, refusal)
+		if !errors.Is(value, refused) {
+			t.Fatalf("the mount panicked with %v, want one that carries the registrar's refusal %v", value, refused)
 		}
 	}()
 
-	fn()
+	mount(registrar)
 }
 
 // Handle implements routing.Registrar.

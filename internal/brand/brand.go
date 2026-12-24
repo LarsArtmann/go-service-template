@@ -13,12 +13,12 @@ import (
 	"bytes"
 	"embed"
 	"encoding/json/v2"
-	"fmt"
 	"net/http"
 	"path"
 	"time"
 
 	"github.com/example/go-service-template/internal/routing"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // AssetsDir is the directory of generated files inside this package: the
@@ -141,12 +141,12 @@ type AppManifestIcon struct {
 func Manifest() AppManifest {
 	data, err := files.ReadFile(AssetsDir + path.Base(ManifestRoute))
 	if err != nil {
-		panic(fmt.Errorf("brand: read the manifest: %w", err))
+		panic(errorfamily.WrapOrchestrationf(err, "brand.manifest_read", "brand: read the manifest"))
 	}
 
 	var manifest AppManifest
 	if err = json.Unmarshal(data, &manifest); err != nil {
-		panic(fmt.Errorf("brand: decode the manifest: %w", err))
+		panic(errorfamily.WrapCorruptionf(err, "brand.manifest_decode", "brand: decode the manifest"))
 	}
 
 	return manifest
@@ -157,7 +157,7 @@ func Manifest() AppManifest {
 func newAsset(route, contentType, summary string) Asset {
 	data, err := files.ReadFile(AssetsDir + path.Base(route))
 	if err != nil {
-		panic(fmt.Errorf("brand: read %s: %w", route, err))
+		panic(errorfamily.WrapOrchestrationf(err, "brand.asset_read", "brand: read %s", route))
 	}
 
 	return Asset{Route: route, ContentType: contentType, Summary: summary, data: data}

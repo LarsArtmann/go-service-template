@@ -2,7 +2,6 @@ package brand
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"image/png"
 	"net/http"
@@ -170,12 +169,7 @@ func TestMount_AnswersOnlyGETAndHEAD(t *testing.T) {
 func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
-	refused := errors.New("register route: rejected")
-
-	registrar := routingtest.New()
-	registrar.Fail(refused)
-
-	routingtest.AssertPanicsWith(t, refused, func() { Mount(registrar) })
+	routingtest.AssertStopsOnRefusal(t, Mount)
 }
 
 // TestManifest_IconsResolveToServedFiles pins the two halves of the brand
