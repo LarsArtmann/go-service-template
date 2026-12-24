@@ -7,11 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/example/go-service-template/internal/brand"
 	appkit "github.com/larsartmann/go-appkit"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/testkit"
-
-	"github.com/example/go-service-template/internal/brand"
 )
 
 // serveChain boots the composition root the way a client meets it: a real
