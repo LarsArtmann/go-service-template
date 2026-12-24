@@ -81,6 +81,7 @@ if [ "${1:-}" = "--self-test" ]; then
 		"scripts/systemd-smoke.sh" \
 		"gh workflow run image-push.yml" \
 		"buildflow precommit install" \
+		"nix run .#logo" \
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
 	done
@@ -136,12 +137,16 @@ run_safe "nix flake show --all-systems --json"
 run_safe "docs-gates run ."
 run_safe "python3 scripts/audit-series.py"
 run_safe "python3 scripts/ci-nix-out-links.py"
+# Compares the committed brand files with scripts/logo.py's output (the
+# flake check logo-drift is the same comparison in the sandbox).
+run_safe "nix run .#logo -- --check"
 
 # --- MUTATING: proven present, deliberately not executed --------------------
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"
 command -v go >/dev/null 2>&1 || bail "MUTATING binary missing: go (go mod tidy, go tool templ generate)"
 command -v buildflow >/dev/null 2>&1 || bail "MUTATING binary missing: buildflow (buildflow --fix)"
 classified MUTATING "buildflow precommit install"
+classified MUTATING "nix run .#logo" # rewrites the committed brand files
 
 # --- NEEDS_RUNTIME: classified skips, each with its documented reason -------
 if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
