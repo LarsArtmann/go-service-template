@@ -114,12 +114,21 @@ def service_name(source: Path, override: str | None) -> str:
     return match.group(1)
 
 
-def glyph_of(face, char: str):
+def open_font(font: str):
+    """The font's face and its glyph set."""
+    from fontTools.ttLib import TTFont
+
+    face = TTFont(font)
+
+    return face, face.getGlyphSet()
+
+
+def glyph_of(face, glyphs, char: str):
     cmap = face.getBestCmap()
     if ord(char) not in cmap:
         sys.exit(f"the font has no glyph for {char!r}; pick another --font")
 
-    return face.getGlyphSet()[cmap[ord(char)]]
+    return glyphs[cmap[ord(char)]]
 
 
 def letter_markup(font: str, letter: str, height: float) -> str:
@@ -128,10 +137,10 @@ def letter_markup(font: str, letter: str, height: float) -> str:
     from fontTools.pens.boundsPen import BoundsPen
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
-    from fontTools.ttLib import TTFont
 
-    glyph = glyph_of(TTFont(font), letter)
-    bounds = BoundsPen(None)
+    face, glyphs = open_font(font)
+    glyph = glyph_of(face, glyphs, letter)
+    bounds = BoundsPen(glyphs)
     glyph.draw(bounds)
     if bounds.bounds is None:
         sys.exit(f"the glyph {letter!r} has no outline")
@@ -140,7 +149,7 @@ def letter_markup(font: str, letter: str, height: float) -> str:
         sys.exit(f"the glyph {letter!r} has no height to scale; use another initial (--name)")
 
     scale = height / (y_max - y_min)
-    pen = SVGPathPen(glyph)
+    pen = SVGPathPen(glyphs)
     glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, -x_min * scale, y_max * scale)))
     width = (x_max - x_min) * scale
 
@@ -155,15 +164,14 @@ def wordmark_path(font: str, text: str, size: float, x: float) -> tuple[str, flo
     baseline of 0. Returns the path and the cursor after the last glyph."""
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
-    from fontTools.ttLib import TTFont
 
-    face = TTFont(font)
+    face, glyphs = open_font(font)
     scale = size / face["head"].unitsPerEm
     outlines: list[str] = []
     cursor = x
     for char in text:
-        glyph = glyph_of(face, char)
-        pen = SVGPathPen(face.getGlyphSet())
+        glyph = glyph_of(face, glyphs, char)
+        pen = SVGPathPen(glyphs)
         glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, cursor, 0)))
         outlines.append(pen.getCommands())
         cursor += glyph.width * scale
@@ -176,14 +184,13 @@ def wordmark_baseline(font: str, text: str, size: float) -> str:
     cap or x-height band; descenders stay out of the measure, so a name like
     "app" does not sit high."""
     from fontTools.pens.boundsPen import BoundsPen
-    from fontTools.ttLib import TTFont
 
-    face = TTFont(font)
+    face, glyphs = open_font(font)
     scale = size / face["head"].unitsPerEm
     top = 0.0
     for char in text:
-        bounds = BoundsPen(face.getGlyphSet())
-        glyph_of(face, char).draw(bounds)
+        bounds = BoundsPen(glyphs)
+        glyph_of(face, glyphs, char).draw(bounds)
         if bounds.bounds:
             top = max(top, bounds.bounds[3])
     cap_height = getattr(face["OS/2"], "sCapHeight", 0) or top
