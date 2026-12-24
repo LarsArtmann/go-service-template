@@ -2,3 +2,5 @@
 docs/status/*.md linguist-documentation
 # Enforce consistent line endings across all platforms
 * text=auto eol=lf
+# The brand rasters are generator output (scripts/logo.py), never line-ended.
+*.png binary
