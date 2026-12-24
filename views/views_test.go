@@ -1,7 +1,6 @@
 package views_test
 
 import (
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -9,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/example/go-service-template/internal/brand"
+	"github.com/example/go-service-template/internal/routing"
 	"github.com/example/go-service-template/internal/routing/routingtest"
 	"github.com/example/go-service-template/views"
 )
@@ -212,10 +212,5 @@ func TestMount_CarriesASummaryForTheListing(t *testing.T) {
 func TestMount_StopsOnARefusingRegistrar(t *testing.T) {
 	t.Parallel()
 
-	refused := errors.New("register route: rejected")
-
-	registrar := routingtest.New()
-	registrar.Fail(refused)
-
-	routingtest.AssertPanicsWith(t, refused, func() { views.Mount(registrar, serviceName, "test") })
+	routingtest.AssertStopsOnRefusal(t, func(svc routing.Registrar) { views.Mount(svc, serviceName, "test") })
 }
