@@ -41,6 +41,22 @@
           lib,
           ...
         }:
+        let
+          # The wordmark's source font (OFL-1.1), outlined by scripts/logo.py
+          # so a lockup never needs the webfont. Pinned to upstream tag 2.0.0.
+          brandFont = (pkgs.fetchFromGitHub {
+            owner = "floriankarsten";
+            repo = "space-grotesk";
+            rev = "7220f5d04813fe83babe76d4fd23e02275021280";
+            hash = "sha256-frHmgB3CU+YACIMj0kdeAwrUoVAOZL2xj80fmoHdMao=";
+          }) + "/fonts/ttf/static/SpaceGrotesk-Bold.ttf";
+          # scripts/logo.py needs python with fontTools for the outlines and
+          # rsvg-convert for the rasters.
+          brandToolchain = [
+            (pkgs.python3.withPackages (pythonPackages: [ pythonPackages.fonttools ]))
+            pkgs.librsvg
+          ];
+        in
         {
           # Generated templ code is the generator's, byte for byte: CI's
           # drift check diffs the committed files against raw `go tool templ
@@ -168,9 +184,28 @@
                     }
                     touch $out
                   '';
+
+              # The committed brand files are the generator's output, so this
+              # check regenerates them next to a store copy and fails on any
+              # byte that differs: a hand edit, a renamed service, or a
+              # geometry change without `nix run .#logo`. The name comes from
+              # the Go constant the generator reads in the app.
+              logoDrift =
+                pkgs.runCommand "logo-drift"
+                  {
+                    nativeBuildInputs = brandToolchain;
+                    committed = ./internal/brand/assets;
+                  }
+                  ''
+                    cp -r "$committed" assets
+                    python3 ${./scripts/logo.py} --check --out "$PWD/assets" --font ${brandFont} \
+                      --name-source ${./internal/app/service.go}
+                    touch $out
+                  '';
             in
             lib.mkMerge [
               { docs-command-smoke = docsCommandSmoke; }
+              { logo-drift = logoDrift; }
               { audit-series = auditSeries; }
               { ci-nix-out-links = ciNixOutLinks; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -225,6 +260,23 @@
                     '';
               })
             ];
+
+          # `nix run .#logo` rewrites the committed brand files from the one
+          # geometry definition in scripts/logo.py; `-- --check` compares.
+          apps.logo = {
+            type = "app";
+            program = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "logo";
+                runtimeInputs = brandToolchain ++ [ pkgs.git ];
+                text = ''
+                  root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+                  python3 ${./scripts/logo.py} --out "$root/internal/brand/assets" --font ${brandFont} "$@"
+                '';
+              }
+            );
+            meta.description = "Regenerate the brand files from scripts/logo.py (--check compares)";
+          };
         };
 
       go-standard = {
@@ -242,6 +294,21 @@
         # vendorHash.nix.
         vendorHash = import ./vendorHash.nix;
         subPackages = [ "./cmd/app" ];
+
+        # The brand files outside the binary: a deployment that shows the
+        # mark elsewhere (a dashboard tile, a docs page) reads
+        # <package>.brandAssets/<file>.svg, which rides the same rev as the
+        # binary it belongs to.
+        extraBuildAttrs = pkgs: {
+          passthru.brandAssets = pkgs.lib.fileset.toSource {
+            root = ./internal/brand/assets;
+            fileset = pkgs.lib.fileset.unions [
+              ./internal/brand/assets/mark.svg
+              ./internal/brand/assets/logo.svg
+              ./internal/brand/assets/logo-light.svg
+            ];
+          };
+        };
 
         # Stamp internal/app.Version (read by /version + appkit_build_info)
         # with the git revision — the old Dockerfile -X flag, now here.
