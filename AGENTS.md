@@ -82,7 +82,6 @@ docs-gates run .               # the docs battery alone (freshness, audit-all, a
 nix build .#app-image          # OCI image (packages shorthand)
 nix build .#checks.<system>.container-structure  # posture gate (per-system attrset)
 # CI's nix-checks job builds every checks.x86_64-linux.* by name from the flake: a new check is gated with no CI edit
-
 # raw fallbacks (what the gate wraps):
 go build ./...
 go vet ./...
@@ -90,7 +89,7 @@ go test ./... -race -count=1
 go tool templ generate     # regenerate committed views with the pinned generator
 golangci-lint run ./...        # config copied from the appkit fleet standard
 nix build                      # vendorHash.nix + goTarballHash.nix are filled; a floor bump prints the new hash
-
+nix run .#logo                 # regenerate the committed brand files from scripts/logo.py (-- --check compares; logo-drift is the flake check)
 scripts/probe.sh result/bin/app          # dogfood probe: endpoint matrix, exact stamp, drain phases, edge cases
 scripts/image-smoke.sh result/layout     # boot the OCI image (podman or docker) and probe it
 scripts/systemd-smoke.sh                # transient systemd unit: READY, watchdog, STOPPING, drain
