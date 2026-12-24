@@ -7,7 +7,7 @@ in the appkit READMEs (this repo contains no framework code).
 
 | File                      | Owns                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
-| `README.md`               | Why the archetype exists, install, rename, how to verify                                  |
+| `README.md`               | Why the archetype exists, install, rename, the brand, how to verify                       |
 | `FEATURES.md`             | What ships, with honest per-feature status + evidence                                     |
 | `TODO_LIST.md`            | Open bounded work only (never completed items)                                            |
 | `ROADMAP.md`              | Long-term direction and raw ideas, not tasks                                              |
@@ -188,6 +188,7 @@ has no tags); only the manual dispatch has been observed.
   formatter-vs-generator split that kept CI's byte-for-byte drift check red
   2026-11-24 to 26, not a templ version difference (0.3.1100 and 0.3.1123
   emit the same shape). The devShell deliberately ships no templ.
+  The brand files in `internal/brand/assets/` are generated too: `nix run .#logo`, never by hand (README "Brand").
 - Signal handling is the framework's (core `Run`); no second NotifyContext.
 - Preset facts the tests pin: `testkit.Serve` needs
   `Timeouts.DrainDelay = appkit.NoDrainDelay`; `NoDashboard` swaps `/health`
