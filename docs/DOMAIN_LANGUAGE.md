@@ -59,6 +59,16 @@
 | Flake check      | A `checks.<system>.<name>` derivation whose successful build is the gate; CI's `nix-checks` job builds all of them by name, so a declared check cannot go ungated                                                                            | `flake.nix` (`checks`); `.github/workflows/ci.yml` (`nix-checks`)                                                |
 | Build-tag gate   | Compiling a package only under an explicit tag (`events`), so the default binary carries no weight for it                                                                                                                                    | `internal/events/events.go:1`                                                                                    |
 
+## Brand terms
+
+| Term         | Definition                                                                                                                                               | Where used (code or doc)                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Brand file   | One generated file of the service's face, embedded and served from one table: the mark, one of its icons, a lockup or the manifest                        | `internal/brand/brand.go` (`Assets`, `Asset`); `scripts/logo.py`                     |
+| Mark         | The service's face at its smallest: its initial on an ink tile (`mark.svg`). The tab icon and every raster are crops of it                               | `scripts/logo.py` (`LETTER_HEIGHT`); `views/brand.templ` (`brand.MarkRoute`)          |
+| Lockup       | The mark beside the service's name: outlined in `logo.svg` for dark surfaces and `logo-light.svg` for light ones, and built in HTML for the navigation    | `scripts/logo.py` (`lockup_svg`); `views/brand.templ` (`brandLockup`)                 |
+| logo-drift   | The flake check that regenerates the brand files next to the committed ones and fails on any byte that differs: a hand edit, a rename, a geometry change  | `flake.nix` (`logoDrift`); `nix run .#logo -- --check`                                |
+| brandAssets  | The package's passthru: the brand's SVGs as a flat store path, so a deployment shows the mark at the revision of the binary it belongs to                 | `flake.nix` (`passthru.brandAssets`); README "Brand"                                 |
+
 ## Documentation terms
 
 | Term                                                    | Definition                                                                                                                                                                                | Where used (code or doc)                                                                     |
