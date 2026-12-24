@@ -96,7 +96,8 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
    written.** Duplicate search over open and closed issues (twelve searches,
    no hit), the source lines read at each owning repo's remote head and
    quoted with a pinned commit, the line numbers re-checked right before
-   posting (six were off by one to four lines and were corrected).
+   posting (five line references in four drafts were off by one to four
+   lines and were corrected).
 3. **The nine drafts are in the repo**, `docs/drafts/2026-12-24_*.md`, each
    with its repo, title and issue number in a comment header, and each
    through the voice checker with 0 FAIL, 0 WARN.
@@ -148,8 +149,8 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
 
 1. Harvesting the 15:18, 20:16 and 16:41 reports. Why not: you said wait.
    Still wanted: yes, it is the docs-health half of a status report.
-2. The archive ritual for `docs/status/` (19 live reports, oldest 32 days;
-   TODO row 41). Why not: same. Wanted: the cadence gate is red on it.
+2. The archive ritual for `docs/status/` (20 live reports with this one, oldest
+   32 days; TODO row 41). Why not: same. Wanted: the cadence gate is red on it.
 3. The CHANGELOG entries for Tuesday's work (the `APPKIT_UI` leg pin, the
    README `--edge` line, the FEATURES status change, the known issue; 20:16
    report f7). Why not: not asked since. Wanted: yes, one entry.
@@ -202,7 +203,7 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
    nothing and hidden the real cause. Root cause: I ran the pinned tool on
    scratch copies and wrote its behaviour down as the tool's rule without
    opening its source. Mitigation: done today; both reports annotated.
-3. **I broke the docs gate's truth for half an hour.** Severity: medium, a
+3. **I broke the docs gate's truth for over an hour.** Severity: medium, a
    false green is the worst direction a gate can fail. Root cause: a new
    sentence in TODO row 42 carried `pinPresetLegs`, and docs-gates matches
    `legs` as a substring. Mitigation: caught by running the gate before and
@@ -233,7 +234,7 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
 9. **The dev gate is still red** (exit 69): three docs gates and the
    `AGENTS.md` count. The last is a stale pin (TODO row 43); the docs gates
    are the carried audit-all (3 items), annotate (1 finding) and cadence
-   (19 reports).
+   (20 reports with this one).
 10. **The intake still mis-cites two cmdguard rows** (carried; b2). Known
     for two days, small, and I deferred it again.
 11. **I asked before filing, and the answer came five hours later.** The
@@ -280,38 +281,38 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
 
 <!-- fresh:skip: not harvested on purpose: the owner asked for this report and then to wait; harvesting the three reports of this week is row 4 -->
 
-| #   | Task                                                                                                                                                                                | Impact   | Effort | Category     |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ------------ |
-| 1   | Review the nine bodies (Appendix A); tick each banner box you accept; for one you reject, write `Closing as <reason>` and tell me, so the intake row and TODO row 30 are corrected.  | Critical | S      | Quality      |
-| 2   | Answer g1 (banner wording) and g2 (file first or confirm first); record both in the github-voice skill by commit in the SKILLS repo.                                                 | High     | S      | Quality      |
-| 3   | go-structure-linter #22: cut the tag that contains `57737fb6`; then BuildFlow bumps `flake.nix:126` and `go.mod:72-76`; then close TODO row 43.                                        | High     | S      | Bug          |
-| 4   | Harvest the 15:18, 20:16 and 16:41 reports into `TODO_LIST.md` and `ROADMAP.md` (docs-health HARVEST; about 50 open rows across the three).                                           | High     | M      | Documentation |
-| 5   | Run the archive ritual for `docs/status/` (19 live reports, oldest 32 days; TODO row 41).                                                                                            | High     | M      | Documentation |
-| 6   | Correct the two cmdguard rows of `docs/review/UPSTREAM_INTAKE.md` (they cite go-nix-helpers #12; find the real issue or mark the citation wrong; 20:16 report f5).                     | High     | S      | Documentation |
-| 7   | Write the CHANGELOG entry for Tuesday's work: the `APPKIT_UI` leg pin, the README `--edge` line, the FEATURES status change, the known issue (20:16 report f7).                         | High     | S      | Documentation |
-| 8   | Decide the 201 content-type defect: wait for the httpx tag (TODO row 42) or land an in-template workaround now (question g3).                                                         | High     | S      | Bug          |
-| 9   | Raise the Go floor to 1.27.5; refresh `goTarballHash.nix` and `vendorHash.nix`; confirm govulncheck is clean (20:16 report f4).                                                       | High     | M      | Bug          |
-| 10  | Teach CI the dev gate's reds so a green CI and a red dev gate cannot diverge silently (15:18 report e11).                                                                             | High     | M      | Quality      |
-| 11  | Answer the commit-policy question (15:18 report g1, 20:16 report g2) and record it in `AGENTS.md`; today added 14 more heuristic commits to the count.                                 | High     | S      | Quality      |
-| 12  | Decide on `Config.UI`: adopt the preset's framed shell or keep `views/shell.go` (15:18 report g2).                                                                                    | Medium   | S      | Feature      |
-| 13  | Read `scripts/ci-nix-out-links.py` and `scripts/audit-series.py`; then file, record or drop each (15:18 report, Appendix A rows 8 and 10).                                           | Medium   | M      | Documentation |
-| 14  | Read BuildFlow's command-coverage check against `scripts/docs-command-smoke.sh`; adopt the check or file the gap (Appendix A row 9).                                                   | Medium   | S      | Documentation |
-| 15  | When go-appkit #142 is tagged: delete `internal/routing` and `internal/routingtest`, build against the exported `Registrar` (TODO row 42).                                            | Medium   | S      | Cleanup      |
-| 16  | When go-appkit #141 is tagged: delete the two copies of the leg-pin helper in the tests (TODO row 42).                                                                                | Medium   | S      | Cleanup      |
-| 17  | When go-nix-helpers #13 is tagged: drop the `image-smoke-archive` derivation and its `sed` in `flake.nix`.                                                                            | Medium   | S      | Cleanup      |
-| 18  | When go-nix-helpers #14 is tagged: replace the `systemdUnitVerify` block in `flake.nix` with the module option.                                                                       | Medium   | S      | Cleanup      |
-| 19  | When docs-gates #21 is fixed: re-run `docs-gates audit-all` here and re-judge the verdicts of items 22, 23 and 35 of the 2026-12-16 report.                                           | Medium   | S      | Documentation |
-| 20  | When SKILLS #12 and #13 are fixed: re-read the docs-health skill and drop the hand annotation form (20:16 report e2, e3).                                                            | Medium   | S      | Documentation |
-| 21  | Commit the two fleet lessons into the crush-config repo's `references/lessons.md`: the docs-gates threshold rule and the stale-pin rule (20:16 report f21; e1 and e2 here).            | Medium   | S      | Documentation |
-| 22  | Add the regression gate for "every preset leg is pinned in tests" (20:16 report f13).                                                                                                 | Medium   | M      | Quality      |
-| 23  | Split `scripts/docs-command-smoke.sh` so a gate red is not reported as a classification failure (20:16 report f14).                                                                  | Medium   | S      | Quality      |
-| 24  | Annotate items 22, 23 and 35 of the 2026-12-16 report with a routed verdict (20:16 report f11).                                                                                       | Medium   | S      | Documentation |
-| 25  | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against the tree; 20:16 report f20).                                                                     | Medium   | S      | Documentation |
-| 26  | Re-run the dev gate on a pinned commit after the other session's `scripts/logo.py` and `flake.nix` work settles; my 16:26 run does not cover it.                                       | Medium   | S      | Quality      |
-| 27  | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (20:16 report f19).                                                                                     | Low      | S      | Quality      |
-| 28  | Decide the intake form for design calls (`wireEvents`, the smoke scripts, one `.golangci.yml` owner): a ROADMAP line per repository, or leave them recorded only.                      | Low      | S      | Documentation |
-| 29  | Decide whether BuildFlow needs its own issue for the linter pin bump, or whether the mention in go-structure-linter #22 and TODO row 43 is enough.                                      | Low      | S      | Documentation |
-| 30  | The other open items of the 15:18 report (f3, f4, f7 to f9, f11 to f20, f23 to f25, f27 to f34) and of the 20:16 report (f1, f4 to f6, f10, f12, f15, f17 to f21, f23) stay as written there. | Low      | L      | Cleanup      |
+| #  | Task                                                                                                                                                                                | Impact   | Effort | Category      |
+| -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ------------- |
+| 1  | Review the nine bodies (Appendix A); tick each banner box you accept; for one you reject, write `Closing as <reason>` and tell me, so the intake row and TODO row 30 are corrected. | Critical | S      | Quality       |
+| 2  | Answer g1 (banner wording) and g2 (file first or confirm first); record both in the github-voice skill by commit in the SKILLS repo.                                                | High     | S      | Quality       |
+| 3  | go-structure-linter #22: cut the tag that contains `57737fb6`; then BuildFlow bumps `flake.nix:126` and `go.mod:72-76`; then close TODO row 43.                                     | High     | S      | Bug           |
+| 4  | Harvest the 15:18, 20:16 and 16:41 reports into `TODO_LIST.md` and `ROADMAP.md` (docs-health HARVEST; about 50 open rows across the three).                                         | High     | M      | Documentation |
+| 5  | Run the archive ritual for `docs/status/` (20 live reports with this one, oldest 32 days; TODO row 41).                                                                             | High     | M      | Documentation |
+| 6  | Correct the two cmdguard rows of `docs/review/UPSTREAM_INTAKE.md` (they cite go-nix-helpers #12; find the real issue or mark the citation wrong; 20:16 report f5).                  | High     | S      | Documentation |
+| 7  | Write the CHANGELOG entry for Tuesday's work: the `APPKIT_UI` leg pin, the README `--edge` line, the FEATURES status change, the known issue (20:16 report f7).                     | High     | S      | Documentation |
+| 8  | Decide the 201 content-type defect: wait for the httpx tag (TODO row 42) or land an in-template workaround now (question g3).                                                       | High     | S      | Bug           |
+| 9  | Raise the Go floor to 1.27.5; refresh `goTarballHash.nix` and `vendorHash.nix`; confirm govulncheck is clean (20:16 report f4).                                                     | High     | M      | Bug           |
+| 10 | Teach CI the dev gate's reds so a green CI and a red dev gate cannot diverge silently (15:18 report e11).                                                                           | High     | M      | Quality       |
+| 11 | Answer the commit-policy question (15:18 report g1, 20:16 report g2) and record it in `AGENTS.md`; today added 14 more heuristic commits to the count.                              | High     | S      | Quality       |
+| 12 | Decide on `Config.UI`: adopt the preset's framed shell or keep `views/shell.go` (15:18 report g2).                                                                                  | Medium   | S      | Feature       |
+| 13 | Read `scripts/ci-nix-out-links.py` and `scripts/audit-series.py`; then file, record or drop each (15:18 report, Appendix A rows 8 and 10).                                          | Medium   | M      | Documentation |
+| 14 | Read BuildFlow's command-coverage check against `scripts/docs-command-smoke.sh`; adopt the check or file the gap (Appendix A row 9).                                                | Medium   | S      | Documentation |
+| 15 | When go-appkit #142 is tagged: delete `internal/routing` and `internal/routingtest`, build against the exported `Registrar` (TODO row 42).                                          | Medium   | S      | Cleanup       |
+| 16 | When go-appkit #141 is tagged: delete the two copies of the leg-pin helper in the tests (TODO row 42).                                                                              | Medium   | S      | Cleanup       |
+| 17 | When go-nix-helpers #13 is tagged: drop the `image-smoke-archive` derivation and its `sed` in `flake.nix`.                                                                          | Medium   | S      | Cleanup       |
+| 18 | When go-nix-helpers #14 is tagged: replace the `systemdUnitVerify` block in `flake.nix` with the module option.                                                                     | Medium   | S      | Cleanup       |
+| 19 | When docs-gates #21 is fixed: re-run `docs-gates audit-all` here and re-judge the verdicts of items 22, 23 and 35 of the 2026-12-16 report.                                         | Medium   | S      | Documentation |
+| 20 | When SKILLS #12 and #13 are fixed: re-read the docs-health skill and drop the hand annotation form (20:16 report e2, e3).                                                           | Medium   | S      | Documentation |
+| 21 | Commit the two fleet lessons into the crush-config repo's `references/lessons.md`: the docs-gates threshold rule and the stale-pin rule (20:16 report f21; e1 and e2 here).         | Medium   | S      | Documentation |
+| 22 | Add the regression gate for "every preset leg is pinned in tests" (20:16 report f13).                                                                                               | Medium   | M      | Quality       |
+| 23 | Split `scripts/docs-command-smoke.sh` so a gate red is not reported as a classification failure (20:16 report f14).                                                                 | Medium   | S      | Quality       |
+| 24 | Annotate items 22, 23 and 35 of the 2026-12-16 report with a routed verdict (20:16 report f11).                                                                                     | Medium   | S      | Documentation |
+| 25 | Reconcile the `AGENTS.md` version stamp table with `go.mod` (templ v0.3.1100 against the tree; 20:16 report f20).                                                                   | Medium   | S      | Documentation |
+| 26 | Re-run the dev gate on a pinned commit after the other session's `scripts/logo.py` and `flake.nix` work settles; my 16:26 run does not cover it.                                    | Medium   | S      | Quality       |
+| 27 | Investigate the `scannererr` warning at `internal/app/legs_stream_test.go:67` (20:16 report f19).                                                                                   | Low      | S      | Quality       |
+| 28 | Decide the intake form for design calls (`wireEvents`, the smoke scripts, one `.golangci.yml` owner): a ROADMAP line per repository, or leave them recorded only.                   | Low      | S      | Documentation |
+| 29 | Decide whether BuildFlow needs its own issue for the linter pin bump, or whether the mention in go-structure-linter #22 and TODO row 43 is enough.                                  | Low      | S      | Documentation |
+| 30 | The other open items of the 15:18 report (34 rows; today resolved f1, f2, f21 and f22, superseded f24) and of the 20:16 report stay as written there.                               | Low      | L      | Cleanup       |
 
 ## g) Questions I cannot answer myself
 
@@ -335,17 +336,17 @@ heuristic commits of mine today, 18 ahead of origin, none pushed by me.
 
 ## Appendix A: the nine issues
 
-| Repo                 | Issue                                                                                   | Kind            | Subject                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| go-structure-linter  | [#22](https://github.com/LarsArtmann/go-structure-linter/issues/22)                     | release request | v0.11.5 counts a newline-terminated `AGENTS.md` one line too many; the fix is in no tag          |
-| go-appkit            | [#140](https://github.com/LarsArtmann/go-appkit/issues/140)                             | bug             | `MetricsConfig.validate` accepts a half Basic Auth pair                                          |
-| go-appkit            | [#141](https://github.com/LarsArtmann/go-appkit/issues/141)                             | feature         | tests cannot pin the five `APPKIT_*` switches without the process env                            |
-| go-appkit            | [#142](https://github.com/LarsArtmann/go-appkit/issues/142)                             | feature         | export one `Registrar` interface; `appshell.Router` and consumers re-declare it                  |
-| go-nix-helpers       | [#13](https://github.com/LarsArtmann/go-nix-helpers/issues/13)                          | feature         | an OCI-layout smoke output for a consumer without a container daemon                             |
-| go-nix-helpers       | [#14](https://github.com/LarsArtmann/go-nix-helpers/issues/14)                          | feature         | a `systemd-unit-verify` check; the module ships none                                             |
-| docs-gates           | [#21](https://github.com/Artmann-Technologies/docs-gates/issues/21)                     | bug             | substring token matches (`BLOCKED` for `block`) flip old items to UNHARVESTED; one comment added |
-| SKILLS               | [#12](https://github.com/LarsArtmann/SKILLS/issues/12)                                  | feature         | `docs-health` annotate has no mode for bullets and list sub-bullets                              |
-| SKILLS               | [#13](https://github.com/LarsArtmann/SKILLS/issues/13)                                  | bug             | `annotate prose` puts the verdict after the first physical line of a multi-line item             |
+| Repo                | Issue                                                               | Kind            | Subject                                                                                          |
+| ------------------- | ------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| go-structure-linter | [#22](https://github.com/LarsArtmann/go-structure-linter/issues/22) | release request | v0.11.5 counts a newline-terminated `AGENTS.md` one line too many; the fix is in no tag          |
+| go-appkit           | [#140](https://github.com/LarsArtmann/go-appkit/issues/140)         | bug             | `MetricsConfig.validate` accepts a half Basic Auth pair                                          |
+| go-appkit           | [#141](https://github.com/LarsArtmann/go-appkit/issues/141)         | feature         | tests cannot pin the five `APPKIT_*` switches without the process env                            |
+| go-appkit           | [#142](https://github.com/LarsArtmann/go-appkit/issues/142)         | feature         | export one `Registrar` interface; `appshell.Router` and consumers re-declare it                  |
+| go-nix-helpers      | [#13](https://github.com/LarsArtmann/go-nix-helpers/issues/13)      | feature         | an OCI-layout smoke output for a consumer without a container daemon                             |
+| go-nix-helpers      | [#14](https://github.com/LarsArtmann/go-nix-helpers/issues/14)      | feature         | a `systemd-unit-verify` check; the module ships none                                             |
+| docs-gates          | [#21](https://github.com/Artmann-Technologies/docs-gates/issues/21) | bug             | substring token matches (`BLOCKED` for `block`) flip old items to UNHARVESTED; one comment added |
+| SKILLS              | [#12](https://github.com/LarsArtmann/SKILLS/issues/12)              | feature         | `docs-health` annotate has no mode for bullets and list sub-bullets                              |
+| SKILLS              | [#13](https://github.com/LarsArtmann/SKILLS/issues/13)              | bug             | `annotate prose` puts the verdict after the first physical line of a multi-line item             |
 
 Drafts: `docs/drafts/2026-12-24_<repo>-<subject>.md`, the body after the
 comment header. Open issues after filing: go-structure-linter 5, go-appkit
@@ -364,26 +365,26 @@ Eighteen since `0546c14`, all daemon commits with a heuristic message. The
 first fourteen carry this turn's work; the last four are another actor's
 (`scripts/logo.py`, then `flake.nix`) and are not described here.
 
-| Commit   | Time (CET) | Content                                                                                   |
-| -------- | ---------- | ----------------------------------------------------------------------------------------- |
-| `87d691f` | 13:44:41   | three drafts (docs-gates, go-appkit metrics, go-structure-linter)                         |
-| `ee9f480` | 13:48:53   | three drafts (Registrar, SKILLS bullet mode, SKILLS verdict placement)                    |
-| `1663ded` | 13:52:48   | three drafts (preset env pin, image smoke archive, systemd unit verify)                   |
-| `05a1147` | 13:55:58   | two drafts edited (docs-gates, SKILLS verdict placement)                                  |
-| `591e3e7` | 13:59:38   | docs-gates draft: the verify sentence                                                     |
-| `760be73` | 14:11:37   | line references corrected in five drafts, dprint                                          |
-| `ef35ca4` | 14:18:25   | docs-gates draft: the last correction before filing                                       |
-| `f034ae2` | 15:11:38   | nine drafts: the `filed:` line with the issue number                                      |
-| `c1d8edc` | 15:30:57   | `docs/review/UPSTREAM_INTAKE.md` (metrics row, header paragraph)                          |
-| `e1815f8` | 15:30:57   | `CHANGELOG.md` and `TODO_LIST.md` (header, rows 30, 42, 43)                               |
-| `cfc50ae` | 15:32:59   | intake: the filed section                                                                 |
-| `aa9631b` | 16:05:35   | `TODO_LIST.md`: row 42 reworded (the false green undone)                                 |
-| `50ce08d` | 16:18:12   | both Tuesday reports: the first annotations                                               |
-| `f1a56f1` | 16:20:14   | both Tuesday reports: the last annotations, dprint                                        |
-| `29595b0` | 16:33:59   | another actor: `scripts/logo.py`                                                          |
-| `bab0b1b` | 16:36:57   | another actor: `scripts/logo.py`                                                          |
-| `47d393a` | 16:45:38   | another actor: `scripts/logo.py`                                                          |
-| `ed0267b` | 16:57:48   | another actor: `flake.nix` (+67 lines)                                                    |
+| Commit    | Time (CET) | Content                                                                 |
+| --------- | ---------- | ----------------------------------------------------------------------- |
+| `87d691f` | 13:44:41   | three drafts (docs-gates, go-appkit metrics, go-structure-linter)       |
+| `ee9f480` | 13:48:53   | three drafts (Registrar, SKILLS bullet mode, SKILLS verdict placement)  |
+| `1663ded` | 13:52:48   | three drafts (preset env pin, image smoke archive, systemd unit verify) |
+| `05a1147` | 13:55:58   | two drafts edited (docs-gates, SKILLS verdict placement)                |
+| `591e3e7` | 13:59:38   | docs-gates draft: the verify sentence                                   |
+| `760be73` | 14:11:37   | line references corrected in five drafts, dprint                        |
+| `ef35ca4` | 14:18:25   | docs-gates draft: the last correction before filing                     |
+| `f034ae2` | 15:11:38   | nine drafts: the `filed:` line with the issue number                    |
+| `c1d8edc` | 15:30:57   | `docs/review/UPSTREAM_INTAKE.md` (metrics row, header paragraph)        |
+| `e1815f8` | 15:30:57   | `CHANGELOG.md` and `TODO_LIST.md` (header, rows 30, 42, 43)             |
+| `cfc50ae` | 15:32:59   | intake: the filed section                                               |
+| `aa9631b` | 16:05:35   | `TODO_LIST.md`: row 42 reworded (the false green undone)                |
+| `50ce08d` | 16:18:12   | both Tuesday reports: the first annotations                             |
+| `f1a56f1` | 16:20:14   | both Tuesday reports: the last annotations, dprint                      |
+| `29595b0` | 16:33:59   | another actor: `scripts/logo.py`                                        |
+| `bab0b1b` | 16:36:57   | another actor: `scripts/logo.py`                                        |
+| `47d393a` | 16:45:38   | another actor: `scripts/logo.py`                                        |
+| `ed0267b` | 16:57:48   | another actor: `flake.nix` (+67 lines)                                  |
 
 After `ed0267b`, uncommitted at report time: the four corrected annotations
 (18:15) and this report.
