@@ -221,11 +221,16 @@ func TestManifest_IconsResolveToServedFiles(t *testing.T) {
 	// The touch icon is the one raster the manifest leaves out: iOS reads
 	// it from the page's apple-touch-icon link, not from the manifest.
 	for _, asset := range Assets() {
-		offered := slices.ContainsFunc(manifest.Icons, func(icon AppManifestIcon) bool { return icon.Source == asset.Route })
-		if asset.ContentType == pngContentType && asset.Route != TouchIconRoute && !offered {
+		if asset.ContentType == pngContentType && asset.Route != TouchIconRoute && !offersIcon(manifest, asset.Route) {
 			t.Errorf("%s is served but the manifest does not offer it", asset.Route)
 		}
 	}
+}
+
+// offersIcon reports whether the manifest lists an icon whose source is
+// route.
+func offersIcon(manifest AppManifest, route string) bool {
+	return slices.ContainsFunc(manifest.Icons, func(icon AppManifestIcon) bool { return icon.Source == route })
 }
 
 // assetServedAt returns the asset Assets serves at route.
