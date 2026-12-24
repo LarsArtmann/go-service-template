@@ -6,6 +6,28 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- 2026-12-24: the brand kit — every scaffolded service ships its whole
+  face, generated from one definition and wired end to end.
+  `scripts/logo.py` writes `internal/brand/assets/`: `mark.svg` (the
+  service's initial on an ink tile), `favicon.svg`, the 192/512 PNG pair,
+  the maskable pair, `apple-touch-icon.png`, the `logo.svg`/`logo-light.svg`
+  lockups and `manifest.webmanifest`. The name is `internal/app.Name`, which
+  the generator reads, so a rename plus `nix run .#logo` regenerates
+  everything; the wordmark is Space Grotesk 2.0.0 (OFL-1.1), outlined. The
+  new `internal/brand` package embeds the files and serves them from one
+  table (`Assets()`: routes, the shell's links, the tests); `views.Mount`
+  registers them before the shell, whose sidebar now shows the mark beside
+  the name and whose head links the tab icon, the touch icon, the manifest
+  and the brand's theme color. `/favicon.svg` was the preset dashboard's
+  route, answering its own mark; the brand's `GET` pattern is the more
+  specific one, so one icon serves every page — pinned through the real
+  middleware chain by `TestChain_BrandOwnsTheTabIcon`. Flake: `nix run
+  .#logo` (`-- --check` compares), the check `logo-drift` (hermetic; red on
+  a planted edit) and `passthru.brandAssets` (`mark.svg`, `logo.svg`,
+  `logo-light.svg`) for a deployment that shows the mark outside the app.
+  `scripts/probe.sh` and `scripts/image-smoke.sh` assert the brand routes;
+  `scripts/docs-command-smoke.sh` classifies the two commands. The README
+  carries the lockup and a Brand section, and the rename ritual its step.
 - 2026-12-15: the go-appkit utilization work (plan
   `docs/planning/2026-12-15_03-51_SUPERB-appkit-utilization-100.md`). The
   composition root gains a `presetOption` seam plus `APP_LOG_FORMAT` and the
@@ -74,6 +96,11 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-24: FEATURES corrects the `GET /` templ page to
+  PARTIALLY_FUNCTIONAL, found while wiring the brand: the frame links
+  `/app.css` and nothing serves it, so the page renders without the
+  library's styles (wire check on the built binary: 404 for the stylesheet,
+  no `<style>` in the document). Opened as TODO_LIST row 44.
 - 2026-12-24: nine upstream issues filed from the two 2026-12-22 status
   reports after a verify pass at each owning repo's HEAD: go-appkit #140,
   #141 and #142, go-nix-helpers #13 and #14, docs-gates #21, SKILLS #12
