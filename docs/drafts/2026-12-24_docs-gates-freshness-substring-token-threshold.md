@@ -22,7 +22,7 @@ LarsArtmann/go-service-template, binary `0893fc4`, 2026-12-22. One TODO row and 
 | before | none (`4a851b6`)                                 | `state DF=7 DISTINCTIVE`: two "state DB" items are `harvested`                         |
 | after  | TODO header quoting `gh issue list --state open` | `state DF=8 generic`: both items are `UNHARVESTED`                                     |
 
-`docs-gates run .` went from 3 to 6 unharvested items, and back to 3 once the header stopped quoting the flag. The `block` case happened to be a true positive (item 26 was never routed); the two `state` cases were false (TODO row 21 covers them).
+`docs-gates run .` went from 3 to 6 unharvested items, and back to 3 after the header stopped quoting the flag and item 26 got a real fix. The `block` case happened to be a true positive (item 26 was never routed); the two `state` cases were false (TODO row 21 covers them).
 
 ## Root cause (source)
 
