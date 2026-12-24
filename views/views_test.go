@@ -156,8 +156,8 @@ func TestMount_RootPageLinksTheBrandItServes(t *testing.T) {
 // documentHead is the document's head, for failure messages that should
 // not print the whole page.
 func documentHead(page string) string {
-	if end := strings.Index(page, "</head>"); end >= 0 {
-		return page[:end]
+	if head, _, found := strings.Cut(page, "</head>"); found {
+		return head
 	}
 
 	return page

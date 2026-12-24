@@ -5,12 +5,11 @@ import (
 	"net/http"
 
 	"github.com/a-h/templ"
+	"github.com/example/go-service-template/internal/brand"
 	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/security"
 	"github.com/larsartmann/httputil"
 	"github.com/larsartmann/templ-components/layout"
-
-	"github.com/example/go-service-template/internal/brand"
 )
 
 // NewShell builds the browser UI: the shell's frame around one page, the
@@ -70,7 +69,7 @@ func pageProps(themeColor string) func(*http.Request, layout.PageProps) layout.P
 
 // brandHeadLink is the shell's HeadExtra hook: the brand links the library's
 // document leaves out (brand.templ lists them).
-func brandHeadLink(*http.Request) templ.Component {
+func brandHeadLink(*http.Request) templ.Component { //nolint:ireturn // the hook's type is appshell.Config.HeadExtra's
 	return brandHead()
 }
 
