@@ -27,31 +27,58 @@ Then rename (the only mechanical step). Every place the template name lives:
      | xargs perl -pi -e 's|github.com/example/go-service-template|github.com/you/your-service|g'
    ```
 
-   That set is `go.mod`, `cmd/app/main.go`, `internal/app/service.go`,
-   `internal/api/routes_test.go`, `flake.nix` (the `ldflags -X` path) and
-   this README.
+   That set is `go.mod`, every Go file that imports a sibling package,
+   `flake.nix` (the `ldflags -X` path), the docs and this README.
 2. **Names** — the `internal/app` `Name`/`Short` consts, the `cmd/app`
    doc comment (it carries a `<name>` placeholder too), the
-   `systemd/*.service` `Description` and `ExecStart` (both the system and
-   the user unit), the `flake.nix` `pname` and `description` fields, and
-   the `<name>` placeholders in `flake.nix` and `systemd/`.
-3. **Image name** — the OCI image is `container.registry` (`ghcr.io/larsartmann`
-   by default) + the package name, so `pname` renames the repository too. Set
-   `container.registry` when the project's remote is not GitHub.
-4. **Brand** — `nix run .#logo`. The mark is the initial of the new `Name`
+   `systemd/*.service` `Description` lines, the `flake.nix` `description`
+   fields, and the `<name>` placeholders in `flake.nix` and `systemd/`.
+3. **Package name** — `pname` (one `let` binding at the top of `flake.nix`)
+   names the Nix outputs (`packages.app`, `packages.app-image`, the
+   `apps.app-image-load` / `-push` pair) and the image repository:
+   `container.registry` (`ghcr.io/larsartmann` by default) + the package
+   name; set `container.registry` when the project's remote is not GitHub.
+   The flake's own references follow that one edit. Every other mention —
+   docs, scripts, workflows — is one rewrite, proved like step 1:
+
+   ```bash
+   grep -rlE '\.#app\b|packages\.app\b|apps\.app\b' --exclude-dir=.git --exclude-dir=result . \
+     | xargs perl -pi -e 's{(\.#|packages\.|apps\.)app\b}{${1}your-service}g'
+   ```
+
+4. **Command name** — the binary is named by its directory under `cmd/`
+   (`cmd/app` builds `bin/app`; the image entry point is `/bin/app`). Move
+   the directory, set `command` next to `pname` at the top of `flake.nix`
+   (it feeds `subPackages`, `meta.mainProgram` and the entry-point
+   assertion), then rewrite every path. The `.gitignore` line goes with it:
+   the structure linter wants a binary named after the module ignored.
+
+   ```bash
+   git mv cmd/app cmd/your-service
+   grep -rlE '(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b|^/app$' --exclude-dir=.git --exclude-dir=result . \
+     | xargs perl -pi -e 's{(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b}{${1}your-service}g; s{^/app$}{/your-service}'
+   ```
+
+   To keep the generic `app` binary, skip this step and add
+   `/your-service` to `.gitignore` by hand (the same linter rule).
+5. **Brand** — `nix run .#logo`. The mark is the initial of the new `Name`
    (the generator reads that constant), so one run regenerates every icon,
    lockup and the manifest. Skipping it fails `nix flake check`
    (`logo-drift`) and `go test` (`TestBrand_CarriesTheServiceName`).
-5. `go mod tidy && nix fmt && go build ./...` — green by construction. The
+6. `go mod tidy && nix fmt && go build ./...` — green by construction. The
    format run belongs to it: the new module path rarely sorts where the old
    one did, so the rewrite leaves the import blocks for the formatter to
    re-sort.
-6. **Prove it:** re-run the `grep -rl` from step 1 — it must print nothing —
-   then `go build ./... && go test ./... -race -count=1`. Verified on a copy
-   of this commit, renamed end to end (steps 1-5 with a fresh `Name` and a
-   regenerated brand): the rewrite leaves zero old-path matches, the suite
-   passes under the new module path, and `scripts/probe.sh` reports clean on
-   the flake-built binary.
+7. **Prove it:** re-run the `grep`s of steps 1, 3 and 4 — each must print
+   nothing — then `go build ./... && go test ./... -race -count=1` and
+   `nix flake check`. Verified on a copy of this commit, renamed end to
+   end (steps 1-6 with a fresh `Name` and a regenerated brand): zero
+   old-path, old-package and old-command matches, the race suite passes
+   under the new module path, `nix flake check` passes, `scripts/probe.sh`
+   reports clean on the flake-built binary (exact stamp, the five drain
+   phases, the brand routes), and the OCI image boots with the new entry
+   point. `scripts/adopter-smoke.sh` replays the whole section on a
+   throwaway clone.
 
 ## Install
 
@@ -192,6 +219,7 @@ APP_METRICS_USER=prom APP_METRICS_PASS=secret go run ./cmd/app serve &   # /metr
 scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
 scripts/probe.sh --edge result/bin/app            # only the two edge cases: bind failure, drain under load
 scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
+scripts/adopter-smoke.sh                       # clone, rename, build, boot, probe: the README's "Start" section end to end (see CONTRIBUTING)
 systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/app
 kill -TERM %1                                     # watch the drain phase lines
 ```
