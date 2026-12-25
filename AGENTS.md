@@ -150,9 +150,9 @@ has no tags); only the manual dispatch has been observed.
 ## Gotchas
 
 - **The rename is not confined to Go files.** `go.mod`, the `flake.nix`
-  `ldflags -X` path and `pname` (the image repository: `container.registry` +
-  package name) all carry the template identity. The README's rename section
-  has the `grep -rl | xargs perl -pi` command and the proof step; run the proof.
+  `ldflags -X` path, `pname` (the Nix outputs, the image repository) and
+  `command` (the binary) carry the identity; the README's rename section has
+  three rewrites and a proof, replayed by `scripts/adopter-smoke.sh`.
 - **`dprint.json` pins its four plugins by remote URL** — byte for byte
   BuildFlow's default without its vendored plugin bundle, so a fresh clone
   fetches each plugin once into `~/.cache/dprint`. `BUILDFLOW_DPRINT_PLUGINS`

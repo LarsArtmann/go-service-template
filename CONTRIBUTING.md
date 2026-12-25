@@ -46,6 +46,17 @@ scripts/probe.sh --edge result/bin/app    # just bind-failure + drain-under-load
 A `/version` stamp mismatch fails the probe - that is the point: a binary
 whose stamp does not name the commit under test is not evidence.
 
+The rename flow is a script too. `scripts/adopter-smoke.sh` clones the
+commit into a throwaway directory, walks the README's "Start" section
+(module path, names, package name, command name, brand, tidy, format,
+build), runs its three proof `grep`s, both test suites and
+`nix flake check`, then boots the flake-built binary for `scripts/probe.sh`
+and reads the brand from the wire. `--keep-command` plays the adopter who
+renames the package but keeps the generic `app` binary; `--image` adds
+`scripts/image-smoke.sh` on the clone's OCI layout (podman or docker on
+PATH). It takes about three minutes on the host toolchain and leaves the
+clone in its work directory after a failure.
+
 ## The three smoke rituals
 
 The dogfood probe is one of three repeatable proofs; each owns one deploy
