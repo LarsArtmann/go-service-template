@@ -100,7 +100,7 @@ perl -pi -e 's|^(\tName\s*=\s*)"app"|$1\x22'"$DISPLAY"'\x22|; s|"the <name> serv
 perl -pi -e 's|^// Command app is the <name> service|// Command app is the '"$NAME"' service|' cmd/app/main.go
 perl -pi -e 's|^Description=the <name> service|Description=the '"$NAME"' service|' systemd/app.service systemd/app-user.service
 perl -pi -e 's|^  description = "the <name> service|  description = \x22the '"$NAME"' service|; s|^(\s*description = )"the <name> service";|$1\x22the '"$NAME"' service\x22;|' flake.nix
-if rg -n '<name>' --glob '!*.md' --glob '!scripts/ci-nix-out-links.py' .; then bad "a <name> placeholder survived"; else ok "no <name> placeholder left outside markdown"; fi
+if rg -n '<name>' --glob '!*.md' --glob '!scripts/ci-nix-out-links.py' --glob '!scripts/adopter-smoke.sh' .; then bad "a <name> placeholder survived"; else ok "no <name> placeholder left outside markdown"; fi
 
 heading "step 3: package name"
 perl -pi -e 's|^(\s*pname = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
