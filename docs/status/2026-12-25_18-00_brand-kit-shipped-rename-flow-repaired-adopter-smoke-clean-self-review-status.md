@@ -19,7 +19,7 @@
 >   clone renamed end to end, `ADOPTER SMOKE: CLEAN`, exit 0
 >   (`final2-smoke-full.log`); the same with `--keep-command`, CLEAN, exit 0
 >   (`final2-smoke-keep.log`). Inside each run: the README section's three
->   proof `grep`s empty, `gofmt -l` empty, `go vet`, the race suite and the
+>   proof `grep` calls empty, `gofmt -l` empty, `go vet`, the race suite and the
 >   `-tags events` suite pass under the new module path, `nix flake check`
 >   passes, `scripts/probe.sh` clean on the flake-built binary with the
 >   `<rev>-dirty` stamp, the brand read from the wire (title, lockup, head
@@ -261,6 +261,9 @@ the flake, fixed).
 
 A brainstorm, not a commitment list. Nothing here is harvested into
 `TODO_LIST.md` or `ROADMAP.md` yet; tags say where each would belong.
+Four items scoped to other repositories carry the freshness gate's
+`<!-- fresh:skip -->` marker; duplicates of living TODO rows and of
+older report items were left out.
 
 Template
 
@@ -308,82 +311,73 @@ Template
     unit on the renamed clone's binary.
 19. [TEMPLATE, TODO] Triage the 37 `govulncheck` findings (dependency
     bumps through the appkit train).
-20. [TEMPLATE, TODO] Decide `nix run .#app-image-load`: retire or prove
-    (report of 2026-12-16, item 35).
-21. [TEMPLATE, TODO] Rows 38 and 39: the daemon's commit gate and
-    starvation (pma #357, #358).
-22. [TEMPLATE, TODO] An ADR under `docs/decisions/`: "the brand is
+20. [TEMPLATE, TODO] An ADR under `docs/decisions/`: "the brand is
     generated, never hand-edited; the drift check is the contract".
-23. [TEMPLATE, TODO] README "Verify": one example line each for
+21. [TEMPLATE, TODO] README "Verify": one example line each for
     `scripts/adopter-smoke.sh --keep-command` and `--image`.
 
 PapDashboard
 
-24. [PAP, TODO] Make the gate honest: `-tags fts5` in the BuildFlow test
+22. [PAP, TODO] Make the gate honest: `-tags fts5` in the BuildFlow test
     step, or skip those two tests when the binary lacks fts5.
-25. [PAP, TODO] Fix or quarantine `TestIdempotencyClaimContractSuite` so
+23. [PAP, TODO] Fix or quarantine `TestIdempotencyClaimContractSuite` so <!-- fresh:skip -->
     `nix flake check` and `.#checks.x86_64-linux.test` go green.
-26. [PAP, TODO] Raise the `nix-build` budget in PapDashboard's
+24. [PAP, TODO] Raise the `nix-build` budget in PapDashboard's
     `.buildflow.yml` (killed by the deadline in this session's run).
-27. [PAP, TODO] The six `assets-directory` findings of
+25. [PAP, TODO] The six `assets-directory` findings of
     `go-structure-linter` on `internal/templates/static/*.svg`: record an
     exclusion with its reason, as the template does.
-28. [PAP, TODO] pytest for PapDashboard's `scripts/logo.py` (same shape as
+26. [PAP, TODO] pytest for PapDashboard's `scripts/logo.py` (same shape as
     item 8).
-29. [PAP, TODO] Confirm AGENTS.md names the SystemNix consumption path
+27. [PAP, TODO] Confirm AGENTS.md names the SystemNix consumption path
     (`brandAssets`) beside the brand bullet.
-30. [PAP, OWNER] Publish: image push, then the SystemNix deploy.
+28. [PAP, OWNER] Publish: image push, then the SystemNix deploy.
 
 SystemNix
 
-31. [SX, DECISION] Wire `papdashboard.brandAssets` into
+29. [SX, DECISION] Wire `papdashboard.brandAssets` into
     `modules/nixos/services/papdashboard.nix` (tile mark, any page SystemNix
     renders), or record why not. Today the passthru has no consumer.
-32. [SX, TODO] `scripts/pre-deploy-check.sh`: assert the brand files exist
+30. [SX, TODO] `scripts/pre-deploy-check.sh`: assert the brand files exist <!-- fresh:skip -->
     in the package the module will use.
-33. [SX, OWNER] Push the local commits (63 ahead).
-34. [SX, OWNER] Fix the "Negative lint tests" runner credential (ssh fetch
+31. [SX, OWNER] Push the local commits (63 ahead).
+32. [SX, OWNER] Fix the "Negative lint tests" runner credential (ssh fetch
     of the private `ai-meter` input fails; 294 cases).
-35. [SX, OWNER] Lock bump for `papdashboard` per the runbook
+33. [SX, OWNER] Lock bump for `papdashboard` per the runbook <!-- fresh:skip -->
     (probe-before-lock), then `nix run .#deploy`.
-36. [SX, TODO] After the deploy: curl the live `/favicon.svg`,
+34. [SX, TODO] After the deploy: curl the live `/favicon.svg`,
     `/manifest.webmanifest` and the lockup; record the result.
 
 Fleet and upstream
 
-37. [UPSTREAM] go-nix-helpers: a warning when `subPackages` names a
+35. [UPSTREAM] go-nix-helpers: a warning when `subPackages` names a
     directory that differs from `pname` and `extraMeta.mainProgram` is
     unset (would have caught the entry-point defect at eval).
-38. [UPSTREAM] BuildFlow: single-step mode reports nothing on a clean tree;
+36. [UPSTREAM] BuildFlow: single-step mode reports nothing on a clean tree;
     a cached `--fix` writes nothing. File or document.
-39. [UPSTREAM, OWNER] go-structure-linter: tag the line-count fix (TODO 43
+37. [UPSTREAM, OWNER] go-structure-linter: tag the line-count fix (TODO 43
     unblocks).
-40. [FLEET, ROADMAP] One brand core for the three generators (monitor365,
+38. [FLEET, ROADMAP] One brand core for the three generators (monitor365, <!-- fresh:skip -->
     PapDashboard, template): shared font loading, rasterizing, manifest;
     per-service geometry only.
-41. [FLEET, ROADMAP] `scripts/logo.py --mirror <dest>` in the template as
+39. [FLEET, ROADMAP] `scripts/logo.py --mirror <dest>` in the template as
     monitor365 has it, for projects without a `brandAssets` passthru.
-42. [FLEET, TODO] A fleet check that every service built from the template
+40. [FLEET, TODO] A fleet check that every service built from the template
     carries `logo-drift` green (a census row, not a rewrite).
-43. [FLEET, TODO] The adopter smoke idea ported to the other archetypes
+41. [FLEET, TODO] The adopter smoke idea ported to the other archetypes
     (cqrs-htmx app, go-daemon) if they share the rename shape.
-44. [FLEET, ROADMAP] Brand tokens (the two brand colors) exported beside
+42. [FLEET, ROADMAP] Brand tokens (the two brand colors) exported beside
     the SVGs for pages that want to paint with them.
 
 This session's loose ends
 
-45. [TEMPLATE, DECISION] What `passthru.brandAssets` should carry for a
-    tile that wants PNG: today three SVGs only; add the PNG icons, or leave
-    rasterizing to the consumer.
-46. [SESSION] Re-run `scripts/systemd-smoke.sh` on the template once a
+43. [SESSION] Re-run `scripts/systemd-smoke.sh` on the template once a
     session touches the units again (untouched here).
-47. [SESSION] The intermediate broken flake commit `178120c`: note it in
+44. [SESSION] The intermediate broken flake commit `178120c`: note it in
     the CHANGELOG or leave history as it is.
-48. [SESSION] Keep `~/.cache/tpl-logo/` until the owner has read this
+45. [SESSION] Keep `~/.cache/tpl-logo/` until the owner has read this
     report, then trash it.
-49. [SESSION] Re-verify the dark lockup and the `NoDashboard` favicon
-    ownership on the built binary (items 12 and 13) in one boot.
-50. [SESSION] WONT-DO candidates, listed so they are not rediscovered:
+46. [SESSION] WONT-DO candidates, listed so they are not rediscovered:
     `favicon.ico` (latest browsers only, by policy), a rename helper
     beyond README section 3, an image for every social network.
 
