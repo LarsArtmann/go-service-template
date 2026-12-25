@@ -25,6 +25,12 @@
       # The git rev the flake was evaluated at — the image's Version stamp.
       # Hoisted here because flake-parts forbids `self` as a perSystem arg.
       stamp = self.rev or self.dirtyRev or "dev";
+      # The one name the Nix outputs carry: packages.<pname>, the
+      # packages.<pname>-image package and its apps.<pname>-image-load /
+      # -image-push pair, and with them the image repository
+      # (container.registry/<pname>). Hoisted so the rename of the README's
+      # "Start" section is one edit: every reference below follows.
+      pname = "app";
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.go-nix-helpers.flakeModules.go-standard ];
@@ -134,7 +140,7 @@
                     export XDG_CONFIG_HOME=$TMPDIR/config
                     mkdir -p $XDG_CONFIG_HOME/systemd
                     ln -s ${pkgs.systemd}/example/systemd/user $XDG_CONFIG_HOME/systemd/user
-                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.app}/bin/app|" ${./systemd/app-user.service} > user.service
+                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.${pname}}/bin/app|" ${./systemd/app-user.service} > user.service
                     systemd-analyze --user verify ./user.service
                     touch $out
                   '';
@@ -228,7 +234,7 @@
                       # Parse it out of the app's PATH export so this check rides
                       # whatever skopeo the module chose — and fails loudly the day
                       # the module stops providing one.
-                      skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${self'.apps.app-image-load.program} | head -1)
+                      skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${self'.apps.${pname}-image-load.program} | head -1)
                       test -n "$skopeo_nix" || { echo "no nix-transport skopeo found in app-image-load"; exit 1; }
                       mkdir -p $out/tmp
                       export HOME=$out/tmp
@@ -239,7 +245,7 @@
                       # docker-archive destination hard-codes /var/tmp for its temp
                       # layer and ignores CONTAINERS_IMAGE_TMP.
                       export CONTAINERS_IMAGE_TMP=$out/tmp
-                      "$skopeo_nix" --insecure-policy copy nix:${self'.packages.app-image} oci:$out/layout:app:latest
+                      "$skopeo_nix" --insecure-policy copy nix:${self'.packages.${pname}-image} oci:$out/layout:${pname}:latest
                       test -s $out/layout/index.json
                       manifest_digest=$(jq -r '.manifests[0].digest' $out/layout/index.json)
                       manifest=$out/layout/blobs/sha256/''${manifest_digest#sha256:}
@@ -282,7 +288,7 @@
         };
 
       go-standard = {
-        pname = "app";
+        inherit pname;
         description = "the <name> service";
         goPkgAttr = "go_1_27";
         # The go.mod floor (1.27.4) is ABOVE nixpkgs' go_1_27 (1.27.3) — the
