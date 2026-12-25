@@ -234,7 +234,9 @@
                       # Parse it out of the app's PATH export so this check rides
                       # whatever skopeo the module chose — and fails loudly the day
                       # the module stops providing one.
-                      skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${self'.apps.${pname}-image-load.program} | head -1)
+                      skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${
+                        self'.apps."${pname}-image-load".program
+                      } | head -1)
                       test -n "$skopeo_nix" || { echo "no nix-transport skopeo found in app-image-load"; exit 1; }
                       mkdir -p $out/tmp
                       export HOME=$out/tmp
@@ -245,7 +247,9 @@
                       # docker-archive destination hard-codes /var/tmp for its temp
                       # layer and ignores CONTAINERS_IMAGE_TMP.
                       export CONTAINERS_IMAGE_TMP=$out/tmp
-                      "$skopeo_nix" --insecure-policy copy nix:${self'.packages.${pname}-image} oci:$out/layout:${pname}:latest
+                      "$skopeo_nix" --insecure-policy copy nix:${
+                        self'.packages."${pname}-image"
+                      } oci:$out/layout:${pname}:latest
                       test -s $out/layout/index.json
                       manifest_digest=$(jq -r '.manifests[0].digest' $out/layout/index.json)
                       manifest=$out/layout/blobs/sha256/''${manifest_digest#sha256:}
