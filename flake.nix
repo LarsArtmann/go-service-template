@@ -31,6 +31,11 @@
       # (container.registry/<pname>). Hoisted so the rename of the README's
       # "Start" section is one edit: every reference below follows.
       pname = "app";
+      # The binary's name, taken from its directory under cmd/: it builds
+      # bin/<command>, rides as meta.mainProgram into the image entry point
+      # (/bin/<command>) and is what `nix run` starts. Independent of pname:
+      # a package may ship a differently named binary.
+      command = "app";
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.go-nix-helpers.flakeModules.go-standard ];
@@ -259,7 +264,7 @@
                       test -s "$config"
                       jq -e --arg stamp '${stamp}' '
                         .architecture == "amd64"
-                        and .config.Entrypoint == ["/bin/app"]
+                        and .config.Entrypoint == ["/bin/${command}"]
                         and .config.Cmd == ["serve"]
                         and .config.User == "65532:65532"
                         and (.config.Env | index("SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt") != null)
@@ -294,6 +299,9 @@
       go-standard = {
         inherit pname;
         description = "the <name> service";
+        # The module names the main program after pname unless told otherwise;
+        # the command directory is the truth here (README "Start", step 4).
+        extraMeta.mainProgram = command;
         goPkgAttr = "go_1_27";
         # The go.mod floor (1.27.4) is ABOVE nixpkgs' go_1_27 (1.27.3) — the
         # recorded fleet drift. go-standard builds the exact toolchain from
@@ -305,7 +313,7 @@
         # Filled by the first `nix build` (it prints the real hash); see
         # vendorHash.nix.
         vendorHash = import ./vendorHash.nix;
-        subPackages = [ "./cmd/app" ];
+        subPackages = [ "./cmd/${command}" ];
 
         # The brand files outside the binary: a deployment that shows the
         # mark elsewhere (a dashboard tile, a docs page) reads
