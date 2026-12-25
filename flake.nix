@@ -145,7 +145,7 @@
                     export XDG_CONFIG_HOME=$TMPDIR/config
                     mkdir -p $XDG_CONFIG_HOME/systemd
                     ln -s ${pkgs.systemd}/example/systemd/user $XDG_CONFIG_HOME/systemd/user
-                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.${pname}}/bin/app|" ${./systemd/app-user.service} > user.service
+                    sed "s|^ExecStart=.*|ExecStart=${self'.packages.${pname}}/bin/${command}|" ${./systemd/app-user.service} > user.service
                     systemd-analyze --user verify ./user.service
                     touch $out
                   '';
