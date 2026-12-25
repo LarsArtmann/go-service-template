@@ -9,7 +9,7 @@ All notable changes to this project are documented in this file.
 - 2026-12-25: `scripts/adopter-smoke.sh`, the adopter smoke ROADMAP section 3
   asked for: it clones the commit into a throwaway directory and walks the
   README's "Start" section (module path, names, package name, command name,
-  brand, tidy, format, build), runs the section's three proof `grep`s, both
+  brand, tidy, format, build), runs the section's three proof `grep` calls, both
   test suites and `nix flake check`, then boots the flake-built binary for
   `scripts/probe.sh` and reads the brand from the wire. `--keep-command`
   plays the adopter who keeps the generic `app` binary, `--image` adds

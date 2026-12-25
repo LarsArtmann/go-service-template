@@ -49,7 +49,7 @@ whose stamp does not name the commit under test is not evidence.
 The rename flow is a script too. `scripts/adopter-smoke.sh` clones the
 commit into a throwaway directory, walks the README's "Start" section
 (module path, names, package name, command name, brand, tidy, format,
-build), runs its three proof `grep`s, both test suites and
+build), runs its three proof `grep` calls, both test suites and
 `nix flake check`, then boots the flake-built binary for `scripts/probe.sh`
 and reads the brand from the wire. `--keep-command` plays the adopter who
 renames the package but keeps the generic `app` binary; `--image` adds

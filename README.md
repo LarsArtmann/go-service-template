@@ -69,7 +69,7 @@ Then rename (the only mechanical step). Every place the template name lives:
    format run belongs to it: the new module path rarely sorts where the old
    one did, so the rewrite leaves the import blocks for the formatter to
    re-sort.
-7. **Prove it:** re-run the `grep`s of steps 1, 3 and 4 — each must print
+7. **Prove it:** re-run the `grep` calls of steps 1, 3 and 4 — each must print
    nothing — then `go build ./... && go test ./... -race -count=1` and
    `nix flake check`. Verified on a copy of this commit, renamed end to
    end (steps 1-6 with a fresh `Name` and a regenerated brand): zero
