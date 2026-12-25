@@ -42,11 +42,16 @@ Then rename (the only mechanical step). Every place the template name lives:
    (the generator reads that constant), so one run regenerates every icon,
    lockup and the manifest. Skipping it fails `nix flake check`
    (`logo-drift`) and `go test` (`TestBrand_CarriesTheServiceName`).
-5. `go mod tidy && go build ./...` — green by construction.
+5. `go mod tidy && nix fmt && go build ./...` — green by construction. The
+   format run belongs to it: the new module path rarely sorts where the old
+   one did, so the rewrite leaves the import blocks for the formatter to
+   re-sort.
 6. **Prove it:** re-run the `grep -rl` from step 1 — it must print nothing —
    then `go build ./... && go test ./... -race -count=1`. Verified on a copy
-   of this commit: the rewrite leaves zero old-path matches and the suite
-   passes under the new module path.
+   of this commit, renamed end to end (steps 1-5 with a fresh `Name` and a
+   regenerated brand): the rewrite leaves zero old-path matches, the suite
+   passes under the new module path, and `scripts/probe.sh` reports clean on
+   the flake-built binary.
 
 ## Install
 
