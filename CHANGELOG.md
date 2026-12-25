@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- 2026-12-25: `scripts/adopter-smoke.sh`, the adopter smoke ROADMAP section 3
+  asked for: it clones the commit into a throwaway directory and walks the
+  README's "Start" section (module path, names, package name, command name,
+  brand, tidy, format, build), runs the section's three proof `grep`s, both
+  test suites and `nix flake check`, then boots the flake-built binary for
+  `scripts/probe.sh` and reads the brand from the wire. `--keep-command`
+  plays the adopter who keeps the generic `app` binary, `--image` adds
+  `scripts/image-smoke.sh` on the clone's OCI layout. Result 2026-12-25:
+  `ADOPTER SMOKE: CLEAN` for the full rename (image smoke PASS under
+  podman on the clone's layout) and for `--keep-command`. README "Start"
+  numbers seven steps now: the package name and the command name are
+  mechanical rewrites with their own proof, each proved like the module
+  path; FEATURES carries the row.
 - 2026-12-24: the brand kit — every scaffolded service ships its whole
   face, generated from one definition and wired end to end.
   `scripts/logo.py` writes `internal/brand/assets/`: `mark.svg` (the
@@ -80,6 +93,17 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- 2026-12-25: the documented rename broke the flake, found by the dogfood
+  probe the brand kit required. Renaming `pname` failed `nix flake check`
+  with `attribute 'app' missing`: `flake.nix` named `packages.app`,
+  `apps.app-image-load` and `packages.app-image` by literal, and every
+  doc, script and workflow mention of `.#app` went stale with them; and
+  since the fleet module names the main program after `pname`, the image
+  entry point became `/bin/<new name>` for a binary still built as
+  `bin/app`. Now `pname` and `command` are two `let` bindings at the top
+  of `flake.nix` that every reference follows (`subPackages`,
+  `extraMeta.mainProgram`, the entry-point assertion, the systemd-unit
+  check, the smoke archive), and the README rewrites the mentions.
 - 2026-12-04: the `nix-image` CI job builds the packaged OCI image into its
   own `smoke-archive` link. The docs and audit-series step added on
   2026-12-03 ran a second `nix build`, which re-pointed the shared `result`
@@ -102,17 +126,14 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - 2026-12-25: the rename ritual formats after the module-path rewrite (README
-  step 5 is `go mod tidy && nix fmt && go build ./...`). Why: the dogfood
-  probe of the brand kit, a fresh clone renamed end to end, built and tested
-  green but left twelve Go files failing gofmt and gofumpt, because the new
-  module path sorts inside the import blocks where the old one did not;
-  `nix fmt` re-sorts them. Proven on that clone: `nix run .#logo` wrote the
-  brand for the new `Name`, the race suite and the events-tag suite pass
-  under the new module path, `logo-drift`, `container-structure` and
-  `docs-command-smoke` build from its flake, and `scripts/probe.sh` reports
-  clean on the flake-built binary (exact stamp, the five drain phases, the
-  brand routes). CONTRIBUTING "The workflow" now also says that a verdict
-  comes from the full gate, not from `buildflow -s <step>`.
+  step 6 is `go mod tidy && nix fmt && go build ./...`). Why: the first
+  end-to-end rename of a clone built and tested green but left twelve Go
+  files failing gofmt and gofumpt, because the new module path sorts
+  inside the import blocks where the old one did not; `nix fmt` re-sorts
+  them. CONTRIBUTING "The workflow" now also says that a verdict comes
+  from the full gate, not from `buildflow -s <step>`, and "Template
+  changes" names `scripts/adopter-smoke.sh` as the rename half of the
+  dogfood probe.
 - 2026-12-24: FEATURES corrects the `GET /` templ page to
   PARTIALLY_FUNCTIONAL, found while wiring the brand: the frame links
   `/app.css` and nothing serves it, so the page renders without the
