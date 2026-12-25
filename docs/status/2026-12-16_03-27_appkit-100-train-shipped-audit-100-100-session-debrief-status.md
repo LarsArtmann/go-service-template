@@ -209,8 +209,10 @@ worktree and branch removed, the plan's §9 execution record appended.
 7. Re-run the 0CC-style race battery with a saved full log to close the
    unexplained-FAIL question (or accept it as load noise and note that in
    the record).
-8. Add a fresh-adopter dogfood script (clone → rename → build → probe) and
-   run it once against the new surface.
+8. ~~Add a fresh-adopter dogfood script (clone → rename → build → probe) and
+   run it once against the new surface.~~ done 2026-12-25 at `9de9ba1`:
+   `scripts/adopter-smoke.sh` (added at `d99649e`), both modes CLEAN; the
+   evidence is in the report `2026-12-25_18-00_brand-kit-shipped-rename-flow-repaired-adopter-smoke-clean-self-review-status.md`.
 9. Consider a `-tags events` probe variant so the tagged binary gets the same
    endpoint matrix proof.
 10. Update the dashboard's "Already excellent" card for the registry seam and
