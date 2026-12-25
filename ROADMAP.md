@@ -59,13 +59,12 @@ problem.
 
 Raw ideas:
 
-- A `rename` helper (script or `go run` tool) that rewrites module path,
-  `Name`/`Short`, `pname`, ldflags, systemd `ExecStart`, and README title in
-  one pass, then proves it with a `grep` that must come back empty.
+- A `rename` helper (script or `go run` tool) that folds the remaining hand
+  edits (`Name`/`Short`, the `<name>` placeholders) into the mechanical
+  rewrites the README "Start" section already proves, so one pass renames a
+  clone.
 - Hermetic dependency sourcing: prepared-source (`deps`) instead of the
   committed `vendorHash.nix`, if the module's story matures.
-- An adopter smoke script: clone → rename → build → boot → probe, runnable by
-  the owner before tagging a template change.
 - Archetype routing signposts: a "which starting point?" box (service on the
   preset spine vs cqrs-htmx web app vs go-daemon socket daemon) plus one
   adopter pointer per correctly-absent library, so a team clones the right
