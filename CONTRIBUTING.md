@@ -18,6 +18,13 @@ the owner's sessions and from appkit train adopters reporting friction.
    It wraps build, race tests, golangci-lint, the Nix build (including the
    OCI image), treefmt, and the docs gates. Green is the merge bar.
 
+   Read verdicts from this full run, never from a single step. On a clean
+   tree `buildflow -s <step>` scans nothing and reports no findings, and its
+   `--fix` can come back from the result cache without writing: force a fix
+   with `--no-result-cache-for <step>` (observed 2026-12-24 with
+   `ruff-format`, which left `scripts/logo.py` unformatted until forced).
+   ruff, mypy, bandit and govulncheck run in the full pipeline only.
+
 ## Template changes
 
 A change that touches the scaffold (preset pins, CLI wiring, flake posture)

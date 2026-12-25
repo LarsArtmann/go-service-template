@@ -101,6 +101,18 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- 2026-12-25: the rename ritual formats after the module-path rewrite (README
+  step 5 is `go mod tidy && nix fmt && go build ./...`). Why: the dogfood
+  probe of the brand kit, a fresh clone renamed end to end, built and tested
+  green but left twelve Go files failing gofmt and gofumpt, because the new
+  module path sorts inside the import blocks where the old one did not;
+  `nix fmt` re-sorts them. Proven on that clone: `nix run .#logo` wrote the
+  brand for the new `Name`, the race suite and the events-tag suite pass
+  under the new module path, `logo-drift`, `container-structure` and
+  `docs-command-smoke` build from its flake, and `scripts/probe.sh` reports
+  clean on the flake-built binary (exact stamp, the five drain phases, the
+  brand routes). CONTRIBUTING "The workflow" now also says that a verdict
+  comes from the full gate, not from `buildflow -s <step>`.
 - 2026-12-24: FEATURES corrects the `GET /` templ page to
   PARTIALLY_FUNCTIONAL, found while wiring the brand: the frame links
   `/app.css` and nothing serves it, so the page renders without the
