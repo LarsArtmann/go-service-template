@@ -6,6 +6,8 @@
 # format, build), runs the section's proofs, then boots the flake-built
 # binary. Run it after any scaffold change, beside scripts/probe.sh —
 # the rename is the one flow a change can break without touching a test.
+# It only ever renames a clone of the archetype: README "Start" rewrites its
+# patterns too, so in a renamed adopter it refuses (delete it there).
 #
 # Usage:
 #   scripts/adopter-smoke.sh [workdir] [service-name] [--keep-command] [--image]
@@ -73,6 +75,12 @@ grep_is_empty() { # label, extended-regex
 }
 
 heading "clone $REPO_ROOT -> $WORKDIR/$NAME"
+# The prefix stops short of the full module path on purpose: README "Start"
+# step 1 rewrites the full path in every file, this script included.
+grep -q '^module github.com/example/go-' "$REPO_ROOT/go.mod" || {
+	bad "$REPO_ROOT is not the archetype (its module path is already renamed): this smoke renames a clone of the archetype; delete the script here"
+	exit 1
+}
 mkdir -p "$WORKDIR"
 [ -e "$WORKDIR/$NAME" ] && {
 	bad "$WORKDIR/$NAME exists; remove it first"
@@ -104,7 +112,10 @@ if [ "$KEEP_COMMAND" -eq 1 ]; then
 	echo "/$NAME" >>.gitignore
 	ok "kept cmd/app; added /$NAME to .gitignore"
 else
-	git mv "cmd/app" "cmd/$NAME"
+	git mv "cmd/app" "cmd/$NAME" || {
+		bad "git mv cmd/app failed"
+		exit 1
+	}
 	perl -pi -e 's|^(\s*command = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
 	# shellcheck disable=SC2016  # ${1} is perl's capture group, not a shell variable
 	rewrite '(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b|^/app$' 's{(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b}{${1}'"$NAME"'}g; s{^/app$}{/'"$NAME"'}'
