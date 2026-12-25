@@ -9,8 +9,8 @@
 > demands a dogfood probe (a clone renamed per the README) for every scaffold
 > change, and that probe found the documented rename broken. HEAD at report
 > time: `go-service-template` `9de9ba1`, `PapDashboard` `89a1a4e`,
-> `SystemNix` `f221da3df` (63 commits ahead of its origin; the last two
-> heads carry other sessions' work too).
+> `SystemNix` `f221da3df` (63 commits ahead of its origin; that head
+> carries other sessions' work too).
 >
 > VERIFIED in this session, each by a command run in it (logs under
 > `~/.cache/tpl-logo/`):
@@ -25,7 +25,7 @@
 >   `<rev>-dirty` stamp, the brand read from the wire (title, lockup, head
 >   links, manifest name, SVG type, five drain phase lines).
 > - The clone's OCI image under rootless podman: `scripts/image-smoke.sh`
->   PASS on the clone's layout (`image-wobble.log`: image
+>   PASS on the clone's layout (`dogfood/image-smoke-wobble.log`: image
 >   `localhost/wobble:latest`, entry point `/bin/wobble`, every endpoint
 >   and brand file 200, the stamp, the drain phases).
 > - The archetype's own image at `6787b84`: `scripts/image-smoke.sh` PASS
@@ -54,7 +54,7 @@
 >   with exit 1 and creates no work directory (`guard-probe.log`).
 > - `PapDashboard`: `go build ./...`, `go vet` and `go test -race -tags
 >   fts5 -count=1` over `internal/brand`, `internal/middleware`,
->   `internal/templates`, `cmd/server`: ok (2026-12-25 05:2x). Earlier in
+>   `internal/templates`, `cmd/server`: ok (2026-12-25). Earlier in
 >   the session: the full suite with the same flags green except the
 >   pre-existing `TestIdempotencyClaimContractSuite`, reproduced at
 >   `858b916`; `scripts/smoke.sh` exit 0; `golangci-lint` without a finding
@@ -80,7 +80,7 @@
 >   'ssh://git@github.com/LarsArtmann/ai-meter'`).
 > - `scripts/adopter-smoke.sh` is not run by any CI. Its committed version
 >   passed only from `9de9ba1`; the version committed at `a0b30da` failed
->   its own placeholder check for about 100 minutes (section d).
+>   its own placeholder check for 11 minutes (section d).
 > - Visual quality of the generated marks: spot checks of rendered PNGs for
 >   the names `app`, `PapDashboard` and `Wobble` only; no review at 16 px,
 >   no review by a designer.
@@ -144,9 +144,9 @@ Honest list, all mine unless marked:
 
 | # | What happened                                                                                                                                           | Cost / state now                                                                 |
 | - | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| 1 | The first flake hoist was syntactically broken (`${pname}-image-load` parses as subtraction in Nix); the daemon committed it (`178120c`) before I fixed it | A non-evaluating flake sits in history; CI never ran on it (it ran on the fix) |
-| 2 | `scripts/adopter-smoke.sh` went through five full reruns: an edit aimed at a directory before it was renamed, a lost closing quote in `Name = "Wobble`, `grep` without `-E` (the alternations never matched), a guessed page title, and a placeholder check that matched the script's own `<name>` literals | The last one was committed (`a0b30da`) and failed on its own clone for about 100 minutes until `9de9ba1` |
-| 3 | README, FEATURES and CHANGELOG said "ADOPTER SMOKE: CLEAN" while the committed script failed (true for the development copy, same commands, false for the committed one) | True again since `9de9ba1`; the window existed                                 |
+| 1 | The first flake hoist was syntactically broken (`${pname}-image-load` parses as subtraction in Nix); the daemon committed it (`178120c`, 05:23) before I fixed it (`f7a1ed6`, 05:27) | A flake that does not evaluate sits in history; CI never ran on it (it ran on the fix); the window was four minutes |
+| 2 | `scripts/adopter-smoke.sh` went through six full runs, three lost to its own bugs: an edit aimed at a directory before it was renamed, a lost closing quote in `Name = "Wobble`, `grep` without `-E` (the alternations never matched), a guessed page title, the dirty-clone stamp passed to nobody, and a placeholder check that matched the script's own `<name>` literals | The last one was committed at 07:04 (`a0b30da`) and failed on its own clone until the fix at 07:15 (`9de9ba1`) |
+| 3 | README, FEATURES and CHANGELOG said "ADOPTER SMOKE: CLEAN" while the committed script failed (true for the development copy, same commands, false for the committed one) | True again since `9de9ba1` (07:15); the window was 11 minutes |
 | 4 | I renamed `ExecStart` to a binary that does not exist in the first clone, my own deviation from the README, and chased the image entry point for a while | About 20 minutes                                                               |
 | 5 | A pointless `rm -rf /dev/null` prefix in one command; the guard blocked it, nothing was deleted                                                     | None, but it was careless                                                      |
 | 6 | Heavy jobs overlapped (two BuildFlow gates, nix builds, the machine at load 35 to 100): the clone gate and two template gates failed on timeouts and were rerun | About 30 minutes; three reruns                                                  |
@@ -372,8 +372,9 @@ Fleet and upstream
 
 This session's loose ends
 
-45. [SESSION] Annotate the two 2026-12-16 report items this session
-    resolved, if any (none claimed here).
+45. [TEMPLATE, DECISION] What `passthru.brandAssets` should carry for a
+    tile that wants PNG: today three SVGs only; add the PNG icons, or leave
+    rasterizing to the consumer.
 46. [SESSION] Re-run `scripts/systemd-smoke.sh` on the template once a
     session touches the units again (untouched here).
 47. [SESSION] The intermediate broken flake commit `178120c`: note it in
