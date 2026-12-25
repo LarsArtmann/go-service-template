@@ -61,7 +61,10 @@ suite() { # label, go test args...
 	shift
 	local out
 	out=$(go test "$@" 2>&1 | rg -v 'no test files' | rg -v '^ok ' || true)
-	if [ -n "$out" ]; then bad "$label"; printf '%s\n' "$out" | head -20; else ok "$label passes"; fi
+	if [ -n "$out" ]; then
+		bad "$label"
+		printf '%s\n' "$out" | head -20
+	else ok "$label passes"; fi
 }
 grep_is_empty() { # label, extended-regex
 	local left
@@ -123,7 +126,10 @@ if [ -z "$left" ]; then ok "gofmt: nothing to reformat"; else bad "gofmt lists: 
 go vet ./... || bad "go vet failed"
 suite "race suite under the new module path" ./... -race -count=1
 suite "events-tag suite" -tags events ./... -race -count=1
-if nix flake check >"$WORKDIR/flake-check-$NAME.log" 2>&1; then ok "nix flake check passes"; else bad "nix flake check (log: $WORKDIR/flake-check-$NAME.log)"; tail -15 "$WORKDIR/flake-check-$NAME.log"; fi
+if nix flake check >"$WORKDIR/flake-check-$NAME.log" 2>&1; then ok "nix flake check passes"; else
+	bad "nix flake check (log: $WORKDIR/flake-check-$NAME.log)"
+	tail -15 "$WORKDIR/flake-check-$NAME.log"
+fi
 
 heading "probe: flake-built binary"
 REV=$(git rev-parse HEAD)
