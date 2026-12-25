@@ -82,7 +82,7 @@ git clone --quiet "$REPO_ROOT" "$WORKDIR/$NAME" || {
 	bad "git clone failed"
 	exit 1
 }
-cd "$WORKDIR/$NAME"
+cd "$WORKDIR/$NAME" || exit 1
 
 heading "step 1: module path"
 rewrite "$OLD_MODULE" "s|$OLD_MODULE|$NEW_MODULE|g"
@@ -96,6 +96,7 @@ if rg -n '<name>' --glob '!*.md' --glob '!scripts/ci-nix-out-links.py' .; then b
 
 heading "step 3: package name"
 perl -pi -e 's|^(\s*pname = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
+# shellcheck disable=SC2016  # ${1} is perl's capture group, not a shell variable
 rewrite '\.#app\b|packages\.app\b|apps\.app\b' 's{(\.#|packages\.|apps\.)app\b}{${1}'"$NAME"'}g'
 
 heading "step 4: command name"
@@ -105,6 +106,7 @@ if [ "$KEEP_COMMAND" -eq 1 ]; then
 else
 	git mv "cmd/app" "cmd/$NAME"
 	perl -pi -e 's|^(\s*command = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
+	# shellcheck disable=SC2016  # ${1} is perl's capture group, not a shell variable
 	rewrite '(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b|^/app$' 's{(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b}{${1}'"$NAME"'}g; s{^/app$}{/'"$NAME"'}'
 fi
 
