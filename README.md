@@ -78,7 +78,8 @@ Then rename (the only mechanical step). Every place the template name lives:
    reports clean on the flake-built binary (exact stamp, the five drain
    phases, the brand routes), and the OCI image boots with the new entry
    point. `scripts/adopter-smoke.sh` replays the whole section on a
-   throwaway clone.
+   throwaway clone; the rewrites above also hit that script, the
+   archetype's own tool, so delete it once renamed.
 
 ## Install
 
