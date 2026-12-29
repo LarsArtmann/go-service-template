@@ -55,9 +55,7 @@ templ dashboard(snap *stars.Snapshot, sweepErr error, authenticated bool) {
 // sweptLine is the page subtitle: whose fleet, when it was swept, and the
 // refresh affordance beside it.
 templ sweptLine(snap *stars.Snapshot) {
-	GitHub stars across { string(snap.Owner) }'s public repositories, swept
-	@display.RelativeTime(display.RelativeTimeProps{Time: snap.FetchedAt, AutoRefresh: false})
-	· <a href="/?refresh=1">sweep again</a>
+	GitHub stars across { string(snap.Owner) }'s public repositories, swept @display.RelativeTime(display.RelativeTimeProps{Time: snap.FetchedAt, AutoRefresh: false}) · <a href="/?refresh=1">sweep again</a>
 }
 
 // statCards is the summary row: events, unique stargazers, repositories,
