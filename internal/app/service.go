@@ -25,6 +25,14 @@ const (
 	Short = "the stargazer-log service (scaffolded from go-service-template)"
 )
 
+// The Config defaults, kept beside the struct tags they mirror: a Config
+// built by hand (as the tests do) carries empty strings, and newStars
+// falls back to these.
+const (
+	defaultGitHubOwner = "LarsArtmann"
+	defaultStarsTTL    = "10m"
+)
+
 // unstamped is what Version holds when a build carried no -X stamp. The
 // flake's ldflags fall back to the same value, so it doubles as the
 // "nothing was stamped" signal for BuildVersion.
@@ -191,10 +199,17 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 }
 
 // newStars builds the sweep service: the owner's public repositories behind
-// the configured TTL. An invalid TTL is a Rejection, the same classified
-// failure shape a bad APP_LOG_LEVEL gets before the listener binds.
+// the configured TTL. The zero-value fields fall back to the tag defaults,
+// so a hand-built Config behaves like one Load resolved; an explicitly
+// invalid TTL is a Rejection, the same classified failure shape a bad
+// APP_LOG_LEVEL gets before the listener binds.
 func newStars(cfg *Config) (*stars.Service, error) {
-	ttl, err := time.ParseDuration(cfg.StarsTTL)
+	raw := cfg.StarsTTL
+	if raw == "" {
+		raw = defaultStarsTTL
+	}
+
+	ttl, err := time.ParseDuration(raw)
 	if err != nil {
 		return nil, errorfamily.NewRejection(
 			"stars.ttl_invalid",
@@ -209,7 +224,12 @@ func newStars(cfg *Config) (*stars.Service, error) {
 		)
 	}
 
-	fetcher, err := stars.NewFetcher(cfg.GitHubOwner)
+	owner := cfg.GitHubOwner
+	if owner == "" {
+		owner = defaultGitHubOwner
+	}
+
+	fetcher, err := stars.NewFetcher(owner)
 	if err != nil {
 		return nil, fmt.Errorf("build github fetcher: %w", err)
 	}
