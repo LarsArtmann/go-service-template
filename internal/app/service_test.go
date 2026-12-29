@@ -103,7 +103,7 @@ func TestNewService_ReportsOneStampOnEverySurface(t *testing.T) {
 			pinPresetLegs(t)
 			setStamps(t, tt.stamped, tt.toolchain)
 
-			svc, err := newService(&Config{Addr: ":8080", LogLevel: "info"})
+			svc, err := newService(&Config{Addr: ":8080", LogLevel: "info"}, withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}))
 			if err != nil {
 				t.Fatalf("newService() error = %v", err)
 			}
