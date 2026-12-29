@@ -60,11 +60,11 @@ Rules for this table:
 
 ## Wiring order
 
-1. Scaffold from go-service-template (clone, module path, names, pname/command, `nix run .#logo`) — done 2026-12-28.
-2. `go get` ★ go-github-kit v0.3.3 (+ google/go-github/v69 v69.2.0 transitively) and keep this file's rows in step.
-3. `internal/stars`: domain types (Star, Snapshot, RepoSummary), the kit-backed fetcher, the TTL snapshot service.
-4. views: the dashboard page inside the existing shell (templ; display components from templ-components).
-5. api: `GET /api/stars` via httpx conditional handler.
+1. Scaffold from go-service-template: clone, module path, names, pname/command, `nix run .#logo` — done 2026-12-28. This wires ★ go-appkit (the preset spine), ★ cmdguard, ★ appshell, ★ templ-components, ★ httputil, ★ go-error-family, and ★ go-appkit/realtime (★ go-sse), each with its row above.
+2. `go get` ★ go-github-kit v0.3.3 (+ google/go-github/v69 v69.2.0 transitively, golang.org/x/sync for the bounded sweep) and keep this file's rows in step.
+3. `internal/stars`: domain types (Star, Snapshot, RepoSummary), the go-github-kit-backed fetcher, the TTL snapshot service behind the exported Provider seam.
+4. views: the dashboard page inside the appshell shell (templ; display components from templ-components), loaded via the `appshell` skill's path.
+5. api: `GET /api/stars` and `POST /api/sweeps` via httpx conditional/bind handlers.
 6. buildflow `--build-mode dev` gate + `nix flake check` + probe.
 7. Register the project with `meta` (tags matching the profile).
 
