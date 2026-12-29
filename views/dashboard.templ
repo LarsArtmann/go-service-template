@@ -12,10 +12,10 @@ import (
 // dashboard is the one page: the fleet's census as stat tiles, the newest
 // star events, and the per-repository rollup. It is a fragment; the shell's
 // frame supplies the document.
-templ dashboard(snap *stars.Snapshot, sweepErr error, authenticated bool) {
+templ dashboard(snap *stars.Snapshot, sweepErr error, authenticated bool, version string) {
 	@display.PageHeader(display.PageHeaderProps{
 		Title:             "Star history",
-		SubtitleComponent: sweptLine(snap),
+		SubtitleComponent: sweptLine(snap, version),
 	})
 	if !authenticated {
 		@feedback.Alert(feedback.AlertProps{
@@ -54,8 +54,8 @@ templ dashboard(snap *stars.Snapshot, sweepErr error, authenticated bool) {
 
 // sweptLine is the page subtitle: whose fleet, when it was swept, and the
 // refresh affordance beside it.
-templ sweptLine(snap *stars.Snapshot) {
-	GitHub stars across { string(snap.Owner) }'s public repositories, swept @display.RelativeTime(display.RelativeTimeProps{Time: snap.FetchedAt, AutoRefresh: false}) · <a href="/?refresh=1">sweep again</a>
+templ sweptLine(snap *stars.Snapshot, version string) {
+	GitHub stars across { string(snap.Owner) }'s public repositories, version { version } · swept @display.RelativeTime(display.RelativeTimeProps{Time: snap.FetchedAt, AutoRefresh: false}) · <a href="/?refresh=1">sweep again</a>
 }
 
 // statCards is the summary row: events, unique stargazers, repositories,
@@ -166,7 +166,7 @@ templ repoRows(snap *stars.Snapshot) {
 
 // sweepFailed is what renders when no sweep has ever succeeded: the cause,
 // and the fix, on one card.
-templ sweepFailed(cause error) {
+templ sweepFailed(cause error, version string) {
 	@display.PageHeader(display.PageHeaderProps{
 		Title:    "Star history",
 		Subtitle: "GitHub stars across the fleet's public repositories",

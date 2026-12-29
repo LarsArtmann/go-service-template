@@ -17,7 +17,7 @@ const recentStars = 100
 // renderDashboard builds the page's content: a forced sweep when the
 // request asks for one (?refresh=1), then the census beside a sweep
 // failure, or the sweep-failure card when nothing was ever swept.
-func renderDashboard(r *http.Request, census StarsProvider) (templ.Component, error) {
+func renderDashboard(r *http.Request, census StarsProvider, version string) (templ.Component, error) {
 	if r.URL.Query().Has("refresh") {
 		_, _ = census.Refresh(r.Context())
 	}
@@ -29,10 +29,10 @@ func renderDashboard(r *http.Request, census StarsProvider) (templ.Component, er
 			cause = errors.New("the sweep returned no data")
 		}
 
-		return sweepFailed(cause), nil
+		return sweepFailed(cause, version), nil
 	}
 
-	return dashboard(snap, err, census.Authenticated()), nil
+	return dashboard(snap, err, census.Authenticated(), version), nil
 }
 
 // sweepFix builds the sweep-failure message: what failed, and the one fix

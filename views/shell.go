@@ -44,7 +44,7 @@ func NewShell(name, version string, census StarsProvider) (*appshell.Shell, erro
 		Title:   "Dashboard",
 		Nav:     &appshell.NavEntry{}, //nolint:exhaustruct_v5 // an empty row lists the page under its own title
 		Render: func(_ http.ResponseWriter, r *http.Request) (templ.Component, error) {
-			return renderDashboard(r, census)
+			return renderDashboard(r, census, version)
 		},
 	}
 
