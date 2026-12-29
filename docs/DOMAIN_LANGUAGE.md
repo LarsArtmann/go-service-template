@@ -7,18 +7,18 @@
 
 ## Core terms
 
-| Term           | Definition                                                                                                                                                     | Where used (code or doc)                               |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Fleet          | The owner's public GitHub repositories, forks excluded: a fork's stars praise the upstream, not this owner                                                       | `internal/stars/fetch.go` (`repositories`)             |
-| Census         | One fleet-wide star snapshot: the owner's public repositories plus every timestamped star event on them (`stars.Snapshot`)                                        | `internal/stars/stars.go`                              |
-| Sweep          | One fetch of a fresh census from the GitHub API: repositories first, then each starred repository's stargazers, bounded-concurrent                                | `internal/stars/fetch.go` (`Fetcher.Fetch`)            |
-| Star (event)   | One stargazer event: who starred which repository, and when; a star GitHub recorded without a timestamp never becomes one                                        | `internal/stars/stars.go` (`stars.Star`)               |
-| Stargazer      | A GitHub account with at least one star in the census                                                                                                            | `internal/stars/stars.go` (`Snapshot.Stargazers`)      |
-| Rollup         | One repository's census-side summary: GitHub's own star count beside the event rollup (events, stargazers, latest)                                               | `internal/stars/stars.go` (`RepoSummary`, `Summaries`) |
-| TTL            | How long a served census stays fresh; the next page render past it re-sweeps, concurrent readers coalesce into one sweep                                         | `internal/stars/service.go` (`Service`, `fresh`)       |
-| Refresh budget | The wall-clock cap on one sweep, so a dashboard request cannot hang on the rate-limit window reset; a capped sweep serves the last good census beside the error   | `internal/stars/service.go` (`refreshBudget`)          |
-| Sweep again    | The forced refresh: `?refresh=1` on the page, `POST /api/sweeps` on the API; sweeps regardless of the TTL                                                         | `views/dashboard.go` (`renderDashboard`), `internal/api` |
-| Token hint     | The dashboard's warning that the sweep runs unauthenticated (60 requests/hour) and what setting `GITHUB_TOKEN` fixes                                             | `views/dashboard.templ` (`dashboard`)                  |
+| Term           | Definition                                                                                                                                                      | Where used (code or doc)                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Fleet          | The owner's public GitHub repositories, forks excluded: a fork's stars praise the upstream, not this owner                                                      | `internal/stars/fetch.go` (`repositories`)               |
+| Census         | One fleet-wide star snapshot: the owner's public repositories plus every timestamped star event on them (`stars.Snapshot`)                                      | `internal/stars/stars.go`                                |
+| Sweep          | One fetch of a fresh census from the GitHub API: repositories first, then each starred repository's stargazers, bounded-concurrent                              | `internal/stars/fetch.go` (`Fetcher.Fetch`)              |
+| Star (event)   | One stargazer event: who starred which repository, and when; a star GitHub recorded without a timestamp never becomes one                                       | `internal/stars/stars.go` (`stars.Star`)                 |
+| Stargazer      | A GitHub account with at least one star in the census                                                                                                           | `internal/stars/stars.go` (`Snapshot.Stargazers`)        |
+| Rollup         | One repository's census-side summary: GitHub's own star count beside the event rollup (events, stargazers, latest)                                              | `internal/stars/stars.go` (`RepoSummary`, `Summaries`)   |
+| TTL            | How long a served census stays fresh; the next page render past it re-sweeps, concurrent readers coalesce into one sweep                                        | `internal/stars/service.go` (`Service`, `fresh`)         |
+| Refresh budget | The wall-clock cap on one sweep, so a dashboard request cannot hang on the rate-limit window reset; a capped sweep serves the last good census beside the error | `internal/stars/service.go` (`refreshBudget`)            |
+| Sweep again    | The forced refresh: `?refresh=1` on the page, `POST /api/sweeps` on the API; sweeps regardless of the TTL                                                       | `views/dashboard.go` (`renderDashboard`), `internal/api` |
+| Token hint     | The dashboard's warning that the sweep runs unauthenticated (60 requests/hour) and what setting `GITHUB_TOKEN` fixes                                            | `views/dashboard.templ` (`dashboard`)                    |
 
 ## Invariants
 
