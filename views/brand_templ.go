@@ -6,10 +6,11 @@ package views
 
 //lint:file-ignore SA4006 This context is only used if a nested component is present.
 
-import "github.com/a-h/templ"
-import templruntime "github.com/a-h/templ/runtime"
-
-import "github.com/LarsArtmann/stargazer-log/internal/brand"
+import (
+	"github.com/LarsArtmann/stargazer-log/internal/brand"
+	"github.com/a-h/templ"
+	templruntime "github.com/a-h/templ/runtime"
+)
 
 // brandLockup is the shell's brand slot: the mark beside the service's
 // name, linking home. The sidebar wraps it in a flex row and the mobile
