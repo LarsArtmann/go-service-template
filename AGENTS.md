@@ -35,7 +35,7 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 buildflow --build-mode dev      # the gate: build, race tests, golangci-lint, nix, treefmt, docs-gates
 go test ./... -race -count=1    # the suite alone
 go tool templ generate          # after editing views/*.templ — generated files are committed
-nix build .#app                 # flake-built binary (vendorHash.nix is maintained; never paste hashes)
+nix build .#stargazer-log       # flake-built binary (vendorHash.nix is maintained; never paste hashes)
 nix run .#logo                  # regenerate brand assets after changing app.Name; logo-drift gates drift
 scripts/probe.sh result/bin/stargazer-log      # endpoint matrix + drain phases on the flake-built binary
 ```
