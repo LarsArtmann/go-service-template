@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/LarsArtmann/go-github-kit"
+	githubkit "github.com/LarsArtmann/go-github-kit"
 	gh "github.com/google/go-github/v69/github"
 	"golang.org/x/sync/errgroup"
 )

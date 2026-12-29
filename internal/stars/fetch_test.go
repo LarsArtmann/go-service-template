@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/LarsArtmann/go-github-kit"
+	githubkit "github.com/LarsArtmann/go-github-kit"
 )
 
 // testNow is the pinned instant every fetch test stamps its snapshots with.

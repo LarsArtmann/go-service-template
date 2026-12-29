@@ -49,12 +49,12 @@ type Snapshot struct {
 // count beside the census's event rollup — who starred it, how many
 // timestamped events it collected, and when the latest landed.
 type RepoSummary struct {
-	Repo       RepoName
-	URL        string
+	Repo        RepoName
+	URL         string
 	GitHubCount int
-	Count      int
-	Stargazers []Login
-	Latest     time.Time
+	Count       int
+	Stargazers  []Login
+	Latest      time.Time
 }
 
 // StarCount is the number of timestamped star events in the census.
