@@ -30,3 +30,10 @@ First working release: the fleet-wide star dashboard.
   preset (fleet default), appshell + templ-components, go-github-kit v0.3.3
   over google/go-github/v69, deliberately-excluded rows for CQRS,
   persistence, and charting.
+- The template-era docs corpus (status reports, drafts, planning scratch)
+  was removed with the scaffold: it is the archetype repo's own history,
+  and a renamed adopter starts a clean corpus (docs-gates freshness,
+  cadence, and annotate all green over the clean corpus).
+- `scripts/probe.sh` clean against the flake-built binary: the endpoint
+  matrix, brand routes, drain phases, bind-failure classification, and the
+  in-flight drain wait all pass (`nix flake check` all-green besides).
