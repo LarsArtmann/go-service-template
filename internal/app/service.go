@@ -122,12 +122,26 @@ func Serve(ctx context.Context, cfg *Config) error {
 	return svc.Run(ctx) //nolint:wrapcheck // top-level composition root returns the lifecycle error as-is
 }
 
-// presetOption adjusts the preset Config inside newService, after the
-// service's own settings were mapped and before the service is built.
-// Serve passes none, so the legs stay env-driven; tests and the tagged event
-// wiring use it to pin a leg, a timeout or a hook through the same root an
-// adopter runs. A nil option is skipped.
-type presetOption func(*appkitpreset.Config)
+// serviceOption adjusts what newService assembles: the preset legs through
+// the preset config, and the sweep provider through the overrides. Serve
+// passes the events wiring; tests pin a leg, a timeout or a hook, or hand
+// a fixture census, through the same root an adopter runs. A nil option is
+// skipped.
+type serviceOption func(*appkitpreset.Config, *serviceOverrides)
+
+// serviceOverrides is the option target beyond the preset config: the sweep
+// provider a test can replace. nil means "build the real one from cfg".
+type serviceOverrides struct {
+	census stars.Provider
+}
+
+// withCensus hands newService a sweep provider, so tests drive the whole
+// composition root without touching GitHub.
+func withCensus(census stars.Provider) serviceOption {
+	return func(_ *appkitpreset.Config, overrides *serviceOverrides) {
+		overrides.census = census
+	}
+}
 
 // metricsConfig maps the credentials pair onto the preset's metrics
 // passthrough. Both keys empty keeps /metrics unmounted. Exactly one set is
@@ -155,15 +169,10 @@ func metricsConfig(cfg *Config) (*appkit.MetricsConfig, error) {
 // newService assembles the service without starting it: the preset spine,
 // the JSON routes, and the browser UI, all carrying the same BuildVersion.
 // Nothing binds a port until Run, so tests can drive svc.Mux directly.
-func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
+func newService(cfg *Config, opts ...serviceOption) (*appkit.Service, error) {
 	version := BuildVersion()
 
 	metrics, err := metricsConfig(cfg)
-	if err != nil {
-		return nil, err
-	}
-
-	sweeps, err := newStars(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -176,9 +185,10 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		Metrics:   metrics,
 	}
 
+	overrides := serviceOverrides{}
 	for _, opt := range opts {
 		if opt != nil {
-			opt(&presetCfg)
+			opt(&presetCfg, &overrides)
 		}
 	}
 
@@ -187,13 +197,25 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		return nil, fmt.Errorf("build service: %w", err)
 	}
 
-	if err := api.Register(svc, api.Deps{Version: version, Stars: sweeps}); err != nil {
+	census := overrides.census
+	if census == nil {
+		sweeps, buildErr := newStars(cfg)
+		if buildErr != nil {
+			_ = svc.Close()
+
+			return nil, buildErr
+		}
+
+		census = sweeps
+	}
+
+	if err := api.Register(svc, api.Deps{Version: version, Stars: census}); err != nil {
 		_ = svc.Close()
 
 		return nil, fmt.Errorf("register routes: %w", err)
 	}
 
-	views.Mount(svc, Name, version, sweeps)
+	views.Mount(svc, Name, version, census)
 
 	return svc, nil
 }

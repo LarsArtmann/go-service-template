@@ -19,6 +19,17 @@ type sweeper interface {
 	Authenticated() bool
 }
 
+// Provider is what a census consumer needs: the latest snapshot beside a
+// sweep error, the forced refresh, and whether the sweep carries a token.
+// *Service is the production implementation; tests hand fixtures.
+type Provider interface {
+	Snapshot(ctx context.Context) (*Snapshot, error)
+	Refresh(ctx context.Context) (*Snapshot, error)
+	Authenticated() bool
+}
+
+var _ Provider = (*Service)(nil)
+
 // Service owns the latest Snapshot and refreshes it behind its TTL. It is
 // safe for concurrent use: concurrent readers coalesce into one refresh,
 // because the refresh holds the lock and later readers find fresh data.

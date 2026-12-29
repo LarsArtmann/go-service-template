@@ -25,7 +25,7 @@ type eventConfig struct {
 // service is fully down, last thing before exit). The returned release is
 // the early-failure safety net: when newService fails after the event
 // service was opened, it closes what the hooks would have closed.
-func wireEvents(ctx context.Context) (presetOption, func(context.Context) error, error) {
+func wireEvents(ctx context.Context) (serviceOption, func(context.Context) error, error) {
 	eventCfg, err := config.Load[eventConfig]()
 	if err != nil {
 		return nil, nil, fmt.Errorf("load event config: %w", err)
@@ -36,7 +36,7 @@ func wireEvents(ctx context.Context) (presetOption, func(context.Context) error,
 		return nil, nil, fmt.Errorf("open event service: %w", err)
 	}
 
-	configure := func(preset *appkitpreset.Config) {
+	configure := func(preset *appkitpreset.Config, _ *serviceOverrides) {
 		preset.StartHooks = append(preset.StartHooks, func(hookCtx context.Context) error {
 			return eventService.StartProjections(hookCtx)
 		})
