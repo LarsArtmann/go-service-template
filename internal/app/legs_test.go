@@ -22,8 +22,8 @@ import (
 // grammar cannot carry: APPKIT_SECURITY=strict without Config.Security
 // origins is exactly the gap preset v0.1.2 turned into a fail-fast
 // Rejection (go-appkit #84).
-func strictSecurity() presetOption {
-	return func(preset *appkitpreset.Config) {
+func strictSecurity() serviceOption {
+	return func(preset *appkitpreset.Config, _ *serviceOverrides) {
 		preset.Security = &appkitpreset.SecurityConfig{
 			Enabled: true,
 			Profile: appkitpreset.SecurityStrict,
@@ -138,7 +138,7 @@ func TestLeg_OTelEmitsAServerSpanPerRequest(t *testing.T) {
 	var spans strings.Builder
 
 	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"},
-		func(preset *appkitpreset.Config) {
+		func(preset *appkitpreset.Config, _ *serviceOverrides) {
 			preset.OTEL = &appkitpreset.OTELConfig{
 				Enabled:     true,
 				ServiceName: "chain-test",

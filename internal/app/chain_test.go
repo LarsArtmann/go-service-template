@@ -16,10 +16,10 @@ import (
 // serveChain boots the composition root the way a client meets it: a real
 // listener through the preset's middleware chain, with the production drain
 // delay neutralized so a test's cleanup does not wait five seconds.
-func serveChain(t *testing.T, cfg *Config, opts ...presetOption) *testkit.TestServer {
+func serveChain(t *testing.T, cfg *Config, opts ...serviceOption) *testkit.TestServer {
 	t.Helper()
 
-	pinned := append([]presetOption{func(preset *appkitpreset.Config) {
+	pinned := append([]serviceOption{func(preset *appkitpreset.Config, _ *serviceOverrides) {
 		preset.Timeouts.DrainDelay = appkit.NoDrainDelay
 	}}, opts...)
 

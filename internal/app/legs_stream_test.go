@@ -26,7 +26,7 @@ func TestLeg_RealtimeStreamsAnEventUnderNoWriteTimeout(t *testing.T) {
 	var hub *realtime.Hub
 
 	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"},
-		func(preset *appkitpreset.Config) {
+		func(preset *appkitpreset.Config, _ *serviceOverrides) {
 			preset.Timeouts.WriteTimeout = appkit.NoTimeout
 			preset.Realtime = &appkitpreset.RealtimeConfig{Enabled: true, Hub: &hub}
 		})
