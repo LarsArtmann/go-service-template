@@ -23,7 +23,7 @@ type sweepResult struct {
 	sleep time.Duration
 }
 
-func (f *fakeSweeper) Fetch(_ context.Context) (*Snapshot, error) {
+func (f *fakeSweeper) Fetch(ctx context.Context) (*Snapshot, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
@@ -34,7 +34,11 @@ func (f *fakeSweeper) Fetch(_ context.Context) (*Snapshot, error) {
 
 	result := f.results[f.calls-1]
 	if result.sleep > 0 {
-		time.Sleep(result.sleep)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(result.sleep):
+		}
 	}
 
 	return result.snap, result.err
