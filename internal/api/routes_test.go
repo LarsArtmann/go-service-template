@@ -1,29 +1,69 @@
 package api_test
 
 import (
+	"context"
 	"encoding/json/v2"
 	"errors"
 	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/LarsArtmann/stargazer-log/internal/api"
 	"github.com/LarsArtmann/stargazer-log/internal/routing/routingtest"
+	"github.com/LarsArtmann/stargazer-log/internal/stars"
 	"github.com/larsartmann/go-appkit/httpx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 const testVersion = "test-1.2.3"
 
+// fixtureCensus is the sweep provider the route tests run against: the
+// canned census, an optional sweep error, and the refresh count.
+type fixtureCensus struct {
+	snapshot *stars.Snapshot
+	err      error
+
+	refreshes atomic.Int32
+}
+
+func (f *fixtureCensus) Snapshot(_ context.Context) (*stars.Snapshot, error) {
+	return f.snapshot, f.err
+}
+
+func (f *fixtureCensus) Refresh(_ context.Context) (*stars.Snapshot, error) {
+	f.refreshes.Add(1)
+
+	return f.snapshot, f.err
+}
+
+// testSnapshot is the census the route tests serve.
+func testSnapshot() *stars.Snapshot {
+	swept := time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC)
+
+	return &stars.Snapshot{
+		Owner:     "larsartmann",
+		FetchedAt: swept,
+		Repos: []stars.Repo{
+			{Name: "larsartmann/loved", URL: "https://github.com/larsartmann/loved", Stars: 2, Archived: true},
+		},
+		Stars: []stars.Star{
+			{Repo: "larsartmann/loved", Login: "ada", At: swept.Add(-time.Hour)},
+		},
+	}
+}
+
 // newServeMux registers the routes the way the composition root does: through
 // the routing seam, whose test double serves from a plain mux.
-func newServeMux(t *testing.T, version string) *http.ServeMux {
+func newServeMux(t *testing.T, version string, census *fixtureCensus) *http.ServeMux {
 	t.Helper()
 
 	registrar := routingtest.New()
-	if err := api.Register(registrar, api.Deps{Version: version}); err != nil {
+	deps := api.Deps{Version: version, Stars: census}
+	if err := api.Register(registrar, deps); err != nil {
 		t.Fatalf("api.Register() error = %v", err)
 	}
 
@@ -48,10 +88,21 @@ func statusRequest(t *testing.T, ifNoneMatch string) *http.Request {
 	return request
 }
 
-func exampleRequest(t *testing.T, body string) *http.Request {
+func starsRequest(t *testing.T, ifNoneMatch string) *http.Request {
 	t.Helper()
 
-	return httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/examples", strings.NewReader(body))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/stars", nil)
+	if ifNoneMatch != "" {
+		request.Header.Set("If-None-Match", ifNoneMatch)
+	}
+
+	return request
+}
+
+func sweepRequest(t *testing.T, body string) *http.Request {
+	t.Helper()
+
+	return httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/sweeps", strings.NewReader(body))
 }
 
 func decodeErrorBody(t *testing.T, rec *httptest.ResponseRecorder) map[string]string {
@@ -68,7 +119,7 @@ func decodeErrorBody(t *testing.T, rec *httptest.ResponseRecorder) map[string]st
 func TestRegister_StatusRouteServesJSON(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(t, testVersion), statusRequest(t, ""))
+	rec := serve(newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}), statusRequest(t, ""))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
@@ -94,7 +145,7 @@ func TestRegister_StatusRouteServesJSON(t *testing.T) {
 func TestRegister_StatusRouteAnswersIfNoneMatch(t *testing.T) {
 	t.Parallel()
 
-	mux := newServeMux(t, testVersion)
+	mux := newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()})
 
 	first := serve(mux, statusRequest(t, ""))
 
@@ -130,57 +181,114 @@ func TestRegister_StatusRouteAnswersIfNoneMatch(t *testing.T) {
 	}
 
 	// Another build serves another body, so the validator it was given no longer matches.
-	rebuilt := serve(newServeMux(t, "test-2.0.0"), statusRequest(t, etag))
+	rebuilt := serve(newServeMux(t, "test-2.0.0", &fixtureCensus{snapshot: testSnapshot()}), statusRequest(t, etag))
 	if rebuilt.Code != http.StatusOK || rebuilt.Body.String() == first.Body.String() {
 		t.Errorf("changed body with the old validator: status = %d, body = %q, want 200 with the new body",
 			rebuilt.Code, rebuilt.Body.String())
 	}
 }
 
-func TestRegister_ExampleRouteBindsValidRequest(t *testing.T) {
+func TestRegister_StarsRouteServesTheCensus(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(t, testVersion), exampleRequest(t, `{"name":"demo"}`))
+	rec := serve(newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}), starsRequest(t, ""))
 
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("status = %d, want %d Created (a create route answers like one); body: %s",
-			rec.Code, http.StatusCreated, rec.Body.String())
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
 	}
 
 	var got struct {
-		Name string `json:"name"`
+		Owner     string    `json:"owner"`
+		FetchedAt time.Time `json:"fetched_at"`
+		RepoCount int       `json:"repo_count"`
+		StarCount int       `json:"star_count"`
 	}
 
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode response: %v", err)
 	}
 
-	if got.Name != "demo" {
-		t.Errorf("payload = %+v, want the bound name demo", got)
+	want := testSnapshot()
+	if got.Owner != want.Owner || got.RepoCount != 1 || got.StarCount != 1 || !got.FetchedAt.Equal(want.FetchedAt) {
+		t.Errorf("payload = %+v, want the fixture census", got)
+	}
+}
+
+// Conditional on the census route: identical sweeps answer 304, so a poller
+// revalidates for free between sweeps.
+func TestRegister_StarsRouteAnswersIfNoneMatch(t *testing.T) {
+	t.Parallel()
+
+	mux := newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()})
+
+	first := serve(mux, starsRequest(t, ""))
+	etag := first.Header().Get("ETag")
+	if first.Code != http.StatusOK || etag == "" || strings.HasPrefix(etag, "W/") {
+		t.Fatalf("plain GET: status = %d, ETag = %q, want 200 with a strong validator", first.Code, etag)
+	}
+
+	if got := serve(mux, starsRequest(t, etag)); got.Code != http.StatusNotModified {
+		t.Errorf("If-None-Match with the current validator: status = %d, want 304", got.Code)
+	}
+}
+
+func TestRegister_SweepRouteForcesARefresh(t *testing.T) {
+	t.Parallel()
+
+	census := &fixtureCensus{snapshot: testSnapshot()}
+	rec := serve(newServeMux(t, testVersion, census), sweepRequest(t, `{}`))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
+	}
+
+	if got := census.refreshes.Load(); got != 1 {
+		t.Errorf("POST /api/sweeps forced %d refreshes, want 1", got)
+	}
+
+	if !strings.Contains(rec.Body.String(), `"owner":"larsartmann"`) {
+		t.Errorf("POST /api/sweeps body = %s, want the fresh census", rec.Body.String())
+	}
+}
+
+func TestRegister_SweepRouteRejectsBadBodies(t *testing.T) {
+	t.Parallel()
+
+	rec := serve(newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}), sweepRequest(t, ``))
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400 for an empty body; body: %s", rec.Code, rec.Body.String())
+	}
+
+	if got := decodeErrorBody(t, rec)["code"]; got != "bind.empty_body" {
+		t.Errorf("error code = %q, want bind.empty_body", got)
+	}
+}
+
+func TestRegister_FailedSweepLeavesTheCauseOut(t *testing.T) {
+	t.Parallel()
+
+	rec := serve(newServeMux(t, testVersion, &fixtureCensus{
+		err: errors.New("rate limited: budget spent"),
+	}), starsRequest(t, ""))
+
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503 (the sweep failure classifies as transient); body: %s",
+			rec.Code, rec.Body.String())
+	}
+
+	if strings.Contains(rec.Body.String(), "budget spent") {
+		t.Errorf("error response leaks the sweep's cause: %s", rec.Body.String())
 	}
 }
 
 // The rendered-error-shape pin: every invalid request answers 400 with the
-// exact JSON the pinned httpx renders for a Rejection. The validator's
-// message carries the [family:code] prefix because httpx forwards the
-// reference error type's Error() text. Neither the rejected input nor the
-// Go type name of the request adapter may reach the client.
-func TestRegister_ExampleRouteRendersRejections(t *testing.T) {
+// exact JSON the pinned httpx renders for a Rejection. Neither the rejected
+// input nor the Go type name of the request adapter may reach the client.
+func TestRegister_SweepRouteRendersRejections(t *testing.T) {
 	t.Parallel()
 
-	const (
-		clientSecret = "client-secret-value"
-		rejectionFix = "Check your input and try again."
-	)
-
-	rejection := func(code, message string) map[string]string {
-		return map[string]string{
-			"family":  "rejection",
-			"code":    code,
-			"message": message,
-			"fix":     rejectionFix,
-		}
-	}
+	const clientSecret = "client-secret-value"
 
 	tests := []struct {
 		name string
@@ -188,29 +296,22 @@ func TestRegister_ExampleRouteRendersRejections(t *testing.T) {
 		want map[string]string
 	}{
 		{
-			name: "empty name fails the validator",
-			body: `{"name":""}`,
-			want: rejection("example.name_required", "[rejection:example.name_required] name is required"),
-		},
-		{
 			name: "malformed JSON fails the bind",
-			body: `{"name":"` + clientSecret + `",`,
-			want: rejection("bind.invalid_body", "request body is not valid JSON for this type"),
-		},
-		{
-			name: "wrong field type fails the bind",
-			body: `{"name":["` + clientSecret + `"]}`,
-			want: rejection("bind.invalid_body", "request body is not valid JSON for this type"),
-		},
-		{
-			name: "empty body fails the bind",
-			body: ``,
-			want: rejection("bind.empty_body", "request body is empty: expected JSON"),
+			body: `{"force":"` + clientSecret + `",`,
+			want: map[string]string{
+				"family":  "rejection",
+				"code":    "bind.invalid_body",
+				"message": "request body is not valid JSON for this type",
+			},
 		},
 		{
 			name: "body over the 1 MiB bind limit",
-			body: `{"name":"` + strings.Repeat("x", 1<<20) + `"}`,
-			want: rejection("bind.body_too_large", "request body exceeds the 1 MiB bind limit"),
+			body: `{"pad":"` + strings.Repeat("x", 1<<20) + `"}`,
+			want: map[string]string{
+				"family":  "rejection",
+				"code":    "bind.body_too_large",
+				"message": "request body exceeds the 1 MiB bind limit",
+			},
 		},
 	}
 
@@ -218,7 +319,7 @@ func TestRegister_ExampleRouteRendersRejections(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			rec := serve(newServeMux(t, testVersion), exampleRequest(t, tt.body))
+			rec := serve(newServeMux(t, testVersion, &fixtureCensus{snapshot: testSnapshot()}), sweepRequest(t, tt.body))
 
 			if rec.Code != http.StatusBadRequest {
 				t.Fatalf("status = %d, want 400; body: %s", rec.Code, rec.Body.String())
@@ -232,10 +333,8 @@ func TestRegister_ExampleRouteRendersRejections(t *testing.T) {
 				t.Errorf("error payload = %v, want exactly %v; body: %s", got, tt.want, rec.Body.String())
 			}
 
-			for _, internal := range []string{clientSecret, "createExampleRequest"} {
-				if strings.Contains(rec.Body.String(), internal) {
-					t.Errorf("error response leaks %q: %s", internal, rec.Body.String())
-				}
+			if strings.Contains(rec.Body.String(), clientSecret) {
+				t.Errorf("error response leaks %q: %s", clientSecret, rec.Body.String())
 			}
 		})
 	}
@@ -306,7 +405,8 @@ func TestHTTPXErrorResponsesDoNotLeakInternals(t *testing.T) {
 func TestRegister_UnmatchedPathFallsThrough(t *testing.T) {
 	t.Parallel()
 
-	rec := serve(newServeMux(t, ""), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/nope", nil))
+	rec := serve(newServeMux(t, "", &fixtureCensus{snapshot: testSnapshot()}),
+		httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/nope", nil))
 
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("unmatched path status = %d, want 404 (pretty rendering is the errorpages spine)", rec.Code)
