@@ -3,7 +3,9 @@ module github.com/LarsArtmann/stargazer-log
 go 1.27.4
 
 require (
+	github.com/LarsArtmann/go-github-kit v0.3.3
 	github.com/a-h/templ v0.3.1118
+	github.com/google/go-github/v69 v69.2.0
 	github.com/larsartmann/cmdguard/v5 v5.1.0
 	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-appkit/appshell v0.1.1
@@ -18,12 +20,12 @@ require (
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/templ-components v1.28.0
+	golang.org/x/sync v0.25.0
 )
 
 require (
 	charm.land/fang/v2 v2.0.1 // indirect
 	charm.land/lipgloss/v2 v2.0.6 // indirect
-	github.com/LarsArtmann/go-github-kit v0.3.3 // indirect
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
 	github.com/ThreeDotsLabs/watermill v1.5.3 // indirect
 	github.com/a-h/parse v0.0.42 // indirect
@@ -62,7 +64,6 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/gofrs/flock v0.13.1 // indirect
-	github.com/google/go-github/v69 v69.2.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/css v1.0.1 // indirect
@@ -187,7 +188,6 @@ require (
 	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.64.0 // indirect
-	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
