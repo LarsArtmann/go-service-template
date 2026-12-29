@@ -3,7 +3,7 @@
 **Created:** 2026-12-29 · basis: code read + live end-to-end run (real
 GitHub data: 106 public repositories, 129 star events swept and rendered)
 
-**Row count:** 15 rows — 12 FULLY_FUNCTIONAL, 2 PARTIALLY_FUNCTIONAL, 0 BROKEN, 0 DISABLED, 1 PLANNED.
+**Row count:** 15 rows — 13 FULLY_FUNCTIONAL, 1 PARTIALLY_FUNCTIONAL, 0 BROKEN, 0 DISABLED, 1 PLANNED.
 
 ## Status legend
 
@@ -44,10 +44,10 @@ GitHub data: 106 public repositories, 129 star events swept and rendered)
 
 ## Inherited from the scaffold
 
-| Feature                   | Status               | Evidence                                                                                                    |
-| ------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Preset spine              | FULLY_FUNCTIONAL     | `/healthz`, `/readyz`, `/version`, pretty 404s, graceful drain — probed on the template                     |
-| Brand kit + nix packaging | PARTIALLY_FUNCTIONAL | brand + `nix flake check` green; the OCI image build was fixed late (vendorHash) and needs one probe re-run |
+| Feature                   | Status           | Evidence                                                                                                        |
+| ------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| Preset spine              | FULLY_FUNCTIONAL | `/healthz`, `/readyz`, `/version`, pretty 404s, graceful drain — probed on the template                         |
+| Brand kit + nix packaging | FULLY_FUNCTIONAL | `nix flake check` all-green; `scripts/probe.sh` clean on the flake-built binary (endpoint matrix, drain phases) |
 
 ## PLANNED
 
