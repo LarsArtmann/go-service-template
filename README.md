@@ -72,7 +72,7 @@ grammar: `APPKIT_*` env vars, fail-fast on invalid values.
 ```bash
 buildflow --build-mode dev   # the gate: build, race tests, lint, nix, docs
 go tool templ generate       # regenerate views/ after editing *.templ
-nix build .#app              # the flake-built binary, brand-stamped
+nix build .#stargazer-log    # the flake-built binary, brand-stamped
 scripts/probe.sh result/bin/stargazer-log   # endpoint + drain probe
 ```
 
