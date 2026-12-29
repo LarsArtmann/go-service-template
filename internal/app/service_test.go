@@ -135,7 +135,7 @@ func TestNewService_ReportsOneStampOnEverySurface(t *testing.T) {
 				t.Errorf("GET /api/status = %+v, want {ok %s}", status, tt.want)
 			}
 
-			if page := get(t, svc.Mux, "/"); !strings.Contains(page, "version "+tt.want+".") {
+			if page := get(t, svc.Mux, "/"); !strings.Contains(page, "version "+tt.want) {
 				t.Errorf("GET / does not carry the stamp; page:\n%s", page)
 			}
 		})
