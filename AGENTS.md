@@ -41,6 +41,23 @@ nix run .#logo                  # regenerate brand assets after changing app.Nam
 scripts/probe.sh result/bin/stargazer-log      # endpoint matrix + drain phases on the flake-built binary
 ```
 
+The full verify battery (the docs-command smoke keeps this inventory honest
+— every row here must stay in a living doc):
+
+```bash
+go build ./...
+go vet ./...
+nix build .#stargazer-log-image
+docs-gates run .
+docker load
+scripts/image-smoke.sh
+scripts/systemd-smoke.sh
+gh workflow run image-push.yml
+buildflow precommit install
+nix run .#logo
+systemd-run
+```
+
 ## Gotchas (each one bit once)
 
 - **cmdguard derives the CLI root command from `Name`'s first word.** A
