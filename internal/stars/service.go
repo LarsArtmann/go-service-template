@@ -32,9 +32,10 @@ type Service struct {
 	snap *Snapshot
 }
 
-// NewService serves the fetcher's sweeps, re-sweeping when the latest
-// snapshot is older than ttl.
-func NewService(fetcher *Fetcher, ttl time.Duration) *Service {
+// NewService serves the sweeper's sweeps, re-sweeping when the latest
+// snapshot is older than ttl. Production passes a *Fetcher; tests pass a
+// fake sweeper.
+func NewService(fetcher sweeper, ttl time.Duration) *Service {
 	return &Service{
 		fetcher: fetcher,
 		ttl:     ttl,
