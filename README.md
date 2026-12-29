@@ -54,15 +54,15 @@ costs and how to fix it.
 
 Everything is env-driven (flag > env > default via the config module):
 
-| Variable           | Default        | Meaning                                                              |
-| ------------------ | -------------- | -------------------------------------------------------------------- |
-| `APP_ADDR`         | `:8080`        | listen address                                                        |
-| `APP_GITHUB_OWNER` | `LarsArtmann`  | the account whose public repositories the dashboard sweeps            |
-| `APP_STARS_TTL`    | `10m`          | how long a served census stays fresh before the next render re-sweeps |
-| `GITHUB_TOKEN`     | —              | personal access token; without one GitHub allows 60 requests/hour     |
-| `APP_LOG_LEVEL`    | `info`         | log level                                                             |
-| `APP_LOG_FORMAT`   | `auto`         | `text`, `json`, or `auto` (json unless stderr is a terminal)          |
-| `APP_METRICS_USER` / `APP_METRICS_PASS` | — | mount Basic-Auth'd `/metrics` when both are set |
+| Variable                                | Default       | Meaning                                                               |
+| --------------------------------------- | ------------- | --------------------------------------------------------------------- |
+| `APP_ADDR`                              | `:8080`       | listen address                                                        |
+| `APP_GITHUB_OWNER`                      | `LarsArtmann` | the account whose public repositories the dashboard sweeps            |
+| `APP_STARS_TTL`                         | `10m`         | how long a served census stays fresh before the next render re-sweeps |
+| `GITHUB_TOKEN`                          | —             | personal access token; without one GitHub allows 60 requests/hour     |
+| `APP_LOG_LEVEL`                         | `info`        | log level                                                             |
+| `APP_LOG_FORMAT`                        | `auto`        | `text`, `json`, or `auto` (json unless stderr is a terminal)          |
+| `APP_METRICS_USER` / `APP_METRICS_PASS` | —             | mount Basic-Auth'd `/metrics` when both are set                       |
 
 The preset legs (otel, security profile, realtime) keep their template
 grammar: `APPKIT_*` env vars, fail-fast on invalid values.

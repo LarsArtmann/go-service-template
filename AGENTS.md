@@ -6,28 +6,28 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 
 ## Docs map — each doc owns one thing
 
-| File                      | Owns                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| `README.md`               | What the app does, quick start, configuration, development                                |
-| `STACK.md`                | The dependency decision record; every first-party require has a row here                   |
-| `FEATURES.md`             | What ships, with honest per-feature status                                                |
-| `TODO_LIST.md`            | Open bounded work only (never completed items)                                             |
-| `ROADMAP.md`              | Long-term direction and raw ideas, not tasks                                               |
-| `CHANGELOG.md`            | Dated history of what changed                                                              |
-| `docs/DOMAIN_LANGUAGE.md` | The app's vocabulary (census, sweep, fleet) — verify terms against code                    |
-| `docs/decisions/`         | Architecture decision records: decision, alternatives, reopen conditions                   |
+| File                      | Owns                                                                     |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `README.md`               | What the app does, quick start, configuration, development               |
+| `STACK.md`                | The dependency decision record; every first-party require has a row here |
+| `FEATURES.md`             | What ships, with honest per-feature status                               |
+| `TODO_LIST.md`            | Open bounded work only (never completed items)                           |
+| `ROADMAP.md`              | Long-term direction and raw ideas, not tasks                             |
+| `CHANGELOG.md`            | Dated history of what changed                                            |
+| `docs/DOMAIN_LANGUAGE.md` | The app's vocabulary (census, sweep, fleet) — verify terms against code  |
+| `docs/decisions/`         | Architecture decision records: decision, alternatives, reopen conditions |
 
 ## Layout
 
-| Path                       | Content                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `internal/stars/stars.go`  | Domain: `RepoName`, `Login`, `Star`, `Repo`, `Snapshot`, `RepoSummary` + derived views             |
-| `internal/stars/fetch.go`  | The GitHub sweep over go-github-kit: repos (forks dropped), then stargazers, bounded-concurrent    |
-| `internal/stars/service.go`| The census behind its TTL: coalescing refresh, refresh budget, the exported `Provider` seam        |
-| `internal/app/service.go`  | The composition root: Config (env-driven), `newStars`, `newService`, the `serviceOption` seam      |
-| `internal/api/routes.go`   | JSON surface: `GET /api/status`, `GET /api/stars` (ETag-cached), `POST /api/sweeps` (bind `{}`)    |
-| `views/`                   | The appshell shell + the dashboard page (`dashboard.templ`, glue in `dashboard.go`)                |
-| `cmd/stargazer-log/`       | The cmdguard entry: `serve` over `app.Serve`                                                      |
+| Path                        | Content                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `internal/stars/stars.go`   | Domain: `RepoName`, `Login`, `Star`, `Repo`, `Snapshot`, `RepoSummary` + derived views          |
+| `internal/stars/fetch.go`   | The GitHub sweep over go-github-kit: repos (forks dropped), then stargazers, bounded-concurrent |
+| `internal/stars/service.go` | The census behind its TTL: coalescing refresh, refresh budget, the exported `Provider` seam     |
+| `internal/app/service.go`   | The composition root: Config (env-driven), `newStars`, `newService`, the `serviceOption` seam   |
+| `internal/api/routes.go`    | JSON surface: `GET /api/status`, `GET /api/stars` (ETag-cached), `POST /api/sweeps` (bind `{}`) |
+| `views/`                    | The appshell shell + the dashboard page (`dashboard.templ`, glue in `dashboard.go`)             |
+| `cmd/stargazer-log/`        | The cmdguard entry: `serve` over `app.Serve`                                                    |
 
 ## Commands
 

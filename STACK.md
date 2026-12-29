@@ -12,28 +12,28 @@
 
 ## Profile
 
-| Axis         | Answer                                                                     |
-| ------------ | -------------------------------------------------------------------------- |
-| Shape        | Server-rendered web app (small HTTP service, one dashboard page + one JSON route) |
-| Domain       | GitHub star history across one owner's public repos: who starred what, when |
-| Persistence  | none — fetch-through from the GitHub API, in-memory snapshot, kit ETag caching |
-| Interfaces   | HTTP+HTMX (appshell page), JSON API (`/api/stars`)                         |
-| Scale target | single user (local dashboard)                                              |
+| Axis         | Answer                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Shape        | Server-rendered web app (small HTTP service, one dashboard page + one JSON route)               |
+| Domain       | GitHub star history across one owner's public repos: who starred what, when                     |
+| Persistence  | none — fetch-through from the GitHub API, in-memory snapshot, kit ETag caching                  |
+| Interfaces   | HTTP+HTMX (appshell page), JSON API (`/api/stars`)                                              |
+| Scale target | single user (local dashboard)                                                                   |
 | Constraints  | nix build, GitHub token via env (`GITHUB_TOKEN`/`GH_TOKEN`), offline-friendly ETag revalidation |
 
 ## Chosen foundation
 
-| Category          | Choice (first-party = ★)                          | Why this, not that                                                                                     | Owning skill / docs         | Revisit when                                   |
-| ----------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------------- |
-| Service base      | ★ go-appkit preset                                | fleet default for NEW services (owner ruling 2026-11-21); scaffold: go-service-template                | appkit README "Start here"  | a written fit/doctrine reason to decline       |
-| CLI framework     | ★ cmdguard                                        | typed flags + DI + exit-code contract; raw cobra leaks (ships with the template)                       | `cmdguard` skill            | command set stabilizes differently             |
-| Browser UI        | ★ appshell (+ ★ templ-components components)      | the one shell over the preset's Service; hand-rolled templ frames leak CSP/CSRF/nonce wiring           | `appshell` skill            | a second page family needs different guards    |
-| HTTP middleware   | ★ httputil                                        | the shell's CSRF hook and the preset's chain; hand-rolled middleware re-invents tested recipes         | `httputil` skill            | a piece the preset stops carrying              |
-| Classified errors | ★ go-error-family                                 | boot Rejections + the no-leak handler contract; bare fmt errors leak internals and exit codes          | README                      | a family shape stops fitting                   |
-| Realtime leg      | ★ go-appkit/realtime (★ go-sse transport)         | the template's env-switched leg set ships it; the app serves no stream yet, the leg stays env-driven   | appkit realtime README      | a follow mode (SSE) becomes a feature          |
-| GitHub access     | ★ go-github-kit v0.3.3                            | rate limits, retry, ETag conditional caching, concurrent pagination under the native SDK; hand-rolled HTTP re-invents its "Why" | README + pkg.go.dev | the kit's API no longer covers a needed call   |
-| GitHub SDK        | google/go-github/v69 v69.2.0                      | the kit's sanctioned native SDK (its design: keep using SDK types); `Stargazer.StarredAt` verified at source | go-github-kit README  | the kit bumps majors                           |
-| Validation        | — (no user input beyond a query flag)             | govalid would guard nothing: the only input is `?refresh=1`                                            | how-to-golang               | real request validation appears                |
+| Category          | Choice (first-party = ★)                     | Why this, not that                                                                                                              | Owning skill / docs        | Revisit when                                 |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------- |
+| Service base      | ★ go-appkit preset                           | fleet default for NEW services (owner ruling 2026-11-21); scaffold: go-service-template                                         | appkit README "Start here" | a written fit/doctrine reason to decline     |
+| CLI framework     | ★ cmdguard                                   | typed flags + DI + exit-code contract; raw cobra leaks (ships with the template)                                                | `cmdguard` skill           | command set stabilizes differently           |
+| Browser UI        | ★ appshell (+ ★ templ-components components) | the one shell over the preset's Service; hand-rolled templ frames leak CSP/CSRF/nonce wiring                                    | `appshell` skill           | a second page family needs different guards  |
+| HTTP middleware   | ★ httputil                                   | the shell's CSRF hook and the preset's chain; hand-rolled middleware re-invents tested recipes                                  | `httputil` skill           | a piece the preset stops carrying            |
+| Classified errors | ★ go-error-family                            | boot Rejections + the no-leak handler contract; bare fmt errors leak internals and exit codes                                   | README                     | a family shape stops fitting                 |
+| Realtime leg      | ★ go-appkit/realtime (★ go-sse transport)    | the template's env-switched leg set ships it; the app serves no stream yet, the leg stays env-driven                            | appkit realtime README     | a follow mode (SSE) becomes a feature        |
+| GitHub access     | ★ go-github-kit v0.3.3                       | rate limits, retry, ETag conditional caching, concurrent pagination under the native SDK; hand-rolled HTTP re-invents its "Why" | README + pkg.go.dev        | the kit's API no longer covers a needed call |
+| GitHub SDK        | google/go-github/v69 v69.2.0                 | the kit's sanctioned native SDK (its design: keep using SDK types); `Stargazer.StarredAt` verified at source                    | go-github-kit README       | the kit bumps majors                         |
+| Validation        | — (no user input beyond a query flag)        | govalid would guard nothing: the only input is `?refresh=1`                                                                     | how-to-golang              | real request validation appears              |
 
 Rules for this table:
 
@@ -47,16 +47,16 @@ Rules for this table:
 
 ## Deliberately excluded
 
-| Candidate        | Reason                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| go-cqrs-lite     | No commands, no events, no invariants over history — a fetch-through census; YAGNI             |
-| cqrs-htmx        | No user management, no CQRS panels; appshell alone is the whole UI                             |
-| go-localsync     | A local-first mirror of paginated REST APIs (SQLite) — heavier than one snapshot in memory     |
-| go-health-dashboard | The preset spine already ships the health + dashboard surface                                |
-| persistence (sqlc/SQLite) | Stars are tiny and re-derivable; a DB adds schema+migrations for zero value at v1      |
-| raw net/http GitHub client | The kit exists precisely because hand-rolled token/rate-limit/ETag stacks fail (its "Why") |
-| charting (star-history-style graphs) | v1 answers who/what/when as tables and counts; graphs are a revisit, not a need |
-| golang.org/x/oauth2 etc. | No OAuth flows here — a static PAT via env is the whole auth story                      |
+| Candidate                            | Reason                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| go-cqrs-lite                         | No commands, no events, no invariants over history — a fetch-through census; YAGNI         |
+| cqrs-htmx                            | No user management, no CQRS panels; appshell alone is the whole UI                         |
+| go-localsync                         | A local-first mirror of paginated REST APIs (SQLite) — heavier than one snapshot in memory |
+| go-health-dashboard                  | The preset spine already ships the health + dashboard surface                              |
+| persistence (sqlc/SQLite)            | Stars are tiny and re-derivable; a DB adds schema+migrations for zero value at v1          |
+| raw net/http GitHub client           | The kit exists precisely because hand-rolled token/rate-limit/ETag stacks fail (its "Why") |
+| charting (star-history-style graphs) | v1 answers who/what/when as tables and counts; graphs are a revisit, not a need            |
+| golang.org/x/oauth2 etc.             | No OAuth flows here — a static PAT via env is the whole auth story                         |
 
 ## Wiring order
 
