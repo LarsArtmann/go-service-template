@@ -224,8 +224,8 @@ func TestNewService_OptionReachesThePresetConfig(t *testing.T) {
 		)
 	}
 
-	bare, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info"}, func(cfg *appkitpreset.Config) {
-		cfg.Metrics = &appkit.MetricsConfig{AllowUnauthenticated: true}
+	bare, err := newService(&Config{Addr: unbindableAddr, LogLevel: "info"}, func(preset *appkitpreset.Config, _ *serviceOverrides) {
+		preset.Metrics = &appkit.MetricsConfig{AllowUnauthenticated: true}
 	})
 	if err != nil {
 		t.Fatalf("newService(with an option) error = %v", err)
