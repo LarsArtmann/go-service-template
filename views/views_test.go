@@ -156,6 +156,7 @@ func TestMount_EmptyCensusRendersTheEmptyState(t *testing.T) {
 	empty := &stars.Snapshot{
 		Owner:     "larsartmann",
 		FetchedAt: time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC),
+		Repos:     []stars.Repo{{Name: "larsartmann/quiet", URL: "https://github.com/larsartmann/quiet", Stars: 0}},
 	}
 
 	page := serveRootWith(t, &fixtureCensus{snapshot: empty, authed: true})
