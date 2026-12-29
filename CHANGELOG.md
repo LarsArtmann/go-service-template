@@ -22,7 +22,7 @@ First working release: the fleet-wide star dashboard.
 ### Scaffolded
 
 - From [go-service-template](https://github.com/LarsArtmann/go-service-template)
-  (go-appkit preset spine v0.2.0, cmdguard v5.1.0, templ v0.3.1100):
+  (go-appkit preset spine v0.2.0, cmdguard v5.1.0, templ v0.3.1118):
   module path, names, brand, and nix outputs renamed end to end; the
   archetype's rename proofs (zero old-path matches, race suite, flake
   check) all green under the new identity.
