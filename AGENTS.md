@@ -15,7 +15,6 @@ starred any of `APP_GITHUB_OWNER`'s public repositories, and when.
 | `ROADMAP.md`              | Long-term direction and raw ideas, not tasks                                               |
 | `CHANGELOG.md`            | Dated history of what changed                                                              |
 | `docs/DOMAIN_LANGUAGE.md` | The app's vocabulary (census, sweep, fleet) — verify terms against code                    |
-| `docs/status/`            | Template-era reports; annotate, never rewrite                                              |
 | `docs/decisions/`         | Architecture decision records: decision, alternatives, reopen conditions                   |
 
 ## Layout
@@ -99,5 +98,7 @@ systemd-run
 
 - `scripts/adopter-smoke.sh` was removed: it only ever renames a clone of
   the archetype and refuses in a renamed adopter (template README doctrine).
-- The template's docs/status reports are this repo's scaffold history:
-  annotate, never rewrite.
+- The template's docs corpus (status reports, drafts, planning scratch) was
+  removed with the scaffold: it is the archetype repo's own history, and a
+  renamed adopter starts a clean corpus (adopters re-clone, never merge —
+  the same doctrine the refresh ritual follows).
