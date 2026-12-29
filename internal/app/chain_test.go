@@ -91,7 +91,7 @@ func chainDo(
 func TestChain_ServesEveryRouteThroughTheMiddlewareStack(t *testing.T) {
 	pinPresetLegs(t)
 
-	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"})
+	ts := serveChain(t, &Config{Addr: testkit.FreeAddr(t), LogLevel: "info"}, withCensus(&fixtureCensus{snapshot: testSnapshot(), authed: true}))
 
 	status := chainDo(t, ts, http.MethodGet, "/api/status", "", nil)
 	if status.Code != http.StatusOK {
@@ -111,13 +111,13 @@ func TestChain_ServesEveryRouteThroughTheMiddlewareStack(t *testing.T) {
 		t.Errorf("GET /api/status payload = %+v, want {ok <stamp>}", version)
 	}
 
-	created := chainDo(t, ts, http.MethodPost, "/api/examples", `{"name":"demo"}`, nil)
-	if created.Code != http.StatusCreated {
-		t.Fatalf("POST /api/examples status = %d, want 201; body: %s", created.Code, created.Body)
+	census := chainDo(t, ts, http.MethodGet, "/api/stars", "", nil)
+	if census.Code != http.StatusOK {
+		t.Fatalf("GET /api/stars status = %d, want 200; body: %s", census.Code, census.Body)
 	}
 
-	if !strings.Contains(created.Body, `"name":"demo"`) {
-		t.Errorf("POST /api/examples body = %s, want the bound name echoed", created.Body)
+	if !strings.Contains(census.Body, `"owner":"larsartmann"`) || !strings.Contains(census.Body, `"login":"ada"`) {
+		t.Errorf("GET /api/stars body = %s, want the fixture census as JSON", census.Body)
 	}
 
 	probe := chainDo(t, ts, http.MethodGet, "/healthz", "", nil)
