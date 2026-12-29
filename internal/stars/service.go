@@ -12,11 +12,18 @@ import (
 // gives up, serves the last good census, and names the cause.
 const refreshBudget = 3 * time.Minute
 
+// sweeper is the sweep seam Service serves: *Fetcher in production, a fake
+// in tests.
+type sweeper interface {
+	Fetch(ctx context.Context) (*Snapshot, error)
+	Authenticated() bool
+}
+
 // Service owns the latest Snapshot and refreshes it behind its TTL. It is
 // safe for concurrent use: concurrent readers coalesce into one refresh,
 // because the refresh holds the lock and later readers find fresh data.
 type Service struct {
-	fetcher *Fetcher
+	fetcher sweeper
 	ttl     time.Duration
 	now     func() time.Time
 	budget  time.Duration
