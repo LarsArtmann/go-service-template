@@ -57,7 +57,7 @@ func TestLeg_SecurityStandardViaEnvAddsProductionHeaders(t *testing.T) {
 	}
 
 	oversized := strings.Repeat("x", (1<<20)+1)
-	tooBig := chainDo(t, ts, http.MethodPost, "/api/examples", oversized, nil)
+	tooBig := chainDo(t, ts, http.MethodPost, "/api/sweeps", oversized, nil)
 	// The limit is enforced on the byte stream (http.MaxBytesReader). Through
 	// an httpx bind route it surfaces as 400 bind.unreadable_body — httpx's
 	// bind classifies the read failure before the typed 413 mapping can; a

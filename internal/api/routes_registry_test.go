@@ -15,11 +15,11 @@ func TestRegister_RecordsEachRouteWithItsSummary(t *testing.T) {
 	t.Parallel()
 
 	registrar := routingtest.New()
-	if err := api.Register(registrar, api.Deps{Version: testVersion}); err != nil {
+	if err := api.Register(registrar, api.Deps{Version: testVersion, Stars: &fixtureCensus{snapshot: testSnapshot()}}); err != nil {
 		t.Fatalf("api.Register() error = %v", err)
 	}
 
-	registered := []string{"GET /api/status", "POST /api/examples"}
+	registered := []string{"GET /api/status", "GET /api/stars", "POST /api/sweeps"}
 
 	for _, pattern := range registered {
 		if summary := registrar.Summary(pattern); summary == "" {
@@ -27,8 +27,8 @@ func TestRegister_RecordsEachRouteWithItsSummary(t *testing.T) {
 		}
 	}
 
-	if first := registrar.Summary("GET /api/status"); first == registrar.Summary("POST /api/examples") {
-		t.Errorf("both routes carry the same summary %q; the listing could not tell them apart", first)
+	if first := registrar.Summary("GET /api/status"); first == registrar.Summary("GET /api/stars") {
+		t.Errorf("two routes carry the same summary %q; the listing could not tell them apart", first)
 	}
 }
 
@@ -40,7 +40,7 @@ func TestRegister_WrapsARefusingRegistrar(t *testing.T) {
 	registrar := routingtest.New()
 	registrar.Fail(refused)
 
-	err := api.Register(registrar, api.Deps{Version: testVersion})
+	err := api.Register(registrar, api.Deps{Version: testVersion, Stars: &fixtureCensus{snapshot: testSnapshot()}})
 	if err == nil {
 		t.Fatal("api.Register() error = nil, want the registrar's refusal wrapped")
 	}
