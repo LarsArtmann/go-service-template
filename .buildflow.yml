@@ -29,3 +29,13 @@ error_rules:
   # Enforce the no-Dockerfile posture: a planted Dockerfile fails the gate
   # (exit 69, proven 2026-12-03 in a throwaway clone).
   no-dockerfile: [prefer-nix-docker-image]
+
+skip_steps:
+  # tc-css-check (2026-12-29): the heuristic wants a repo-local css entry
+  # importing tailwindcss, searched from the repo root. This appshell app
+  # has none to check: the shell serves templ-components' own compiled
+  # stylesheet as the library's asset at CSSPath (appshell css-delivery;
+  # "vendored or synced" does not apply — there is nothing repo-local to
+  # build). Class coverage is pinned by the views render tests instead.
+  # Re-evaluate if a repo-local stylesheet is ever introduced.
+  - tc-css-check
