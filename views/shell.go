@@ -12,13 +12,13 @@ import (
 	"github.com/larsartmann/templ-components/layout"
 )
 
-// NewShell builds the browser UI: the shell's frame around one page, the
-// service's status at GET /{$}. name and version suffix every document
-// title, and the brand fills the sidebar and the document's head: the mark
-// beside the name, the service's own tab icon and the theme color the mark
-// was drawn with. Build is the one error gate: an invalid declaration comes
-// back as one Rejection that lists every problem.
-func NewShell(name, version string) (*appshell.Shell, error) {
+// NewShell builds the browser UI: the shell's frame around the dashboard
+// page, the service's census at GET /{$}. name and version suffix every
+// document title, and the brand fills the sidebar and the document's head:
+// the mark beside the name, the service's own tab icon and the theme color
+// the mark was drawn with. Build is the one error gate: an invalid
+// declaration comes back as one Rejection that lists every problem.
+func NewShell(name, version string, census StarsProvider) (*appshell.Shell, error) {
 	manifest := brand.Manifest()
 
 	// The policy axes keep their defaults: no runtime script, plain
@@ -41,10 +41,10 @@ func NewShell(name, version string) (*appshell.Shell, error) {
 	page := appshell.Page{ //nolint:exhaustruct_v5 // the zero values are the page's policy
 		ID:      "home",
 		Pattern: "GET /{$}",
-		Title:   "Home",
+		Title:   "Dashboard",
 		Nav:     &appshell.NavEntry{}, //nolint:exhaustruct_v5 // an empty row lists the page under its own title
-		Render: func(_ http.ResponseWriter, _ *http.Request) (templ.Component, error) {
-			return home(version), nil
+		Render: func(_ http.ResponseWriter, r *http.Request) (templ.Component, error) {
+			return renderDashboard(r, census)
 		},
 	}
 

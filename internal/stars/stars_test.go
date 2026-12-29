@@ -91,12 +91,15 @@ func TestSnapshot_Views(t *testing.T) {
 
 		got := snap.Summaries()
 		if len(got) != 2 {
-			t.Fatalf("Summaries() = %v, want one summary per repository", got)
+			t.Fatalf("Summaries() = %v, want one summary per starred repository", got)
 		}
 
 		first := got[0]
 		if first.Repo != "larsartmann/one" || first.Count != 2 {
 			t.Errorf("Summaries()[0] = %v; want larsartmann/one with 2 events", first)
+		}
+		if first.GitHubCount != 2 {
+			t.Errorf("Summaries()[0].GitHubCount = %d, want GitHub's own 2", first.GitHubCount)
 		}
 		if first.Latest != dec2 {
 			t.Errorf("Summaries()[0].Latest = %v, want %v", first.Latest, dec2)
@@ -110,6 +113,27 @@ func TestSnapshot_Views(t *testing.T) {
 
 		if got[1].Repo != "larsartmann/two" || got[1].Count != 1 {
 			t.Errorf("Summaries()[1] = %v; want larsartmann/two with 1 event", got[1])
+		}
+	})
+
+	t.Run("SummariesKeepEventsFromMissingRepositories", func(t *testing.T) {
+		t.Parallel()
+
+		orphan := &Snapshot{
+			Repos: []Repo{{Name: "larsartmann/kept", Stars: 1}},
+			Stars: []Star{
+				{Repo: "larsartmann/deleted", Login: "ada", At: dec1},
+				{Repo: "larsartmann/kept", Login: "grace", At: dec2},
+			},
+		}
+
+		got := orphan.Summaries()
+		if len(got) != 2 {
+			t.Fatalf("Summaries() = %v, want the kept repository and the deleted one's events", got)
+		}
+
+		if got[0].Repo != "larsartmann/deleted" || got[0].GitHubCount != 0 || got[0].Count != 1 {
+			t.Errorf("Summaries()[0] = %v; want the orphan event's repository with count 0", got[0])
 		}
 	})
 }

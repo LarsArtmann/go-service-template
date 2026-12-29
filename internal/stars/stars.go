@@ -45,10 +45,13 @@ type Snapshot struct {
 	Stars     []Star
 }
 
-// RepoSummary rolls one repository's star events up for the dashboard: who
-// starred it, how many events it collected, and when the latest landed.
+// RepoSummary rolls one repository up for the dashboard: GitHub's own star
+// count beside the census's event rollup — who starred it, how many
+// timestamped events it collected, and when the latest landed.
 type RepoSummary struct {
 	Repo       RepoName
+	URL        string
+	GitHubCount int
 	Count      int
 	Stargazers []Login
 	Latest     time.Time
@@ -104,17 +107,31 @@ func (s *Snapshot) Recent(n int) []Star {
 	return all[:n]
 }
 
-// Summaries rolls the star events up per repository, sorted by event count
-// descending and name ascending. A repository whose stars GitHub recorded
-// without timestamps collects no events here; its count lives on its Repo.
+// Summaries rolls every starred repository up for the dashboard, sorted by
+// event count descending and name ascending. A repository whose stars
+// GitHub recorded without timestamps rolls up with Count 0 and a zero
+// Latest; an event on a repository no longer in the public list (renamed,
+// deleted, made private since) still shows, because history does not
+// disappear with its repository.
 func (s *Snapshot) Summaries() []RepoSummary {
 	byRepo := make(map[RepoName]*RepoSummary, len(s.Repos))
+	for _, repo := range s.Repos {
+		if repo.Stars > 0 {
+			byRepo[repo.Name] = &RepoSummary{
+				Repo:        repo.Name,
+				URL:         repo.URL,
+				GitHubCount: repo.Stars,
+			}
+		}
+	}
+
 	for _, star := range s.Stars {
 		summary, ok := byRepo[star.Repo]
 		if !ok {
 			summary = &RepoSummary{Repo: star.Repo}
 			byRepo[star.Repo] = summary
 		}
+
 		summary.Count++
 		summary.Stargazers = append(summary.Stargazers, star.Login)
 		if star.At.After(summary.Latest) {

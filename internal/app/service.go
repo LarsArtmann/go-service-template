@@ -6,8 +6,10 @@ package app
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/LarsArtmann/stargazer-log/internal/api"
+	"github.com/LarsArtmann/stargazer-log/internal/stars"
 	"github.com/LarsArtmann/stargazer-log/views"
 	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
 	appkit "github.com/larsartmann/go-appkit"
@@ -50,6 +52,14 @@ type Config struct {
 	// mandatory, so both empty leaves the surface unmounted.
 	MetricsUser string `env:"APP_METRICS_USER"`
 	MetricsPass string `env:"APP_METRICS_PASS"`
+
+	// GitHubOwner is the account whose public repositories the dashboard
+	// sweeps.
+	GitHubOwner string `default:"LarsArtmann" env:"APP_GITHUB_OWNER"`
+
+	// StarsTTL is how long a served sweep stays fresh before the next page
+	// render sweeps GitHub again. A Go duration such as "10m" or "1h".
+	StarsTTL string `default:"10m" env:"APP_STARS_TTL"`
 }
 
 // BuildVersion is the one version string /version, /api/status, the index
@@ -145,6 +155,11 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		return nil, err
 	}
 
+	sweeps, err := newStars(cfg)
+	if err != nil {
+		return nil, err
+	}
+
 	presetCfg := appkitpreset.Config{ //nolint:exhaustruct_v5 // legs stay env-driven
 		Addr:      cfg.Addr,
 		LogLevel:  appkit.LogLevel(cfg.LogLevel),
@@ -164,13 +179,40 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 		return nil, fmt.Errorf("build service: %w", err)
 	}
 
-	if err := api.Register(svc, api.Deps{Version: version}); err != nil {
+	if err := api.Register(svc, api.Deps{Version: version, Stars: sweeps}); err != nil {
 		_ = svc.Close()
 
 		return nil, fmt.Errorf("register routes: %w", err)
 	}
 
-	views.Mount(svc, Name, version)
+	views.Mount(svc, Name, version, sweeps)
 
 	return svc, nil
+}
+
+// newStars builds the sweep service: the owner's public repositories behind
+// the configured TTL. An invalid TTL is a Rejection, the same classified
+// failure shape a bad APP_LOG_LEVEL gets before the listener binds.
+func newStars(cfg *Config) (*stars.Service, error) {
+	ttl, err := time.ParseDuration(cfg.StarsTTL)
+	if err != nil {
+		return nil, errorfamily.NewRejection(
+			"stars.ttl_invalid",
+			fmt.Sprintf("APP_STARS_TTL must be a Go duration such as 10m or 1h; got %q", cfg.StarsTTL),
+		)
+	}
+
+	if ttl <= 0 {
+		return nil, errorfamily.NewRejection(
+			"stars.ttl_nonpositive",
+			"APP_STARS_TTL must be positive: it is how long a sweep stays fresh",
+		)
+	}
+
+	fetcher, err := stars.NewFetcher(cfg.GitHubOwner)
+	if err != nil {
+		return nil, fmt.Errorf("build github fetcher: %w", err)
+	}
+
+	return stars.NewService(fetcher, ttl), nil
 }

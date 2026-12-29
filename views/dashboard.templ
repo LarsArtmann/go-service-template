@@ -1,0 +1,181 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/LarsArtmann/stargazer-log/internal/stars"
+	"github.com/larsartmann/templ-components/display"
+	"github.com/larsartmann/templ-components/feedback"
+	"github.com/larsartmann/templ-components/icons"
+)
+
+// dashboard is the one page: the fleet's census as stat tiles, the newest
+// star events, and the per-repository rollup. It is a fragment; the shell's
+// frame supplies the document.
+templ dashboard(snap *stars.Snapshot, sweepErr error, authenticated bool) {
+	@display.PageHeader(display.PageHeaderProps{
+		Title:             "Star history",
+		SubtitleComponent: sweptLine(snap),
+	})
+	if !authenticated {
+		@feedback.Alert(feedback.AlertProps{
+			Title:   "No GitHub token",
+			Message: "The sweep runs unauthenticated, where GitHub allows 60 requests per hour. Put a personal access token in GITHUB_TOKEN to raise the budget to 5,000 requests.",
+			Type:    feedback.FeedbackWarning,
+		})
+	}
+	if sweepErr != nil {
+		@feedback.Alert(feedback.AlertProps{
+			Title:   "The latest sweep failed",
+			Message: fmt.Sprintf("%v. These numbers are the last good sweep; open /?refresh=1 to try again.", sweepErr),
+			Type:    feedback.FeedbackWarning,
+		})
+	}
+	if snap.StarCount() == 0 && len(snap.Repos) == 0 {
+		@display.EmptyState(display.EmptyStateProps{
+			Title:       "No public repositories",
+			Description: fmt.Sprintf("GitHub lists no public repositories for %s.", snap.Owner),
+			Icon:        icons.Star,
+		})
+	} else if snap.StarCount() == 0 {
+		@display.EmptyState(display.EmptyStateProps{
+			Title:       "No stars yet",
+			Description: fmt.Sprintf("%s's public repositories carry no recorded stars.", snap.Owner),
+			Icon:        icons.Star,
+			ActionText:  "Sweep again",
+			ActionHref:  "/?refresh=1",
+		})
+	} else {
+		@statCards(snap)
+		@recentCard(snap)
+		@reposCard(snap)
+	}
+}
+
+// sweptLine is the page subtitle: whose fleet, when it was swept, and the
+// refresh affordance beside it.
+templ sweptLine(snap *stars.Snapshot) {
+	GitHub stars across { string(snap.Owner) }'s public repositories, swept
+	@display.RelativeTime(display.RelativeTimeProps{Time: snap.FetchedAt, AutoRefresh: false})
+	· <a href="/?refresh=1">sweep again</a>
+}
+
+// statCards is the summary row: events, unique stargazers, repositories,
+// and the latest star.
+templ statCards(snap *stars.Snapshot) {
+	@display.Grid(display.GridProps{Cols: display.GridCols4}) {
+		@display.StatCard(display.StatCardProps{
+			Value: fmt.Sprint(snap.StarCount()),
+			Label: "Stars",
+			Icon:  icons.Star,
+		})
+		@display.StatCard(display.StatCardProps{
+			Value: fmt.Sprint(len(snap.Stargazers())),
+			Label: "Stargazers",
+			Icon:  icons.Users,
+		})
+		@display.StatCard(display.StatCardProps{
+			Value: fmt.Sprint(len(snap.Repos)),
+			Label: "Public repositories",
+		})
+		@latestCard(snap)
+	}
+}
+
+// latestCard names the newest event; its tile falls away on an empty
+// census.
+templ latestCard(snap *stars.Snapshot) {
+	if latest, ok := snap.Latest(); ok {
+		@display.StatCard(display.StatCardProps{
+			Value: string(latest.Login),
+			Label: string(latest.Repo),
+		})
+	}
+}
+
+// recentCard is the newest star events, newest first.
+templ recentCard(snap *stars.Snapshot) {
+	@display.Card(display.CardProps{
+		Title:    "Recent stars",
+		Subtitle: fmt.Sprintf("the newest %d of %d", min(recentStars, snap.StarCount()), snap.StarCount()),
+	}) {
+		@display.Table(display.TableProps{
+			Headers:     []string{"When", "Who", "Repository"},
+			CellPadding: display.TableCellPaddingCompact,
+			Body:        recentRows(snap),
+		})
+	}
+}
+
+// reposCard rolls the census up per repository: GitHub's own star count
+// beside the sweep's events.
+templ reposCard(snap *stars.Snapshot) {
+	@display.Card(display.CardProps{Title: "Repositories"}) {
+		@display.Table(display.TableProps{
+			Headers:     []string{"Repository", "Stars", "Latest star", "Stargazers"},
+			CellPadding: display.TableCellPaddingCompact,
+			Body:        repoRows(snap),
+		})
+	}
+}
+
+templ recentRows(snap *stars.Snapshot) {
+	for _, star := range snap.Recent(recentStars) {
+		<tr>
+			<td>
+				@display.RelativeTime(display.RelativeTimeProps{Time: star.At, AutoRefresh: false})
+			</td>
+			<td>
+				@display.ExternalLink(display.ExternalLinkProps{
+					Href:     profileURL(star.Login),
+					Text:     string(star.Login),
+					ShowIcon: false,
+				})
+			</td>
+			<td>
+				@display.ExternalLink(display.ExternalLinkProps{
+					Href:     repoURL(snap, star.Repo),
+					Text:     string(star.Repo),
+					ShowIcon: false,
+				})
+			</td>
+		</tr>
+	}
+}
+
+templ repoRows(snap *stars.Snapshot) {
+	for _, summary := range snap.Summaries() {
+		<tr>
+			<td>
+				@display.ExternalLink(display.ExternalLinkProps{
+					Href:     repoURL(snap, summary.Repo),
+					Text:     string(summary.Repo),
+					ShowIcon: false,
+				})
+			</td>
+			<td>{ fmt.Sprint(summary.GitHubCount) }</td>
+			<td>
+				@display.RelativeTime(display.RelativeTimeProps{
+					Time:        summary.Latest,
+					AutoRefresh: false,
+					EmptyText:   "never",
+				})
+			</td>
+			<td>{ loginNames(summary.Stargazers) }</td>
+		</tr>
+	}
+}
+
+// sweepFailed is what renders when no sweep has ever succeeded: the cause,
+// and the fix, on one card.
+templ sweepFailed(cause error) {
+	@display.PageHeader(display.PageHeaderProps{
+		Title:    "Star history",
+		Subtitle: "GitHub stars across the fleet's public repositories",
+	})
+	@feedback.Alert(feedback.AlertProps{
+		Title:   "The GitHub sweep failed",
+		Message: sweepFix(cause),
+		Type:    feedback.FeedbackError,
+	})
+}

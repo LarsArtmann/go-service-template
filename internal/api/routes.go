@@ -1,20 +1,30 @@
-// Package api owns the service's JSON routes. Both example routes are the
-// httpx return-(T, error) shape: nil error → JSON 200, classified error →
-// the no-leak error contract (same taxonomy as the preset's error pages).
+// Package api owns the service's JSON routes: the build status and the
+// star census, both the httpx return-(T, error) shape: nil error → JSON
+// 200, classified error → the no-leak error contract (same taxonomy as the
+// preset's error pages).
 package api
 
 import (
+	"context"
 	"fmt"
-	"net/http"
+	"time"
 
 	"github.com/LarsArtmann/stargazer-log/internal/routing"
+	"github.com/LarsArtmann/stargazer-log/internal/stars"
 	"github.com/larsartmann/go-appkit/httpx"
-	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 // Deps carries what handlers need. Keep it explicit — no package globals.
 type Deps struct {
 	Version string
+	Stars   StarsProvider
+}
+
+// StarsProvider serves the latest star census. *stars.Service is the
+// production implementation; the interface keeps the routes testable on a
+// fixture.
+type StarsProvider interface {
+	Snapshot(ctx context.Context) (*stars.Snapshot, error)
 }
 
 type statusResponse struct {
@@ -22,28 +32,59 @@ type statusResponse struct {
 	Version string `json:"version"`
 }
 
-// createExampleRequest is the wire adapter for POST /api/examples: every
-// field carries a json tag, and an untagged domain struct is never bound.
-type createExampleRequest struct {
-	Name string `json:"name"`
+// starsResponse is the wire shape of the census: every field carries a json
+// tag, and an untagged domain struct is never serialized.
+type starsResponse struct {
+	Owner     string     `json:"owner"`
+	FetchedAt time.Time  `json:"fetched_at"`
+	RepoCount int        `json:"repo_count"`
+	Repos     []repoJSON `json:"repos"`
+	StarCount int        `json:"star_count"`
+	Stars     []starJSON `json:"stars"`
 }
 
-// Validate is the hook httpx.ResultHandlerWithValidation runs after the
-// decode and before the handler. A field failure is a classified Rejection
-// so the client gets 400 with this code; a plain error would classify as
-// Transient and answer 503 with the family default message.
-func (r createExampleRequest) Validate() error {
-	if r.Name == "" {
-		return errorfamily.NewRejection("example.name_required", "name is required")
+type repoJSON struct {
+	Name     string `json:"name"`
+	URL      string `json:"url"`
+	Stars    int    `json:"stars"`
+	Archived bool   `json:"archived"`
+}
+
+type starJSON struct {
+	Repo  string    `json:"repo"`
+	Login string    `json:"login"`
+	At    time.Time `json:"at"`
+}
+
+// toStarsResponse maps the census onto its wire shape.
+func toStarsResponse(snap *stars.Snapshot) *starsResponse {
+	repos := make([]repoJSON, len(snap.Repos))
+	for i, repo := range snap.Repos {
+		repos[i] = repoJSON{
+			Name:     string(repo.Name),
+			URL:      repo.URL,
+			Stars:    repo.Stars,
+			Archived: repo.Archived,
+		}
 	}
 
-	return nil
-}
+	events := make([]starJSON, len(snap.Stars))
+	for i, star := range snap.Stars {
+		events[i] = starJSON{
+			Repo:  string(star.Repo),
+			Login: string(star.Login),
+			At:    star.At,
+		}
+	}
 
-// exampleResponse echoes the bound request; a real command would return
-// the resource it created.
-type exampleResponse struct {
-	Name string `json:"name"`
+	return &starsResponse{
+		Owner:     snap.Owner,
+		FetchedAt: snap.FetchedAt,
+		RepoCount: len(snap.Repos),
+		Repos:     repos,
+		StarCount: snap.StarCount(),
+		Stars:     events,
+	}
 }
 
 // Register mounts every route on the registrar. Pattern strings are
@@ -64,17 +105,22 @@ func Register(r routing.Registrar, deps Deps) error {
 		return fmt.Errorf("register GET /api/status: %w", err)
 	}
 
-	// The body decodes into createExampleRequest and its Validate runs
-	// before the handler; a decode or validation failure renders as a 400
-	// Rejection whose code names the failing rule. A success is 201 Created:
-	// the route creates the resource, so it answers like one
-	// (httpx.WithStatus carries the non-default 2xx beside the payload).
-	if err := r.Handle("POST /api/examples", httpx.ResultHandlerWithValidation(
-		func(_ *httpx.Context, in createExampleRequest) (httpx.Status[exampleResponse], error) {
-			return httpx.WithStatus(http.StatusCreated, exampleResponse(in)), nil
+	// The census sweeps GitHub on demand behind its TTL, so its body is
+	// only byte-stable between sweeps: Conditional hashes it into a strong
+	// ETag, and a poller that sends If-None-Match gets a 304 until the next
+	// sweep changes the data. A failed sweep classifies as a transient
+	// failure and answers the family default, not the raw cause.
+	if err := r.Handle("GET /api/stars", httpx.Conditional(httpx.ResultHandler(
+		func(c *httpx.Context) (*starsResponse, error) {
+			snap, err := deps.Stars.Snapshot(c.Request.Context())
+			if err != nil {
+				return nil, err
+			}
+
+			return toStarsResponse(snap), nil
 		},
-	), "create an example"); err != nil {
-		return fmt.Errorf("register POST /api/examples: %w", err)
+	)), "the star census as JSON, swept behind its TTL, ETag-cached"); err != nil {
+		return fmt.Errorf("register GET /api/stars: %w", err)
 	}
 
 	return nil
