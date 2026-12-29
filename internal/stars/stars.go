@@ -93,13 +93,13 @@ func (s *Snapshot) Latest() (Star, bool) {
 	return newest, true
 }
 
-// Recent returns the newest n star events, newest first.
+// Recent returns the newest n star events, newest first; a non-positive n
+// returns the whole history.
 func (s *Snapshot) Recent(n int) []Star {
-	if n <= 0 || n >= len(s.Stars) {
-		return newestFirst(s.Stars)
-	}
-
 	all := newestFirst(s.Stars)
+	if n <= 0 || n >= len(all) {
+		return all
+	}
 
 	return all[:n]
 }
