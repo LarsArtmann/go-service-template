@@ -302,6 +302,7 @@ func TestRegister_SweepRouteRendersRejections(t *testing.T) {
 				"family":  "rejection",
 				"code":    "bind.invalid_body",
 				"message": "request body is not valid JSON for this type",
+				"fix":     "Check your input and try again.",
 			},
 		},
 		{
@@ -311,6 +312,7 @@ func TestRegister_SweepRouteRendersRejections(t *testing.T) {
 				"family":  "rejection",
 				"code":    "bind.body_too_large",
 				"message": "request body exceeds the 1 MiB bind limit",
+				"fix":     "Check your input and try again.",
 			},
 		},
 	}
