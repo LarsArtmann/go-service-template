@@ -7,6 +7,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/LarsArtmann/stargazer-log/internal/routing"
@@ -25,12 +26,18 @@ type Deps struct {
 // fixture.
 type StarsProvider interface {
 	Snapshot(ctx context.Context) (*stars.Snapshot, error)
+	Refresh(ctx context.Context) (*stars.Snapshot, error)
 }
 
 type statusResponse struct {
 	Status  string `json:"status"`
 	Version string `json:"version"`
 }
+
+// sweepRequest is the wire adapter for POST /api/sweeps. The sweep carries
+// no options, so the body is an empty object; the bind still reads it,
+// which keeps the standard 1 MiB limit armed on this surface.
+type sweepRequest struct{}
 
 // starsResponse is the wire shape of the census: every field carries a json
 // tag, and an untagged domain struct is never serialized.
@@ -121,6 +128,22 @@ func Register(r routing.Registrar, deps Deps) error {
 		},
 	)), "the star census as JSON, swept behind its TTL, ETag-cached"); err != nil {
 		return fmt.Errorf("register GET /api/stars: %w", err)
+	}
+
+	// The sweep command is the programmable refresh the dashboard's
+	// "sweep again" link imitates: it forces a full sweep now and answers
+	// the fresh census. The body is an empty object.
+	if err := r.Handle("POST /api/sweeps", httpx.ResultHandlerWithValidation(
+		func(c *httpx.Context, _ sweepRequest) (httpx.Status[*starsResponse], error) {
+			snap, err := deps.Stars.Refresh(c.Request.Context())
+			if err != nil {
+				return httpx.Status[*starsResponse]{}, err
+			}
+
+			return httpx.WithStatus(http.StatusOK, toStarsResponse(snap)), nil
+		},
+	), "force a GitHub sweep now, answer the fresh census; body: {}"); err != nil {
+		return fmt.Errorf("register POST /api/sweeps: %w", err)
 	}
 
 	return nil
