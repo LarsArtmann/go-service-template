@@ -74,7 +74,7 @@ if [ "${1:-}" = "--self-test" ]; then
 	for cmd in \
 		"go build ./..." \
 		"go vet ./..." \
-		"nix build .#app-image" \
+		"nix build .#stargazer-log-image" \
 		"docs-gates run ." \
 		"docker load" \
 		"scripts/image-smoke.sh" \
@@ -157,12 +157,12 @@ fi
 classified NEEDS_RUNTIME "docker load"
 classified NEEDS_RUNTIME "docker run --rm -p 8080:8080"
 classified NEEDS_RUNTIME "scripts/image-smoke.sh"
-classified NEEDS_RUNTIME "nix run .#app-image-push"
+classified NEEDS_RUNTIME "nix run .#stargazer-log-image-push"
 classified NEEDS_RUNTIME "gh workflow run image-push.yml" # also needs a pushed commit
 classified NEEDS_RUNTIME "systemd-run"
 classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
 classified NEEDS_RUNTIME "scripts/adopter-smoke.sh"      # clones, renames and boots a copy of the repo: minutes, network and the host toolchain (documented: CONTRIBUTING "Template changes", README "Start")
-classified NEEDS_RUNTIME "systemd-analyze --user verify" # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
+classified NEEDS_RUNTIME "systemd-analyze --user verify" # needs the binary at %h/.local/bin/stargazer-log (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
 
 if [ "$failures" -eq 0 ]; then
 	note "docs-command smoke: clean"

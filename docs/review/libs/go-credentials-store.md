@@ -23,7 +23,7 @@ Not used at all, and that is correct for this repo. go-credentials-store is not 
 - ABSENT: no template source references it, not even the word "credential" (`rg -n -i 'credential' cmd/ internal/ views/` matches nothing across all 7 files).
 - ABSENT (preset check): go-appkit does not reference it either (`rg -l 'go-credentials-store' /home/lars/projects/go-appkit` matches nothing), so no PRESET-MEDIATED usage exists.
 - GRAPH-ONLY family adjacency, stated explicitly: the store's own foundation IS in the template's indirect block, reached only through the build-tag-gated events leg (`internal/events` -> `go-appkit/cqrs` -> `go-cqrs-lite/system/v4 v4.16.0` `go.mod:93`, `metaengine/v4 v4.20.0` `go.mod:84`, `metaengine/sqliteengine/v4 v4.6.0` `go.mod:83`). The store pins the same three modules (lib `go.mod`), so much of its tree is already graph-adjacent; but its distinctive dependencies are absent from the template graph (verified: no `go-cqrs-lite/encryption/v4`, no `prometheus/client_golang` in template go.mod). Family-graph presence is NOT usage: nothing in the template boots a store, resolves, or mounts anything.
-- The template's secret posture today: env-driven config (`cmd/app/main.go:63-66` serveFlags empty on purpose; `internal/app/service.go:32-33,40`), no file layer wired yet, no secret at rest anywhere, `SECURITY.md:41` commits the no-secret rule.
+- The template's secret posture today: env-driven config (`cmd/stargazer-log/main.go:63-66` serveFlags empty on purpose; `internal/app/service.go:32-33,40`), no file layer wired yet, no secret at rest anywhere, `SECURITY.md:41` commits the no-secret rule.
 
 ## Capability inventory
 

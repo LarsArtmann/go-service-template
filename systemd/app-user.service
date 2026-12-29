@@ -1,13 +1,13 @@
 [Unit]
-Description=the <name> service (go-appkit preset spine, user manager)
+Description=the stargazer-log service (go-appkit preset spine, user manager)
 # The system unit waits for network-online.target; the user manager has no
 # such target, so a user unit simply starts with the session.
 
 [Service]
 Type=notify
-# Install the binary where you can execute it (e.g. `nix build .#app` and
-# copy result/bin/app, or a static build) and point ExecStart at it.
-ExecStart=%h/.local/bin/app serve
+# Install the binary where you can execute it (e.g. `nix build .#stargazer-log` and
+# copy result/bin/stargazer-log, or a static build) and point ExecStart at it.
+ExecStart=%h/.local/bin/stargazer-log serve
 Environment=APP_ADDR=:8080
 # Same production posture as the system unit: the standard security profile
 # (production headers + 1 MiB body limit). strict needs origins in code, so

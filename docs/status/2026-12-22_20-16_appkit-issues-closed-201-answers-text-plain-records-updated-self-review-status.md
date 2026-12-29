@@ -24,7 +24,7 @@
 >   preset v0.2.0, httpx v0.3.0, root v0.14.0, health v0.4.0, realtime v0.2.1.
 >   `git tag --contains` in the checkout: `Config.Endpoints` is in every tag
 >   from preset v0.1.2 on.
-> - Wire check at 17:11 CET on `go build ./cmd/app` of `4a851b6` (`go.mod:12`
+> - Wire check at 17:11 CET on `go build ./cmd/stargazer-log` of `4a851b6` (`go.mod:12`
 >   httpx v0.3.0, `go.mod:14` preset v0.2.0), booted on `127.0.0.1:18555`
 >   with `APPKIT_UI=off`: `GET /api/status` 200 with `Content-Type:
 >   application/json`; `POST /api/examples` 201 with a 12-byte body and
@@ -109,7 +109,7 @@
      does not exist, now names `views/home.templ`; the row count reads 40 and
      7, and the self-test agrees. Commits `d65dcc6`, `dab587f`.
    - `README.md`: the Verify block lists `scripts/probe.sh --edge
-     result/bin/app` (`README.md:130`). That closes item 26 of the 2026-12-16
+     result/bin/stargazer-log` (`README.md:130`). That closes item 26 of the 2026-12-16
      report, annotated `done at c58140b` there (commit `39ed66d`); the
      command runs clean. Why it came up: d3. Commit `c58140b`.
    - The 15:18 report: six inline corrections and an appendix (item c2 by the

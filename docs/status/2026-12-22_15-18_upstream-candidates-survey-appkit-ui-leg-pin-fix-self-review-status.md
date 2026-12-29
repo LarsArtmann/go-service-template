@@ -66,7 +66,7 @@
 >   `internal/app/legs_stream_test.go:67` (seen in editor diagnostics only).
 > - Whether the erraudit, art-dupl and branching-flow warnings of the dev gate
 >   predate this session: no earlier run was compared. The art-dupl warning at
->   `cmd/app/main_test.go:266` sits in the block this session extended.
+>   `cmd/stargazer-log/main_test.go:266` sits in the block this session extended.
 > - The counting rule of the structure linter is inferred from three runs
 >   (220 lines read as 221, 219 passes); its source was not found in BuildFlow.
 > - `CONTRIBUTING.md` was not read in full; the library-deep-dive `SKILL.md`
@@ -113,7 +113,7 @@
    pinned four `APPKIT_*` switches; preset v0.2.0, which `go.mod` already
    requires, reads a fifth (`APPKIT_UI`, `preset/env.go:16`). With
    `APPKIT_UI=on` exported, `newService` failed with `preset.ui_no_pages`.
-   Fixed in `internal/app/service_test.go`, `cmd/app/main_test.go` and
+   Fixed in `internal/app/service_test.go`, `cmd/stargazer-log/main_test.go` and
    `internal/app/events_test.go` (the tagged end-to-end test booted `Serve`
    with no pin at all and reported a misleading cause, "the event service's
    ready check is not wired"); one sentence added to the existing preset-facts
@@ -197,7 +197,7 @@ From this session's own observations only:
 4. **I widened a split brain instead of only reporting it.** `pinPresetLegs`
    exists in two packages and now has five lines in each; the third copy of
    the truth is the switch list in preset's `env.go`; the dev gate's art-dupl
-   warning at `cmd/app/main_test.go:266` names the duplicate. The next preset
+   warning at `cmd/stargazer-log/main_test.go:266` names the duplicate. The next preset
    leg rots both copies again. The fix was right for today; the real fix is
    upstream (Appendix A, row 2), one shared helper here (f13), and a
    mechanical gate (f6).
@@ -352,7 +352,7 @@ are ROADMAP fuel or depend on upstream.
 | 29    | Add a CI step that runs the suite with every `APPKIT_*` switch exported to a non-default value (`APPKIT_UI=on APPKIT_SECURITY=strict`), the shape that found today's defect.                                                                                                                                                                                                             | Medium   | S      | Quality           |
 | 30    | Fix `TODO_LIST.md`'s header: it says "Last sweep: 2026-12-06" while row 30 was amended on 2026-12-15 and rows 38 and 41 changed since.                                                                                                                                                                                                                                                   | Low      | S      | Documentation     |
 | 31    | Add an errata note to `docs/review/libs/go-appkit.md` (the 100/100 report predates preset v0.2.0): the flip triggers for the UI leg and the endpoint listing have fired.                                                                                                                                                                                                                 | Medium   | S      | Documentation     |
-| 32    | When go-nix-helpers ships an image-layout output, replace the sed on `apps.app-image-load.program` (`flake.nix:194`) with it.                                                                                                                                                                                                                                                            | Medium   | S      | Cleanup           |
+| 32    | When go-nix-helpers ships an image-layout output, replace the sed on `apps.stargazer-log-image-load.program` (`flake.nix:194`) with it.                                                                                                                                                                                                                                                            | Medium   | S      | Cleanup           |
 | 33    | Take go-nix-helpers #12 (templ treefmt exclusion) when it lands and delete the local `treefmt.programs` excludes in `flake.nix`.                                                                                                                                                                                                                                                         | Low      | S      | Cleanup           |
 | 34    | Run BuildFlow itself in CI instead of the hand-wired steps (ROADMAP theme 4), so a red dev gate such as rows 2 and 3 is seen on every push.                                                                                                                                                                                                                                              | Medium   | L      | Quality           |
 
@@ -432,7 +432,7 @@ Context for the inline corrections above; the body is otherwise unchanged.
   added for #107), `TODO_LIST.md` (row 42 added, row 30 noted),
   `FEATURES.md` (the `POST /api/examples` row moved to PARTIALLY_FUNCTIONAL;
   row counts 40 and 7), `README.md` (the "Verify" block now lists
-  `scripts/probe.sh --edge result/bin/app`, which closes item 26 of the
+  `scripts/probe.sh --edge result/bin/stargazer-log`, which closes item 26 of the
   2026-12-16 report, annotated `done at c58140b`).
 - Two notes from recording this. `Config.Endpoints` first shipped in preset
   v0.1.2 (`git tag --contains`), not only in v0.2.0 as a2 says. And a new

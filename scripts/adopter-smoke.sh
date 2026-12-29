@@ -39,7 +39,7 @@ done
 NAME="${POSITIONAL[1]:-wobble}"
 WORKDIR="${POSITIONAL[0]:-$HOME/.cache/$(basename "$REPO_ROOT")-adopter-smoke}"
 DISPLAY="$(printf '%s' "$NAME" | cut -c1-1 | tr '[:lower:]' '[:upper:]')$(printf '%s' "$NAME" | cut -c2-)"
-OLD_MODULE='github.com/example/go-service-template'
+OLD_MODULE='github.com/LarsArtmann/stargazer-log'
 NEW_MODULE="github.com/you/$NAME"
 COMMAND="app"
 [ "$KEEP_COMMAND" -eq 1 ] || COMMAND="$NAME"
@@ -97,7 +97,7 @@ rewrite "$OLD_MODULE" "s|$OLD_MODULE|$NEW_MODULE|g"
 
 heading "step 2: names"
 perl -pi -e 's|^(\tName\s*=\s*)"app"|$1\x22'"$DISPLAY"'\x22|; s|"the <name> service|\x22the '"$NAME"' service|' internal/app/service.go
-perl -pi -e 's|^// Command app is the <name> service|// Command app is the '"$NAME"' service|' cmd/app/main.go
+perl -pi -e 's|^// Command stargazer-log is the <name> service|// Command stargazer-log is the '"$NAME"' service|' cmd/stargazer-log/main.go
 perl -pi -e 's|^Description=the <name> service|Description=the '"$NAME"' service|' systemd/app.service systemd/app-user.service
 perl -pi -e 's|^  description = "the <name> service|  description = \x22the '"$NAME"' service|; s|^(\s*description = )"the <name> service";|$1\x22the '"$NAME"' service\x22;|' flake.nix
 if rg -n '<name>' --glob '!*.md' --glob '!scripts/ci-nix-out-links.py' --glob '!scripts/adopter-smoke.sh' .; then bad "a <name> placeholder survived"; else ok "no <name> placeholder left outside markdown"; fi
@@ -105,15 +105,15 @@ if rg -n '<name>' --glob '!*.md' --glob '!scripts/ci-nix-out-links.py' --glob '!
 heading "step 3: package name"
 perl -pi -e 's|^(\s*pname = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
 # shellcheck disable=SC2016  # ${1} is perl's capture group, not a shell variable
-rewrite '\.#app\b|packages\.app\b|apps\.app\b' 's{(\.#|packages\.|apps\.)app\b}{${1}'"$NAME"'}g'
+rewrite '\.#stargazer-log\b|packages\.app\b|apps\.app\b' 's{(\.#|packages\.|apps\.)app\b}{${1}'"$NAME"'}g'
 
 heading "step 4: command name"
 if [ "$KEEP_COMMAND" -eq 1 ]; then
 	echo "/$NAME" >>.gitignore
-	ok "kept cmd/app; added /$NAME to .gitignore"
+	ok "kept cmd/stargazer-log; added /$NAME to .gitignore"
 else
-	git mv "cmd/app" "cmd/$NAME" || {
-		bad "git mv cmd/app failed"
+	git mv "cmd/stargazer-log" "cmd/$NAME" || {
+		bad "git mv cmd/stargazer-log failed"
 		exit 1
 	}
 	perl -pi -e 's|^(\s*command = )"app";|$1\x22'"$NAME"'\x22;|' flake.nix
@@ -132,7 +132,7 @@ go build ./... || bad "go build failed"
 
 heading "step 7: prove it"
 grep_is_empty "old module path" "$OLD_MODULE"
-grep_is_empty "old package name" '\.#app\b|packages\.app\b|apps\.app\b'
+grep_is_empty "old package name" '\.#stargazer-log\b|packages\.app\b|apps\.app\b'
 [ "$KEEP_COMMAND" -eq 1 ] || grep_is_empty "old command name" '(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b|^/app$'
 left=$(gofmt -l . | tr '\n' ' ')
 if [ -z "$left" ]; then ok "gofmt: nothing to reformat"; else bad "gofmt lists: $left"; fi

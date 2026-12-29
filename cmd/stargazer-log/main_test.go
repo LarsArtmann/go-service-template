@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/example/go-service-template/internal/app"
+	"github.com/LarsArtmann/stargazer-log/internal/app"
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
 )

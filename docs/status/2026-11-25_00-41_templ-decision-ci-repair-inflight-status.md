@@ -119,9 +119,9 @@ routing markers where they were needed for the freshness gate.
 8. Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.
 9. T-19.1: transient systemd unit from the Nix binary, READY in journal.
 10. T-19.2: watchdog pings ×2 intervals, SIGTERM → STOPPING + clean exit.
-    ~~11. T-15.1: `cmd/app` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-    ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-    ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~11. T-15.1: `cmd/stargazer-log` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
 11. T-25.1: README "service or web app?" routing box + adopter pointers.
 12. T-25.2: POST validation example + rendered-error-shape test.
 13. T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard
@@ -130,7 +130,7 @@ routing markers where they were needed for the freshness gate.
     ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at 7477934 (filed upstream: go-appkit #108; #85 closed)
     ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
     ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at 4affa6b (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
-15. File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo
+15. File go-nix-helpers issue: `apps.stargazer-log-image-load` broken with stock skopeo
     (nix transport not compiled in) — include the proven error + fix options.
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
 16. T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).

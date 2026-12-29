@@ -1,5 +1,5 @@
 {
-  description = "the <name> service — scaffolded from go-service-template (go-appkit preset spine)";
+  description = "the stargazer-log service — scaffolded from go-service-template (go-appkit preset spine)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -30,12 +30,12 @@
       # -image-push pair, and with them the image repository
       # (container.registry/<pname>). Hoisted so the rename of the README's
       # "Start" section is one edit: every reference below follows.
-      pname = "app";
+      pname = "stargazer-log";
       # The binary's name, taken from its directory under cmd/: it builds
       # bin/<command>, rides as meta.mainProgram into the image entry point
       # (/bin/<command>) and is what `nix run` starts. Independent of pname:
       # a package may ship a differently named binary.
-      command = "app";
+      command = "stargazer-log";
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [ inputs.go-nix-helpers.flakeModules.go-standard ];
@@ -298,7 +298,7 @@
 
       go-standard = {
         inherit pname;
-        description = "the <name> service";
+        description = "the stargazer-log service";
         # The module names the main program after pname unless told otherwise;
         # the command directory is the truth here (README "Start", step 4).
         extraMeta.mainProgram = command;
@@ -335,15 +335,13 @@
         ldflags = [
           "-s"
           "-w"
-          "-X github.com/example/go-service-template/internal/app.Version=${
-            self.rev or self.dirtyRev or "dev"
-          }"
+          "-X github.com/LarsArtmann/stargazer-log/internal/app.Version=${self.rev or self.dirtyRev or "dev"}"
         ];
 
         # OCI image built from Nix (nix2container, auto-wired by the
         # composite module — no extra flake input): non-root 65532:65532,
         # cacert included, content-hash tag. Linux-only outputs:
-        # packages.app-image, apps.app-image-load / app-image-push,
+        # packages.stargazer-log-image, apps.stargazer-log-image-load / app-image-push,
         # checks.<system>.container-structure.
         container = {
           enable = true;

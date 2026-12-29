@@ -7,7 +7,7 @@
 #
 # The flake builds the image (nix2container, no Dockerfile); this workflow
 # only ships it through the go-standard module's own push app
-# (`nix run .#app-image-push`), so CI owns the credentials instead of the
+# (`nix run .#stargazer-log-image-push`), so CI owns the credentials instead of the
 # developer machine. No secret is configured: the built-in GITHUB_TOKEN
 # carries `packages: write` for this repository's packages.
 #
@@ -44,13 +44,13 @@ jobs:
       # The app pushes the image under its content-hash tag: identical
       # inputs give an identical tag.
       - name: Push image
-        run: nix run .#app-image-push
+        run: nix run .#stargazer-log-image-push
 
       # The content-hash tag is reproducible but not findable from a commit,
       # so the same layers also get the commit's short sha as a second tag.
       - name: Tag the commit
         run: |
-          name="$(nix eval --raw .#app-image.imageName)"
-          tag="$(nix eval --raw .#app-image.imageTag)"
+          name="$(nix eval --raw .#stargazer-log-image.imageName)"
+          tag="$(nix eval --raw .#stargazer-log-image.imageTag)"
           nix shell nixpkgs#skopeo -c skopeo copy "docker://$name:$tag" "docker://$name:${GITHUB_SHA::12}"
           echo "pushed $name:$tag and $name:${GITHUB_SHA::12}"

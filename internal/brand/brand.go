@@ -17,7 +17,7 @@ import (
 	"path"
 	"time"
 
-	"github.com/example/go-service-template/internal/routing"
+	"github.com/LarsArtmann/stargazer-log/internal/routing"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 

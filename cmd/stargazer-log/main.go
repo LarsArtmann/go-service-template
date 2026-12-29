@@ -1,4 +1,4 @@
-// Command app is the <name> service: a cmdguard `serve` verb over the
+// Command stargazer-log is the stargazer-log service: a cmdguard `serve` verb over the
 // go-appkit preset spine. Everything production-shaped is inherited from the
 // framework — graceful drain, health + dashboard, error pages, sd_notify,
 // env-switched otel/security/realtime legs — so this file stays small on
@@ -6,7 +6,7 @@
 //
 // Run:
 //
-//	go run ./cmd/app serve
+//	go run ./cmd/stargazer-log serve
 package main
 
 import (
@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/example/go-service-template/internal/app"
+	"github.com/LarsArtmann/stargazer-log/internal/app"
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 )
 

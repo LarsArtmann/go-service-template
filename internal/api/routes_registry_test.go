@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/example/go-service-template/internal/api"
-	"github.com/example/go-service-template/internal/routing/routingtest"
+	"github.com/LarsArtmann/stargazer-log/internal/api"
+	"github.com/LarsArtmann/stargazer-log/internal/routing/routingtest"
 )
 
 // The registry seam: what the package registers carries a one-line summary,

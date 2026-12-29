@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="brand-title">
-  <title id="brand-title">app</title>
+  <title id="brand-title">stargazer-log</title>
   <defs>
     <linearGradient id="brand-gradient" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f8fafc"/>
@@ -8,5 +8,5 @@
   </defs>
   <rect width="96" height="96" rx="22" fill="#0f172a"/>
   <rect x="0.75" y="0.75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
-  <g fill="url(#brand-gradient)"><g transform="translate(29.206 26)"><path d="M0 44 11.57 0H26.02L37.59 44H29.04L26.65 34.32H10.94L8.55 44ZM12.89 26.65H24.7L19.36 5.22H18.23Z"/></g></g>
+  <g fill="url(#brand-gradient)"><g transform="translate(31.681 26)"><path d="M16.62 44Q11.73 44 7.98 42.25Q4.23 40.49 2.12 37.23Q0 33.97 0 29.37V27.68H7.86V29.37Q7.86 33.18 10.21 35.09Q12.57 36.99 16.62 36.99Q20.73 36.99 22.76 35.36Q24.78 33.73 24.78 31.19Q24.78 28.53 22.57 27.35Q20.37 26.17 16.26 25.26L14.87 24.96Q10.52 23.99 7.4 22.51Q4.29 21.03 2.63 18.62Q0.97 16.2 0.97 12.33Q0.97 6.53 5.05 3.26Q9.13 0 15.9 0Q20.43 0 23.96 1.54Q27.5 3.08 29.52 6.13Q31.55 9.19 31.55 13.78V15.59H23.69V13.78Q23.69 10.15 21.61 8.58Q19.52 7.01 15.9 7.01Q12.27 7.01 10.55 8.37Q8.82 9.73 8.82 12.09Q8.82 14.45 10.64 15.71Q12.45 16.98 16.26 17.83L17.65 18.13Q22.18 19.1 25.54 20.61Q28.89 22.12 30.76 24.6Q32.64 27.08 32.64 30.95Q32.64 34.81 30.67 37.74Q28.71 40.68 25.11 42.34Q21.52 44 16.62 44Z"/></g></g>
 </svg>

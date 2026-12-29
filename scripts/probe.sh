@@ -5,7 +5,7 @@
 # ritual in AGENTS.md and CONTRIBUTING.md).
 #
 # Usage:
-#   scripts/probe.sh [path-to-binary]        # binary default: ./app
+#   scripts/probe.sh [path-to-binary]        # binary default: ./stargazer-log
 #
 # Environment:
 #   PROBE_PORT            listen port (default 18099; overridden if taken)
@@ -15,7 +15,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="${1:-$REPO_ROOT/app}"
+BIN="${1:-$REPO_ROOT/stargazer-log}"
 PORT="${PROBE_PORT:-18099}"
 EXPECT_VERSION="${PROBE_EXPECT_VERSION:-}"
 
@@ -24,7 +24,7 @@ EXPECT_VERSION="${PROBE_EXPECT_VERSION:-}"
 EDGE_ONLY=0
 if [ "${1:-}" = "--edge" ]; then
 	EDGE_ONLY=1
-	BIN="${2:-$REPO_ROOT/app}"
+	BIN="${2:-$REPO_ROOT/stargazer-log}"
 fi
 
 failures=0
@@ -38,7 +38,7 @@ expect() { # want actual what
 }
 
 [ -x "$BIN" ] || {
-	bail "binary not executable: $BIN (build it: go build -o app ./cmd/app)"
+	bail "binary not executable: $BIN (build it: go build -o stargazer-log ./cmd/stargazer-log)"
 	exit 1
 }
 

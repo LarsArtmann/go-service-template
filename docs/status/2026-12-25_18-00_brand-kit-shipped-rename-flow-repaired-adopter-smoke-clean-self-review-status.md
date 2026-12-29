@@ -221,7 +221,7 @@ exists, and a drift alarm between the README's step titles and the script.
   integrated (section f, SystemNix item) or the passthru is decoration.
 - `scripts/adopter-smoke.sh`: wired into docs, not into CI. Value is real
   but only on demand.
-- Pre-existing, unchanged: `nix run .#app-image-load` has never met a
+- Pre-existing, unchanged: `nix run .#stargazer-log-image-load` has never met a
   daemon; the `GET /` page links a stylesheet nothing serves (TODO 44).
 
 **Scope creep trap?** Yes, see d11. The probe was mandatory; the depth was
@@ -389,7 +389,7 @@ This session's loose ends
    the pre-existing `dashboardIcons` pack exists. If no: the brand work is
    complete as it stands. If yes: which surface, and at what size?
 2. Should an adopter rename the command directory by default
-   (`cmd/app` becomes `cmd/<service>`, README step 4), or should the
+   (`cmd/stargazer-log` becomes `cmd/<service>`, README step 4), or should the
    archetype keep a fixed `app` command name and drop step 4 to a note? I
    made the rename the default and `--keep-command` the alternative.
 3. Do you want the three upstream items filed (go-nix-helpers warning on

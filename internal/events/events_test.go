@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/example/go-service-template/internal/events"
+	"github.com/LarsArtmann/stargazer-log/internal/events"
 )
 
 // The skeleton's wiring comment, executed: New opens the SQLite file named

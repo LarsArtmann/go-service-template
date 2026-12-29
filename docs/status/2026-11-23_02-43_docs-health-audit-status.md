@@ -16,13 +16,13 @@ VERIFY + ANNOTATE) · backlog basis: the 2026-11-22 migration status report's
 - `buildflow --build-mode full` — 0 failed in the final runs (62 steps;
   60 on the first). Advisory findings are env/tool noise: nixpkgs CVE feed,
   `go-humanize` unavailability, the self-referential `goTarballHash` hint.
-- Nix-built binary `result/bin/app` probed: boot on `APP_ADDR=:18089`;
+- Nix-built binary `result/bin/stargazer-log` probed: boot on `APP_ADDR=:18089`;
   `/healthz`, `/readyz`, `/startupz`, `/api/status`, `/version`, `/health`
   and `/` all 200; `/nope` 404; five-phase SIGTERM drain (`ready_flip`,
   `drain_hooks`, `drain_wait`, `listener_close`, `shutdown_hooks`) ending in
   `graceful shutdown complete result=ok`; `version` prints the git rev;
   `doctor` 2/2.
-- `nix build .#app .#app-image .#checks.x86_64-linux.container-structure
+- `nix build .#stargazer-log .#stargazer-log-image .#checks.x86_64-linux.container-structure
   .#checks.x86_64-linux.vendor-hash` (plus `build`, `format`, `treefmt`) —
   all build.
 - Rename flow on a `git archive` copy: the documented `grep -rl | xargs perl
@@ -94,7 +94,7 @@ VERIFY + ANNOTATE) · backlog basis: the 2026-11-22 migration status report's
 - A real darwin build (`nix flake check` on macOS).
 - Upstream BuildFlow: `.dockerignore` reproduction + issue; positive `no-dockerfile` gate.
 - Pre-commit hook decision for freshly cloned adopters.
-- Tests for `cmd/app`, `internal/app`, `views` (0% statement coverage today).
+- Tests for `cmd/stargazer-log`, `internal/app`, `views` (0% statement coverage today).
 
 ## d) TOTALLY FUCKED UP
 
@@ -182,7 +182,7 @@ VERIFY + ANNOTATE) · backlog basis: the 2026-11-22 migration status report's
 
 **Quality / engineering:**
 
-16. Test `cmd/app`, `internal/app`, and `views` (0% coverage today). — High/M/Quality `<!-- fresh:skip: routed to TODO_LIST row 15 -->`
+16. Test `cmd/stargazer-log`, `internal/app`, and `views` (0% coverage today). — High/M/Quality `<!-- fresh:skip: routed to TODO_LIST row 15 -->`
 17. Add the docs-command smoke check. — High/M/Quality `<!-- fresh:skip: routed to TODO_LIST row 16 -->`
 18. Give the gate a fixed nix budget (`.buildflow.yml` or a documented flag) so dirty-tree runs stop dying on adaptive deadlines. — Medium/S/Quality `<!-- fresh:skip: routed to ROADMAP theme 4 -->`
 19. Add `curl` + `doctor` steps to the README Verify block from the probe used here. — Low/S/Documentation `<!-- fresh:skip: routed to ROADMAP theme 3 -->`
@@ -215,7 +215,7 @@ VERIFY + ANNOTATE) · backlog basis: the 2026-11-22 migration status report's
 ## g) Questions I cannot answer myself
 
 1. **Image publishing:** CI pushes to `ghcr.io/larsartmann/<name>` (which means
-   registry credentials live in CI), or is `nix run .#app-image-push` the
+   registry credentials live in CI), or is `nix run .#stargazer-log-image-push` the
    policy and CI stays push-free? This decides TODO row 5 and whether the
    workflow needs secrets at all.
 2. **Go floor:** the fleet ritual pins the patch version (`go 1.27.4`,

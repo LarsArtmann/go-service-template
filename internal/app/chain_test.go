@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/example/go-service-template/internal/brand"
+	"github.com/LarsArtmann/stargazer-log/internal/brand"
 	appkit "github.com/larsartmann/go-appkit"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
 	"github.com/larsartmann/go-appkit/testkit"

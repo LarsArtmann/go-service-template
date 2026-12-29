@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/example/go-service-template/internal/routing/routingtest"
+	"github.com/LarsArtmann/stargazer-log/internal/routing/routingtest"
 )
 
 // pngSignature is the eight bytes every PNG starts with.

@@ -4,8 +4,8 @@ import (
 	"encoding/json/v2"
 	"net/http"
 
+	"github.com/LarsArtmann/stargazer-log/internal/brand"
 	"github.com/a-h/templ"
-	"github.com/example/go-service-template/internal/brand"
 	"github.com/larsartmann/go-appkit/appshell"
 	"github.com/larsartmann/go-appkit/security"
 	"github.com/larsartmann/httputil"

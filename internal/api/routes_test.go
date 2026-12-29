@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/example/go-service-template/internal/api"
-	"github.com/example/go-service-template/internal/routing/routingtest"
+	"github.com/LarsArtmann/stargazer-log/internal/api"
+	"github.com/LarsArtmann/stargazer-log/internal/routing/routingtest"
 	"github.com/larsartmann/go-appkit/httpx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )

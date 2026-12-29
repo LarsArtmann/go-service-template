@@ -80,7 +80,7 @@ policy, and series integrity.
 - **P0 completeness** — gitleaks, lint caching, events-tag build, templ-regen
   drift, darwin eval (rows 12, 13, 18, 3).
 - **P3 template surface** — the repo's own seams are the least-tested code it
-  ships: 0% statement coverage in `cmd/app`, `internal/app`, `views` (row 15),
+  ships: 0% statement coverage in `cmd/stargazer-log`, `internal/app`, `views` (row 15),
   plus row 25's documentation/examples work.
 - **P4 audit-series integrity** — 21 reports carrying ~1,116 citations, errata
   (row 26), mechanized gates (row 27), independent QC (row 28), discoverability
@@ -287,7 +287,7 @@ row (or `roadmap` for direction that is deliberately not scheduled).
 | 32   | T-30.2 | File upstream issues, batch A (libraries with confirmed defects)         | 30      | High   | M      | 75  | T-30.1     |
 | 33   | T-30.3 | File upstream issues, batch B (capability gaps and routing tags)         | 30      | High   | M      | 75  | T-30.2     |
 | 34   | T-3.1  | Add the darwin eval job (or `flake check --all-systems`) to CI           | 3       | High   | S      | 45  | T-4.2      |
-| 35   | T-15.1 | Test `cmd/app` CLI wiring                                                | 15      | Medium | M      | 50  | —          |
+| 35   | T-15.1 | Test `cmd/stargazer-log` CLI wiring                                                | 15      | Medium | M      | 50  | —          |
 | 36   | T-15.2 | Test `internal/app` config load and composition                          | 15      | Medium | M      | 50  | T-15.1     |
 | 37   | T-15.3 | Test the `views` page                                                    | 15      | Medium | S      | 30  | T-15.2     |
 | 38   | T-19.1 | Probe the systemd path with a transient unit                             | 19      | Medium | M      | 50  | G2         |
@@ -373,7 +373,7 @@ Every step is independently verifiable. `Parent` is the L1 task it belongs to.
 | 1.1.1  | Inventory runtime options (podman from nix, CI runner, remote host) | 10  | T-1.1  |
 | 1.1.2  | Pick one and record the decision plus its failure mode              | 10  | T-1.1  |
 | 1.1.3  | Prove the runtime starts a trivial image                            | 10  | T-1.1  |
-| 1.2.1  | Load `.#app-image` and capture its tag                              | 10  | T-1.2  |
+| 1.2.1  | Load `.#stargazer-log-image` and capture its tag                              | 10  | T-1.2  |
 | 1.2.2  | Run it on a free port and probe the endpoint matrix                 | 12  | T-1.2  |
 | 1.2.3  | Assert `/version` is a git rev, not `dev`                           | 8   | T-1.2  |
 | 1.2.4  | SIGTERM it and grep the five drain phases                           | 10  | T-1.2  |
@@ -549,7 +549,7 @@ Every step is independently verifiable. `Parent` is the L1 task it belongs to.
 | P0    | `dprint` and the full gate are green again; CI runs green on `master`; the run URL is in the report; gitleaks, cache, events-tag, templ, darwin all land |
 | P1    | The image boots and drains in a repeatable check; the probe script is committed; the renamed clone builds                                                |
 | P2    | Both preset issues are filed with repro; the passthroughs merge; the tuple is stamped and probed                                                         |
-| P3    | `cmd/app`, `internal/app`, and `views` have tests; the docs examples execute                                                                             |
+| P3    | `cmd/stargazer-log`, `internal/app`, and `views` have tests; the docs examples execute                                                                             |
 | P4    | The series gates are scripts, QC has run, errata are fixed, upstream findings are filed                                                                  |
 | P5    | Both owner decisions are recorded; the portability and upstream issues are filed; small debts are closed                                                 |
 

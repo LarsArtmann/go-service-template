@@ -23,38 +23,38 @@ Then rename (the only mechanical step). Every place the template name lives:
 1. **Module path** — `go.mod` plus every import:
 
    ```bash
-   grep -rl 'github.com/example/go-service-template' --exclude-dir=.git --exclude-dir=result . \
-     | xargs perl -pi -e 's|github.com/example/go-service-template|github.com/you/your-service|g'
+   grep -rl 'github.com/LarsArtmann/stargazer-log' --exclude-dir=.git --exclude-dir=result . \
+     | xargs perl -pi -e 's|github.com/LarsArtmann/stargazer-log|github.com/you/your-service|g'
    ```
 
    That set is `go.mod`, every Go file that imports a sibling package,
    `flake.nix` (the `ldflags -X` path), the docs and this README.
-2. **Names** — the `internal/app` `Name`/`Short` consts, the `cmd/app`
+2. **Names** — the `internal/app` `Name`/`Short` consts, the `cmd/stargazer-log`
    doc comment (it carries a `<name>` placeholder too), the
    `systemd/*.service` `Description` lines, the `flake.nix` `description`
    fields, and the `<name>` placeholders in `flake.nix` and `systemd/`.
 3. **Package name** — `pname` (one `let` binding at the top of `flake.nix`)
-   names the Nix outputs (`packages.app`, `packages.app-image`, the
-   `apps.app-image-load` / `-push` pair) and the image repository:
+   names the Nix outputs (`packages.stargazer-log`, `packages.stargazer-log-image`, the
+   `apps.stargazer-log-image-load` / `-push` pair) and the image repository:
    `container.registry` (`ghcr.io/larsartmann` by default) + the package
    name; set `container.registry` when the project's remote is not GitHub.
    The flake's own references follow that one edit. Every other mention —
    docs, scripts, workflows — is one rewrite, proved like step 1:
 
    ```bash
-   grep -rlE '\.#app\b|packages\.app\b|apps\.app\b' --exclude-dir=.git --exclude-dir=result . \
+   grep -rlE '\.#stargazer-log\b|packages\.app\b|apps\.app\b' --exclude-dir=.git --exclude-dir=result . \
      | xargs perl -pi -e 's{(\.#|packages\.|apps\.)app\b}{${1}your-service}g'
    ```
 
 4. **Command name** — the binary is named by its directory under `cmd/`
-   (`cmd/app` builds `bin/app`; the image entry point is `/bin/app`). Move
+   (`cmd/stargazer-log` builds `bin/stargazer-log`; the image entry point is `/bin/stargazer-log`). Move
    the directory, set `command` next to `pname` at the top of `flake.nix`
    (it feeds `subPackages`, `meta.mainProgram` and the entry-point
    assertion), then rewrite every path. The `.gitignore` line goes with it:
    the structure linter wants a binary named after the module ignored.
 
    ```bash
-   git mv cmd/app cmd/your-service
+   git mv cmd/stargazer-log cmd/your-service
    grep -rlE '(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b|^/app$' --exclude-dir=.git --exclude-dir=result . \
      | xargs perl -pi -e 's{(cmd/|bin/|-o |\./|REPO_ROOT/|Command )app\b}{${1}your-service}g; s{^/app$}{/your-service}'
    ```
@@ -104,7 +104,7 @@ merge bar is CI plus the dev gate either way.
 
 | Path                 | What it carries                                                                                                                                                                                                                                                 |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cmd/app/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                                                                                                                                                         |
+| `cmd/stargazer-log/main.go`    | cmdguard v5 CLI: `serve` verb + free `version`/`doctor` (WithBatteries); add verbs here                                                                                                                                                                         |
 | `internal/app/`      | Composition root: config.Load → preset.New → routes → Run; `BuildVersion` is the one version string; the legs stay env-driven (`presetOption` is the test/tag seam)                                                                                             |
 | `internal/api/`      | httpx routes: a GET JSON example (strong ETag) and a POST with validation (201 Created); classified no-leak errors                                                                                                                                              |
 | `internal/routing/`  | The route registry seam: route packages take a `Registrar` (one `Handle` call with a summary, served AND listed); `routingtest` is the test double and the refusal assertion every Mount test makes                                                             |
@@ -132,7 +132,7 @@ merge bar is CI plus the dev gate either way.
 | A validated command (POST body) | `internal/api/routes.go` (`ResultHandlerWithValidation`, see `POST /api/examples`) | Idempotent command handling: the go-cqrs-lite idempotency `middleware.HTTP`  |
 | A page or partial               | `views/*.templ`, mounted in `internal/app`                                         | Component library: `templ-components`                                        |
 | HTMX responses                  | `views/*.templ`, plus HTMX headers from your handlers                              | `go-htmx` for request facts, the response builder, render and error contract |
-| A CLI verb or flag              | `cmd/app/main.go`                                                                  | —                                                                            |
+| A CLI verb or flag              | `cmd/stargazer-log/main.go`                                                                  | —                                                                            |
 | A business rule                 | Next to the type it constrains                                                     | `go-business-rules` when rules multiply or need an audit trail               |
 | Event sourcing / projections    | `internal/events` (`-tags events`)                                                 | `go-cqrs-lite` / `cqrs-htmx` for a full CQRS app                             |
 | A secret, token or API key      | Env via the config module (`internal/app.Config`)                                  | `go-credentials-store` when secrets outlive a deploy                         |
@@ -212,16 +212,16 @@ nix run .#logo -- --check   # exit 1 when a committed file differs
 ```bash
 go build ./... && go test ./... -race -count=1   # the suite
 go test -tags events ./... -race -count=1        # the tagged event wiring (CI runs it too)
-go run ./cmd/app serve &                          # boots on :8080
+go run ./cmd/stargazer-log serve &                          # boots on :8080
 curl -s localhost:8080/api/status && curl -s localhost:8080/healthz
 curl -si -X POST localhost:8080/api/examples -d '{"name":"demo"}' | head -1   # 201 Created
 curl -s -X POST localhost:8080/api/examples -d '{}'                      # 400, classified, no internals
-APP_METRICS_USER=prom APP_METRICS_PASS=secret go run ./cmd/app serve &   # /metrics appears
-scripts/probe.sh result/bin/app                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
-scripts/probe.sh --edge result/bin/app            # only the two edge cases: bind failure, drain under load
+APP_METRICS_USER=prom APP_METRICS_PASS=secret go run ./cmd/stargazer-log serve &   # /metrics appears
+scripts/probe.sh result/bin/stargazer-log                  # the whole matrix + drain phases as one script (see CONTRIBUTING)
+scripts/probe.sh --edge result/bin/stargazer-log            # only the two edge cases: bind failure, drain under load
 scripts/systemd-smoke.sh                        # transient systemd unit: READY, watchdog, STOPPING, drain
 scripts/adopter-smoke.sh                       # clone, rename, build, boot, probe: the README's "Start" section end to end (see CONTRIBUTING)
-systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/app
+systemd-analyze --user verify systemd/app-user.service   # unit syntax; passes once the binary sits at %h/.local/bin/stargazer-log
 kill -TERM %1                                     # watch the drain phase lines
 ```
 
@@ -229,7 +229,7 @@ kill -TERM %1                                     # watch the drain phase lines
 refused under a user manager, which is why the user variant exists):
 
 ```bash
-mkdir -p ~/.local/bin && nix build .#app && cp result/bin/app ~/.local/bin/app
+mkdir -p ~/.local/bin && nix build .#stargazer-log && cp result/bin/stargazer-log ~/.local/bin/stargazer-log
 cp systemd/app-user.service ~/.config/systemd/user/<name>.service   # after the rename
 systemctl --user daemon-reload
 # enable/start is the deploy step: `systemctl --user enable --now <name>`
@@ -238,14 +238,14 @@ systemd-analyze --user verify systemd/app-user.service   # green with the binary
 
 The verify on the BARE tree fails on the missing executable (the same way
 `systemd-analyze verify systemd/app.service` fails without
-`/usr/local/bin/app`); the flake check `checks.<system>.systemd-unit-verify`
+`/usr/local/bin/stargazer-log`); the flake check `checks.<system>.systemd-unit-verify`
 verifies both units on every `nix flake check` with ExecStart pointed at the
 flake-built binary.
 
 The OCI image (built from the flake, no Dockerfile):
 
 ```bash
-nix build .#app-image                             # the image (packages shorthand)
+nix build .#stargazer-log-image                             # the image (packages shorthand)
 nix build .#checks.<system>.container-structure   # posture gate: user, ports, entrypoint
 nix build .#checks.<system>.image-smoke-archive   # daemonless: OCI layout at result/layout
 bash scripts/image-smoke.sh result/layout         # boot + endpoint matrix + SIGTERM drain (docker or podman)

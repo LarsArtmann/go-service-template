@@ -290,7 +290,7 @@ func setStamps(t *testing.T, stamped, toolchain string) {
 // pinPresetLegs forces the preset's env-switched legs onto their defaults,
 // so an exported APPKIT_* variable cannot change what the composition root
 // builds. One line per leg the preset reads from the environment: a leg
-// added to the preset joins here (and cmd/app's copy) or an exported switch
+// added to the preset joins here (and cmd/stargazer-log's copy) or an exported switch
 // leaks into the tests.
 func pinPresetLegs(t *testing.T) {
 	t.Helper()

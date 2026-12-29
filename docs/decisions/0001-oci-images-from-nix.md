@@ -31,15 +31,15 @@ The posture the Dockerfile had is kept and asserted, not assumed:
 | Posture       | Value                                           | Asserted by                                               |
 | ------------- | ----------------------------------------------- | --------------------------------------------------------- |
 | User          | `65532:65532` (non-root)                        | `checks.<system>.container-structure`                     |
-| Entrypoint    | `/bin/app serve`                                | `checks.<system>.container-structure`                     |
+| Entrypoint    | `/bin/stargazer-log serve`                                | `checks.<system>.container-structure`                     |
 | Port          | `8080/tcp`                                      | `checks.<system>.container-structure`                     |
 | CA bundle     | cacert included                                 | `checks.<system>.container-structure`                     |
 | Version stamp | git rev via `ldflags` `-X internal/app.Version` | CI image smoke asserts `/version` equals the checkout rev |
 | Graceful stop | SIGTERM, five drain phases                      | `scripts/image-smoke.sh` greps the logs                   |
 | Tag           | content hash of the store path                  | reproducibility proof (identical inputs, identical tag)   |
 
-Outputs: `packages.app-image`, `apps.app-image-load` (into a local docker
-or podman), `apps.app-image-push` (skopeo to GHCR), and the checks above
+Outputs: `packages.stargazer-log-image`, `apps.stargazer-log-image-load` (into a local docker
+or podman), `apps.stargazer-log-image-push` (skopeo to GHCR), and the checks above
 plus `image-smoke-archive`.
 
 ## Consequences

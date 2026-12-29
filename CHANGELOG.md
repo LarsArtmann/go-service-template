@@ -95,12 +95,12 @@ All notable changes to this project are documented in this file.
 
 - 2026-12-25: the documented rename broke the flake, found by the dogfood
   probe the brand kit required. Renaming `pname` failed `nix flake check`
-  with `attribute 'app' missing`: `flake.nix` named `packages.app`,
-  `apps.app-image-load` and `packages.app-image` by literal, and every
-  doc, script and workflow mention of `.#app` went stale with them; and
+  with `attribute 'app' missing`: `flake.nix` named `packages.stargazer-log`,
+  `apps.stargazer-log-image-load` and `packages.stargazer-log-image` by literal, and every
+  doc, script and workflow mention of `.#stargazer-log` went stale with them; and
   since the fleet module names the main program after `pname`, the image
   entry point became `/bin/<new name>` for a binary still built as
-  `bin/app`. Now `pname` and `command` are two `let` bindings at the top
+  `bin/stargazer-log`. Now `pname` and `command` are two `let` bindings at the top
   of `flake.nix` that every reference follows (`subPackages`,
   `extraMeta.mainProgram`, the entry-point assertion, the systemd-unit
   check, the smoke archive), and the README rewrites the mentions.
@@ -154,7 +154,7 @@ All notable changes to this project are documented in this file.
   v0.2.0 → v0.3.0, cqrs v0.10.0 → v0.11.0, config v0.1.1 → v0.1.2. Preset's
   requirements carry health v0.3.2, errorpages v0.1.3, otel v0.4.0, realtime
   v0.2.0, security v0.3.0 and systemd v0.2.0. `vendorHash.nix` recomputed, so
-  `nix build .#app` is green; the dogfood probe is clean (endpoint matrix,
+  `nix build .#stargazer-log` is green; the dogfood probe is clean (endpoint matrix,
   classified bind failure, drain phases under load). This retires the blocked
   refresh row: no consumer code changed, the bump is dependency-only.
 
@@ -285,10 +285,10 @@ All notable changes to this project are documented in this file.
   code (`New(ctx)`) and spell out the wiring, shutdown and retry posture; it
   has a lifecycle test under `-tags events` (75% coverage). README gained a
   "Service or web app?" routing table with adopter pointers.
-- 2026-12-03: the untested scaffold has tests. `cmd/app` (three verbs
+- 2026-12-03: the untested scaffold has tests. `cmd/stargazer-log` (three verbs
   registered, `serve` + `version` output), `internal/app` (config load,
   composition root, version fallback) and `views` (rendered page) are covered
-  race-clean; statement coverage is now `cmd/app` 64.3%, `internal/app` 89.5%,
+  race-clean; statement coverage is now `cmd/stargazer-log` 64.3%, `internal/app` 89.5%,
   `views` 82.1% (was 0% in all three). To make the root testable, `Serve` now
   delegates to `newService`, which assembles without binding a port. Plain
   `go build` binaries report the toolchain's VCS stamp instead of `dev`
@@ -334,7 +334,7 @@ All notable changes to this project are documented in this file.
 - 2026-11-24 (Pareto plan, T-1.1-T-1.3): TODO row 1 (image boot-smoke) is
   closed. The image now boots: rootless podman (nixpkgs) loads it via the
   n2c-patched skopeo's `nix:` transport (stock nixpkgs skopeo rejects that
-  transport, so `apps.app-image-load` alone is broken on this pin — fleet
+  transport, so `apps.stargazer-log-image-load` alone is broken on this pin — fleet
   finding). `checks.<system>.image-smoke-archive` packages the image into an
   OCI layout daemonlessly in the build sandbox and asserts posture and the
   rev-identical version stamp; `scripts/image-smoke.sh` boots it, probes the
@@ -358,7 +358,7 @@ All notable changes to this project are documented in this file.
   (7x200 + 404 + graceful drain), and the OCI image builds from the renamed
   flake (`packages.your-service-image`; the attr follows `pname`, and
   vendorHash is unchanged because the module graph is). One rename-docs gap
-  fixed: the `cmd/app` doc comment carries a `<name>` placeholder the
+  fixed: the `cmd/stargazer-log` doc comment carries a `<name>` placeholder the
   README's step-2 list omitted.
 - 2026-11-24 (Pareto plan, T-16.1-T-16.2): TODO row 16 (docs-command smoke
   check) is closed. Every command the living docs name is inventoried
@@ -401,7 +401,7 @@ All notable changes to this project are documented in this file.
   the zero is the invariant). Advisory findings are env/tool noise: nixpkgs
   CVE feed, `go-humanize` availability, the self-referential
   `goTarballHash` hint. Coverage is honest rather than flattering:
-  `internal/api` is at 100% of statements, while `cmd/app`, `internal/app` and
+  `internal/api` is at 100% of statements, while `cmd/stargazer-log`, `internal/app` and
   `views` carry no tests at all.
 - 2026-11-22 (docs-health audit): the doc set now covers every file the
   fleet expects. New `FEATURES.md` (29-row honest inventory, each row with
@@ -431,13 +431,13 @@ All notable changes to this project are documented in this file.
   `nix-update`-style tooling can read the hash without parsing the flake.
 - 2026-11-22: removed the Dockerfile — OCI images build from the flake
   (go-standard `container` option, nix2container). Same posture, no daemon:
-  non-root `65532:65532`, `/bin/app serve`, `8080/tcp`, cacert included,
+  non-root `65532:65532`, `/bin/stargazer-log serve`, `8080/tcp`, cacert included,
   content-hash tag. Outputs: `app-image`, `app-image-load`/`app-image-push`,
   `checks.container-structure`. The version stamp moved from the Docker
   build arg into the flake's `ldflags` (`internal/app.Version`).
 - 2026-11-22 (verification loop closed): Nix-built binary dogfood probe
   passed (boot, `/healthz`, `/api/status`, `/version` reporting the git rev,
-  full five-phase SIGTERM drain); `.#app-image` proven bit-reproducible;
+  full five-phase SIGTERM drain); `.#stargazer-log-image` proven bit-reproducible;
   image posture verified in the image JSON (user, ports, cacert env,
   entrypoint). `flake.lock` duplicate `flake-parts` pin deduped via
   `follows`. README gained image verify commands and the `APP_ADDR` vs
@@ -468,7 +468,7 @@ All notable changes to this project are documented in this file.
 - 2026-11-27 (TODO row 5): the image publish path is wired and proven.
   `.github/workflows/image-push.yml` logs in with the built-in
   `GITHUB_TOKEN` (`packages: write`, no secret configured), pushes through
-  the module's own `nix run .#app-image-push` under the reproducible
+  the module's own `nix run .#stargazer-log-image-push` under the reproducible
   content-hash tag, and adds the commit's short sha as a second tag. It is
   explicit by design (a `v*` tag or a manual dispatch), so the template's
   placeholder image is not republished on every push. Proof: dispatch run
@@ -557,7 +557,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- 2026-11-22: `nix-image` CI job (builds `.#app-image` +
+- 2026-11-22: `nix-image` CI job (builds `.#stargazer-log-image` +
   `.#checks.container-structure` on every push/PR) and the fleet-standard
   proprietary LICENSE file.
 - Initial scaffold from go-service-template (generated 2026-11-21): cmdguard

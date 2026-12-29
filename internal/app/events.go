@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/example/go-service-template/internal/events"
+	"github.com/LarsArtmann/stargazer-log/internal/events"
 	"github.com/larsartmann/go-appkit/config"
 	appkitpreset "github.com/larsartmann/go-appkit/preset"
 )

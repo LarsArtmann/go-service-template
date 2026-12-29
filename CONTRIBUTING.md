@@ -36,11 +36,11 @@ verified posture — preset/core-touching trains bump it.
 The probe is a script now; run it instead of hand-walking the matrix:
 
 ```bash
-go build -o app ./cmd/app
-scripts/probe.sh ./app                    # endpoint matrix + drain + edge cases
+go build -o stargazer-log ./cmd/stargazer-log
+scripts/probe.sh ./stargazer-log                    # endpoint matrix + drain + edge cases
 PROBE_EXPECT_VERSION="{\"version\":\"$(git rev-parse HEAD)\"}" \
-  nix build . && scripts/probe.sh result/bin/app   # flake binary: exact stamp
-scripts/probe.sh --edge result/bin/app    # just bind-failure + drain-under-load
+  nix build . && scripts/probe.sh result/bin/stargazer-log   # flake binary: exact stamp
+scripts/probe.sh --edge result/bin/stargazer-log    # just bind-failure + drain-under-load
 ```
 
 A `/version` stamp mismatch fails the probe - that is the point: a binary

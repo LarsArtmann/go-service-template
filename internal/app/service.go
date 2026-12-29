@@ -7,8 +7,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/example/go-service-template/internal/api"
-	"github.com/example/go-service-template/views"
+	"github.com/LarsArtmann/stargazer-log/internal/api"
+	"github.com/LarsArtmann/stargazer-log/views"
 	cgversion "github.com/larsartmann/cmdguard/v5/pkg/version"
 	appkit "github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/config"
@@ -19,8 +19,8 @@ import (
 // Name is the service identity — rename it (and the module path) when
 // scaffolding a real service from this template.
 const (
-	Name  = "app"
-	Short = "the <name> service (scaffolded from go-service-template)"
+	Name  = "stargazer-log"
+	Short = "the stargazer-log service (scaffolded from go-service-template)"
 )
 
 // unstamped is what Version holds when a build carried no -X stamp. The

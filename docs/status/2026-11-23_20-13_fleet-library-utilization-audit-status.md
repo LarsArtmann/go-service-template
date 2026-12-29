@@ -252,7 +252,7 @@
 17. cmdguard describe-contract test with `testutil.AssertDescribeContract`. — Medium/S/Quality `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
 18. `pkg/version` VCS stamping so `app version` prints a rev on plain builds (it prints "dev" today). — Medium/S/Feature `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
 19. Commented `HealthChecks` example in `Serve` plus a README paragraph, after row 24 lands. — Medium/S/Documentation `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
-20. Fix the events-skeleton comment drift (`New(ctx)` vs the promised `New(cfg.LogLevel)`) and the false exhaustruct nolint comment in `cmd/app/main.go`. — Medium/S/Documentation `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
+20. Fix the events-skeleton comment drift (`New(ctx)` vs the promised `New(cfg.LogLevel)`) and the false exhaustruct nolint comment in `cmd/stargazer-log/main.go`. — Medium/S/Documentation `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
 21. `httpx.Conditional` demo wrap on `GET /api/status`. — Low/S/Feature `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
 22. Retry extension-point comments in the events skeleton. — Low/S/Documentation `<!-- fresh:skip: routed to TODO_LIST row 25 -->`
 23. README security-posture line + otel endpoint pairing; metrics and LogFormat docs. — Low/S/Documentation `<!-- fresh:skip: routed to TODO_LIST row 25 -->`

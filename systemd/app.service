@@ -1,11 +1,11 @@
 [Unit]
-Description=the <name> service (go-appkit preset spine)
+Description=the stargazer-log service (go-appkit preset spine)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/app serve
+ExecStart=/usr/local/bin/stargazer-log serve
 Environment=APP_ADDR=:8080
 # Production posture: the standard security profile ships the production
 # header set (HSTS, nosniff, frame options, referrer policy) and the 1 MiB

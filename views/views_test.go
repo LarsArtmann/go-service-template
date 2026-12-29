@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/example/go-service-template/internal/brand"
-	"github.com/example/go-service-template/internal/routing"
-	"github.com/example/go-service-template/internal/routing/routingtest"
-	"github.com/example/go-service-template/views"
+	"github.com/LarsArtmann/stargazer-log/internal/brand"
+	"github.com/LarsArtmann/stargazer-log/internal/routing"
+	"github.com/LarsArtmann/stargazer-log/internal/routing/routingtest"
+	"github.com/LarsArtmann/stargazer-log/views"
 )
 
 // serviceName is the name the shell's document titles end with.

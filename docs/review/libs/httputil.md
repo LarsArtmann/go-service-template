@@ -17,7 +17,7 @@ Used superbly at the one layer an archetype should use it: the template imports 
 
 ## What the template uses today
 
-The repo has exactly ONE go.mod (`github.com/example/go-service-template`, go 1.27.4), no submodules, so all httputil presence is through the go-appkit chain: go.mod:119-120 (indirect block, via `go-appkit v0.12.0`, `preset v0.1.1`, `security v0.2.0`, `otel v0.4.0`, and their go.sum entries at go.sum:333-336).
+The repo has exactly ONE go.mod (`github.com/LarsArtmann/stargazer-log`, go 1.27.4), no submodules, so all httputil presence is through the go-appkit chain: go.mod:119-120 (indirect block, via `go-appkit v0.12.0`, `preset v0.1.1`, `security v0.2.0`, `otel v0.4.0`, and their go.sum entries at go.sum:333-336).
 
 - PRESET-MEDIATED, middleware spine: `defaultMiddlewareStack` builds ServerTiming → Recovery → RequestID → Logging → [Timeout unless NoTimeout] → SecurityHeaders from httputil constructors (/home/lars/projects/go-appkit/middleware.go:32-46, imports at :6-7).
 - PRESET-MEDIATED, W3C Server-Timing on by default: `servertiming.ServerTimingMiddleware()` outermost, nil `ServerTiming` config means on (/home/lars/projects/go-appkit/middleware.go:32-34, config.go:88-99, default `&t` at config.go:195). Live-verified: `curl -D -` on the booted template returns `Server-Timing: total;desc="Total request";dur=0.099577` on both `/api/status` and `/readyz`, alongside `X-Request-Id` and the security headers.
@@ -133,7 +133,7 @@ grep -rn 'httputil.Compression\|httputil.Decompression' /home/lars/projects/go-a
 grep -rn 'MeasureServerTiming' /home/lars/projects/go-appkit --include='*.go' | wc -l    # 1 (doc comment only)
 
 # Server-Timing live check on the booted template
-cd /home/lars/projects/go-service-template && APP_ADDR=:18099 timeout 15 go run ./cmd/app serve >/tmp/verify.log 2>&1 & sleep 7; curl -s -D - -o /dev/null http://127.0.0.1:18099/api/status | grep -i '^server-timing'
+cd /home/lars/projects/go-service-template && APP_ADDR=:18099 timeout 15 go run ./cmd/stargazer-log serve >/tmp/verify.log 2>&1 & sleep 7; curl -s -D - -o /dev/null http://127.0.0.1:18099/api/status | grep -i '^server-timing'
 # -> Server-Timing: total;desc="Total request";dur=...
 
 # Unreleased endpoints fix exists only at HEAD

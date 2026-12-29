@@ -270,7 +270,7 @@ re-audit addendum covers it — check it reads cleanly).
 
 **Fleet/infra:**
 34. FlakeHub auth warning: either register or silence the step in CI.
-35. `nix run .#app-image-load` remains unproven (podman socket failure
+35. `nix run .#stargazer-log-image-load` remains unproven (podman socket failure
 documented) — decide retire-or-fix.
 36. The `image-push.yml` `v*` trigger has never fired — decide whether the
 repo should cut a `v*` tag to exercise the publish path.

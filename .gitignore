@@ -1,5 +1,5 @@
 /bin/
-/app
+/stargazer-log
 /vendorHash.nix.orig
 *.db
 /result

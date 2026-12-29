@@ -27,7 +27,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
    n2c-patched skopeo (the one `copy-to-docker-daemon` wires,
    `skopeo-nix2container` in nlewo/nix2container) carries the `nix:` transport;
    **stock nixpkgs skopeo rejects it** (`unknown transport "nix"` — proven by
-   running it), which means `apps.app-image-load` alone has never been able to
+   running it), which means `apps.stargazer-log-image-load` alone has never been able to
    work on this pin. Fleet finding, worth filing (TODO row 26's upstream batch
    or a new row). Recorded in AGENTS.md "Image smoke ritual" (commit
    `66b301e`).
@@ -42,7 +42,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
    New `checks.<system>.image-smoke-archive`: packages the nix2container spec
    into an OCI layout **inside the build sandbox** using the fleet module's own
    skopeo (extracted from the copy app's PATH export), asserts posture
-   (amd64, `/bin/app` entrypoint, `serve` cmd, `65532:65532`, `8080/tcp`,
+   (amd64, `/bin/stargazer-log` entrypoint, `serve` cmd, `65532:65532`, `8080/tcp`,
    cacert env) and a rev-identical version stamp, plus layer/diff_id count
    parity. New `scripts/image-smoke.sh` (OCI-layout dir or docker-archive
    input): load, boot on a walked free port, endpoint matrix, stamp gate,
@@ -107,7 +107,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
   in every report header → closes row 26.
 - **T-19.1/T-19.2** systemd transient-unit probe (`systemd-run` 262 available)
   - watchdog/STOPPING assertions (needs G2: image boots — now true).
-- **T-15.1-15.3** tests for `cmd/app`, `internal/app`, `views` (0% coverage).
+- **T-15.1-15.3** tests for `cmd/stargazer-log`, `internal/app`, `views` (0% coverage).
 - **T-25.1-25.4** README routing box, POST validation example, comment drift,
   version stamping decision.
 - **T-24.1-24.3** upstream preset passthroughs (HealthOptions + the
@@ -175,7 +175,7 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 6. **The image-smoke script should fail closed** on any unexpected `docker
    load` output — the existence guard would have turned this CI failure into a
    one-glance diagnosis instead of a pull-denied mystery.
-7. **Fleet finding intake is piling up:** `apps.app-image-load` broken on
+7. **Fleet finding intake is piling up:** `apps.stargazer-log-image-load` broken on
    stock skopeo (proven), templ 0.3.1123 provenance gap, `CONTAINERS_IMAGE_TMP`
    sandbox staging. These belong in the upstream batches (T-30.x) or their own
    rows before they rot in session memory.
@@ -197,18 +197,18 @@ T-13, T-18, T-3, T-16, T-26.1, T-2, T-17) are context, not re-reported.
 8. ~~Close TODO row 26 (26.1 + 26.2 + 26.3 all landed) with CHANGELOG entry.~~ done at `6933b91`, `e9ea9ec` (row 26 shrank to the 26.1 errata remainder with its CHANGELOG entry; the remainder left TODO_LIST with the QC-pass entry of 2026-12-03)
 9. ~~T-19.1: transient systemd unit from the Nix binary, READY in journal.~~ done at `10e5447` (`scripts/systemd-smoke.sh` boots the Nix binary as a transient Type=notify unit under the user manager and asserts READY=1 in the journal, CHANGELOG 2026-11-27, TODO row 19)
 10. ~~T-19.2: watchdog pings ×2 intervals, SIGTERM → STOPPING + clean exit.~~ done at `10e5447` (four WATCHDOG=1 receipts across two watchdog intervals and STOPPING=1 5.00 s before a clean exit, all journal-logged, CHANGELOG 2026-11-27, TODO row 19)
-    ~~11. T-15.1: `cmd/app` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-    ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-    ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~11. T-15.1: `cmd/stargazer-log` CLI wiring test (three verbs registered).~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~12. T-15.2: `internal/app` config Load() defaults/env/Rejection tests.~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+    ~~13. T-15.3: views render + version interpolation + `/`-only mount test.~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
 11. ~~T-25.1: README "service or web app?" routing box + adopter pointers.~~ done at `280805d` (README gained the "Service or web app? Where each piece goes" routing table with adopter pointers, CHANGELOG 2026-12-03)
 12. ~~T-25.2: POST validation example + rendered-error-shape test.~~ done at `280805d` (POST /api/examples through `httpx.ResultHandlerWithValidation`; tests cover the rendered error shape and the no-leak contract, CHANGELOG 2026-12-03)
-13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/app/main.go is corrected; the cmdguard describe-contract test is `TestRun_DescribeListsTheVerbs` in `cmd/app/main_test.go`, and its TODO row 25.2 left TODO_LIST at `c764b1c`)
+13. ~~T-25.3: events skeleton + false exhaustruct nolint comment drift + cmdguard~~ done at `280805d`, `955a833` (events-skeleton comments match the code and a lifecycle test runs under -tags events; the exhaustruct nolint comment in cmd/stargazer-log/main.go is corrected; the cmdguard describe-contract test is `TestRun_DescribeListsTheVerbs` in `cmd/stargazer-log/main_test.go`, and its TODO row 25.2 left TODO_LIST at `c764b1c`)
     ~~ contract test.~~
 14. ~~T-25.4: `pkg/version` vs ldflags decision for `app version` + test.~~ done at `955a833` (kept the ldflags path; plain `go build` binaries report the toolchain's VCS stamp instead of dev via BuildVersion, and the version verb is covered by the CLI wiring test, CHANGELOG 2026-12-03)
     ~~15. T-24.1 upstream: HealthOptions passthrough + stamp the probe (fixes #85).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108; #85 closed)
     ~~16. T-24.2 upstream: DashboardOptions (embedded SDK vs custom CSS).~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
     ~~17. T-24.3 upstream: HubOptions + settle SSE-vs-WriteTimeout.~~ done at `b1d33fd`, `7477934` (filed upstream: go-appkit #108 option passthroughs, #109 SSE WriteTimeout)
-15. ~~File go-nix-helpers issue: `apps.app-image-load` broken with stock skopeo~~ NOT-DO: premise refuted at `7ff6c8e`, nothing filed - the module's copy app wires the nix-transport skopeo (AGENTS.md Image smoke ritual); `app-image-load` to a daemon stays unproven (FEATURES row PARTIALLY_FUNCTIONAL)
+15. ~~File go-nix-helpers issue: `apps.stargazer-log-image-load` broken with stock skopeo~~ NOT-DO: premise refuted at `7ff6c8e`, nothing filed - the module's copy app wires the nix-transport skopeo (AGENTS.md Image smoke ritual); `app-image-load` to a daemon stays unproven (FEATURES row PARTIALLY_FUNCTIONAL)
     ~~ (nix transport not compiled in) — include the proven error + fix options.~~
     ~~24. Add `CONTAINERS_IMAGE_TMP`/sandbox-staging gotcha to that issue or the ADR.~~ done at 7ff6c8e (recorded in AGENTS.md and the image-smoke-archive comment; the upstream draft is TODO row 34)
 16. ~~T-5.1: record the publish-path decision in ROADMAP open questions (§g Q3).~~ done at `7f6bc83` (the decided publish-path question left ROADMAP's open questions, CHANGELOG 2026-12-03; the path itself landed at `7b7f6f8`)

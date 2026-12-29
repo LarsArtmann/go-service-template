@@ -27,7 +27,7 @@ None of the three is a fact about the template. Each is a fact about verifying a
 
 ## Fix
 
-- [ ] `systemd.unitFiles = [ ./app.service ./app-user.service ]` (default `[]`), user and system scope told apart where the file needs it.
+- [ ] `systemd.unitFiles = [ ./stargazer-log.service ./stargazer-log-user.service ]` (default `[]`), user and system scope told apart where the file needs it.
 - [ ] `checks.<system>.<package>-systemd-unit-verify` runs `systemd-analyze --user verify` on the user units with `ExecStart` rewritten to the built binary and the dependency tree provided.
 - [ ] The module README gets one paragraph on the pairing: the unit, `sd_notify` in the binary, and this check.
 

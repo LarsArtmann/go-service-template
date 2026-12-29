@@ -42,9 +42,9 @@
    pin), and README, AGENTS.md and CONTRIBUTING.md do not mention
    `scripts/systemd-smoke.sh`, `image-push.yml` or the hook decision. That
    is new row 32.
-2. **TODO row 15 (tests).** The interrupted agent left `cmd/app/main_test.go`,
+2. **TODO row 15 (tests).** The interrupted agent left `cmd/stargazer-log/main_test.go`,
    `internal/app/load_test.go`, `internal/app/service_test.go`,
-   `views/views_test.go` and edits to `cmd/app/main.go` and
+   `views/views_test.go` and edits to `cmd/stargazer-log/main.go` and
    `internal/app/service.go` uncommitted in the `tests` worktree. Nobody
    reviewed, built or ran them.
 3. **TODO row 25 (POST example, Conditional demo, events skeleton).** The

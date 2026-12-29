@@ -20,7 +20,7 @@ $ APPKIT_UI=on go test -tags events ./internal/app -count=1 -run TestServe_Wires
     events_test.go:76: GET /readyz never went 200 in time; the event service's ready check is not wired
 ```
 
-The boot had been rejected earlier with `[rejection:preset.ui_no_pages]` (the UI leg was on and no page was configured); the test saw only a listener that never answered. The suite now carries `pinPresetLegs` twice (`internal/app/service_test.go:295`, `cmd/app/main_test.go:265`), each setting `APPKIT_OTEL`, `APPKIT_REALTIME`, `APPKIT_ERRORPAGES`, `APPKIT_SECURITY` and `APPKIT_UI`, and the fix for that failure was one forgotten call to it.
+The boot had been rejected earlier with `[rejection:preset.ui_no_pages]` (the UI leg was on and no page was configured); the test saw only a listener that never answered. The suite now carries `pinPresetLegs` twice (`internal/app/service_test.go:295`, `cmd/stargazer-log/main_test.go:265`), each setting `APPKIT_OTEL`, `APPKIT_REALTIME`, `APPKIT_ERRORPAGES`, `APPKIT_SECURITY` and `APPKIT_UI`, and the fix for that failure was one forgotten call to it.
 
 ## Root cause (source)
 

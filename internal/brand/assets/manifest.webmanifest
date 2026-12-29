@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "app",
-  "short_name": "app",
+  "name": "stargazer-log",
+  "short_name": "stargazer-lo",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

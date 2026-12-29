@@ -44,7 +44,7 @@ split-tuple wait: the graph resolves core v0.14.0, httpx v0.3.0, cqrs v0.11.0
 and config v0.1.2 directly, and health v0.3.2, errorpages v0.1.3, otel v0.4.0,
 realtime v0.2.0, security v0.3.0 and systemd v0.2.0 through preset's own
 requirements (an honest MVS result, not a hand-pinned one). `vendorHash.nix`
-was recomputed with the bump, so `nix build .#app` and the dogfood probe are
+was recomputed with the bump, so `nix build .#stargazer-log` and the dogfood probe are
 the proof. The ritual exists to make dependency drift loud, not to date-stamp
 every commit.
 
@@ -79,7 +79,7 @@ next appkit preset train or a preset/dashboard release.
 buildflow --build-mode dev     # the gate: build, race tests, golangci-lint, nix, treefmt, docs-gates
 buildflow doctor               # environment/binary triage
 docs-gates run .               # the docs battery alone (freshness, audit-all, annotate, routing, cadence)
-nix build .#app-image          # OCI image (packages shorthand)
+nix build .#stargazer-log-image          # OCI image (packages shorthand)
 nix build .#checks.<system>.container-structure  # posture gate (per-system attrset)
 # CI's nix-checks job builds every checks.x86_64-linux.* by name from the flake: a new check is gated with no CI edit
 # raw fallbacks (what the gate wraps):
@@ -90,7 +90,7 @@ go tool templ generate     # regenerate committed views with the pinned generato
 golangci-lint run ./...        # config copied from the appkit fleet standard
 nix build                      # vendorHash.nix + goTarballHash.nix are filled; a floor bump prints the new hash
 nix run .#logo                 # regenerate the committed brand files from scripts/logo.py (-- --check compares; logo-drift is the flake check)
-scripts/probe.sh result/bin/app          # dogfood probe: endpoint matrix, exact stamp, drain phases, edge cases
+scripts/probe.sh result/bin/stargazer-log          # dogfood probe: endpoint matrix, exact stamp, drain phases, edge cases
 scripts/image-smoke.sh result/layout     # boot the OCI image (podman or docker) and probe it
 scripts/systemd-smoke.sh                # transient systemd unit: READY, watchdog, STOPPING, drain
 scripts/docs-command-smoke.sh            # every documented command is classified (also a flake check)
@@ -111,7 +111,7 @@ archive: skopeo's `docker-archive:` destination ignores
 `CONTAINERS_IMAGE_TMP` (that check's comment in `flake.nix`). podman tags
 a tarred layout itself, docker does not, so under docker the script
 converts it first (`nix shell nixpkgs#skopeo`) and resolves the ref before
-running. `nix run .#app-image-load` (straight to a daemon) is unproven: it
+running. `nix run .#stargazer-log-image-load` (straight to a daemon) is unproven: it
 fails against podman's docker-API socket (`writing blob: io: read/write on
 closed pipe`, 2026-11-26) and has never met a real dockerd. Result on
 both runtimes: all endpoints 200, exact stamp, 404, five drain phases.
@@ -119,8 +119,8 @@ both runtimes: all endpoints 200, exact stamp, 404, five drain phases.
 ## OCI image (no Dockerfile, by policy)
 
 Decision, asserted posture and reopen conditions: ADR 0001 in
-`docs/decisions/`. Outputs (Linux only): `packages.app-image`,
-`apps.app-image-load`, `apps.app-image-push` (skopeo to
+`docs/decisions/`. Outputs (Linux only): `packages.stargazer-log-image`,
+`apps.stargazer-log-image-load`, `apps.stargazer-log-image-push` (skopeo to
 `ghcr.io/larsartmann/app`), `checks.<system>.container-structure`.
 
 **systemd vs container deploy paths.** `systemd/app.service` (`Type=notify` +
@@ -141,7 +141,7 @@ user unit; neither shipped unit file has ever booted as an installed unit
 
 **Publishing.** `.github/workflows/image-push.yml` runs on a `v*` tag or on
 `gh workflow run image-push.yml`, never on a plain push: `nix run
-.#app-image-push` (content-hash tag) plus the 12-character commit sha as a
+.#stargazer-log-image-push` (content-hash tag) plus the 12-character commit sha as a
 second tag, through the built-in `GITHUB_TOKEN`. The public package
 `ghcr.io/larsartmann/app` was pulled back anonymously on 2026-12-03 and
 passed `scripts/image-smoke.sh`. The `v*` trigger has never fired (the repo
@@ -193,7 +193,7 @@ has no tags); only the manual dispatch has been observed.
 - Preset facts the tests pin: `testkit.Serve` needs
   `Timeouts.DrainDelay = appkit.NoDrainDelay`; `NoDashboard` swaps `/health`
   for core's plain health family (200 either way); `config.Keys` returns keys
-  SORTED, not in declaration order; `pinPresetLegs` (app and cmd/app copies) pins every env-switched leg, `APPKIT_UI` included: a new preset leg joins both.
+  SORTED, not in declaration order; `pinPresetLegs` (app and cmd/stargazer-log copies) pins every env-switched leg, `APPKIT_UI` included: a new preset leg joins both.
 - Probe boot on a non-8080 port (`APP_ADDR=:18089`) — dev machines squat 8080;
   the app classifies the bind failure as `[Infrastructure:server.listen_failed]`.
 - **Every `nix build` re-points a workspace link** (`result` or its

@@ -119,7 +119,7 @@ rg -n 'go-datastar' /home/lars/projects/cqrs-htmx/setup/go.mod
 rg -n 'NewBroadcasterFromHub' /home/lars/projects/cqrs-htmx/setup/sse.go
 
 # Runtime proof: resolved versions + the CDN-not-embed finding
-cd /home/lars/projects/go-service-template && go build -o /tmp/gst-ds ./cmd/app &&
+cd /home/lars/projects/go-service-template && go build -o /tmp/gst-ds ./cmd/stargazer-log &&
   go version -m /tmp/gst-ds | grep -E 'go-datastar|go-health-dashboard|go-sse'
 (APP_ADDR=127.0.0.1:18123 /tmp/gst-ds serve &) ; sleep 2
 curl -s http://127.0.0.1:18123/health | grep -o 'jsdelivr[^"]*datastar[^"]*'   # @1.0.3 CDN

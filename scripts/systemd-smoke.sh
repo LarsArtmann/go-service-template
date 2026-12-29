@@ -80,7 +80,7 @@ note "build  nix build ."
 	bail "nix build . failed"
 	exit 1
 }
-BIN="$REPO_ROOT/result/bin/app"
+BIN="$REPO_ROOT/result/bin/stargazer-log"
 [ -x "$BIN" ] || {
 	bail "flake binary missing: $BIN"
 	exit 1

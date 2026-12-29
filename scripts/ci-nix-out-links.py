@@ -251,7 +251,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Build OCI image from flake
-        run: nix build .#app-image
+        run: nix build .#stargazer-log-image
       - name: Container structure check
         run: nix build .#checks.x86_64-linux.container-structure
       - name: Package the image (OCI layout, daemonless)
@@ -284,7 +284,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: nix build .#packages.x86_64-linux.app
-      - run: ./result/bin/app version
+      - run: ./result/bin/stargazer-log version
       - run: nix build .#checks.x86_64-linux.build
 """,
         0,
@@ -298,7 +298,7 @@ jobs:
     steps:
       - run: nix build --no-link .#a
       - run: nix build --no-link .#b
-      - run: nix build .#c && ./result/bin/app version
+      - run: nix build .#c && ./result/bin/stargazer-log version
 """,
         0,
     ),
@@ -324,7 +324,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          nix build .#app-image
+          nix build .#stargazer-log-image
           nix build \\
             .#checks.x86_64-linux.image-smoke-archive \\
             --out-link=archive

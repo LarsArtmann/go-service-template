@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/example/go-service-template/internal/app"
+	"github.com/LarsArtmann/stargazer-log/internal/app"
 	"github.com/larsartmann/go-appkit/config"
 )
 

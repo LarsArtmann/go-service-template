@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/example/go-service-template/internal/routing"
+	"github.com/LarsArtmann/stargazer-log/internal/routing"
 	"github.com/larsartmann/go-appkit/httpx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )

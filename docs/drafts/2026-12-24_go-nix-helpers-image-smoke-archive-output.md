@@ -39,7 +39,7 @@ LarsArtmann/go-service-template at `0546c14`, `flake.nix:183-225`: a `checks.<sy
 # Parse it out of the app's PATH export so this check rides
 # whatever skopeo the module chose — and fails loudly the day
 # the module stops providing one.
-skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${self'.apps.app-image-load.program} | head -1)
+skopeo_nix=$(sed -n 's#^export PATH=".*\(/nix/store/[^/]*-skopeo-[0-9.]*\)/bin.*$#\1/bin/skopeo#p' ${self'.apps.stargazer-log-image-load.program} | head -1)
 test -n "$skopeo_nix" || { echo "no nix-transport skopeo found in app-image-load"; exit 1; }
 ```
 

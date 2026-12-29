@@ -31,10 +31,10 @@ daemon cost more debugging time than any single technical problem.
 | T-16.1 | Every command the living docs name inventoried (67 raw hits → classified)                                                                                                                                                                                                                                               | 10 runnable / 4 documented skips / mutating-proven-present                                                                                                                                                          |
 | T-16.2 | `scripts/docs-command-smoke.sh` + `checks.<system>.docs-command-smoke` flake check; drift-failure proof (stripping a documented command flips it red)                                                                                                                                                                   | local full run clean; sandbox check green; drift proof exit 1→0 restored                                                                                                                                            |
 | T-26.1 | SIX display-replace typos fixed (the snapshot said five; go-daemon.md had two)                                                                                                                                                                                                                                          | fixed commands replay with the documented exit codes; `grep -rn` usages untouched                                                                                                                                   |
-| T-2.1  | Rename flow executed exactly per README on a `git archive` copy: zero old-path matches after rewrite                                                                                                                                                                                                                    | `/tmp/dogfood-*`; found one docs gap (cmd/app doc comment `<name>`) → README step 2 fixed                                                                                                                           |
+| T-2.1  | Rename flow executed exactly per README on a `git archive` copy: zero old-path matches after rewrite                                                                                                                                                                                                                    | `/tmp/dogfood-*`; found one docs gap (cmd/stargazer-log doc comment `<name>`) → README step 2 fixed                                                                                                                           |
 | T-2.2  | Renamed copy: tidy + race suite green, boot probe 7×200 + 404 + drain, OCI image builds as `packages.your-service-image` (attr follows pname; vendorHash unchanged)                                                                                                                                                     | image build EXIT:0                                                                                                                                                                                                  |
 | T-17.1 | `scripts/probe.sh`: free-port walk, version-stamp gate, full endpoint matrix, SIGTERM drain with phase assertions                                                                                                                                                                                                       | stamp gate proven twice (stale flake binary; wrong expected rev both fail)                                                                                                                                          |
-| T-17.2 | Edge cases: squatted port → `[Infrastructure:server.listen_failed]`; in-flight request → `drain_wait` logged                                                                                                                                                                                                            | both green against result/bin/app; documented in CONTRIBUTING                                                                                                                                                       |
+| T-17.2 | Edge cases: squatted port → `[Infrastructure:server.listen_failed]`; in-flight request → `drain_wait` logged                                                                                                                                                                                                            | both green against result/bin/stargazer-log; documented in CONTRIBUTING                                                                                                                                                       |
 | T-22.1 | `preset/v0.1.2` checked: not tagged (latest v0.1.1, already pinned)                                                                                                                                                                                                                                                     | tag list query                                                                                                                                                                                                      |
 
 Closed TODO rows this session: 2, 16, 17, 23, 31 (row 4 closed earlier
@@ -46,7 +46,7 @@ five docs-gates runs this session were 10/10 PASS.
 - **T-1.1 (image-run path)**: podman 6.1.4 from nixpkgs verified working
   rootless (overlay driver, pasta networking, `podman info` clean). The
   image builds as a nix2container JSON spec (`image-app.json`), and
-  `apps.app-image-load` resolves to a `copy-to-docker-daemon` binary —
+  `apps.stargazer-log-image-load` resolves to a `copy-to-docker-daemon` binary —
   this machine has no docker daemon, so the load path needs either
   `skopeo copy` (in nixpkgs) reading the spec or `podman load` on a
   converted tarball. Decision not yet recorded in the living docs.
@@ -64,7 +64,7 @@ five docs-gates runs this session were 10/10 PASS.
 - T-24.1-T-24.3 (upstream preset option passthroughs — now armed with the
   #84/#85 evidence; the probe's POST-200 note flips to 405 when the
   method-guard passthrough lands)
-- T-15.1-T-15.3 (tests for cmd/app, internal/app, views — still 0% stmt)
+- T-15.1-T-15.3 (tests for cmd/stargazer-log, internal/app, views — still 0% stmt)
 - T-25.1-T-25.4 (README routing box, POST validation example, comment
   drift, pkg/version stamping)
 - T-26.2, T-26.3 (row 26 remainder)
@@ -78,7 +78,7 @@ five docs-gates runs this session were 10/10 PASS.
 ## d) TOTALLY FUCKED UP (honest list)
 
 1. **The daemon committed a 38 MB binary blob** (`app`, commit af039a1)
-   because I built `-o app` into the repo root and a daemon tick swept it.
+   because I built `-o stargazer-log` into the repo root and a daemon tick swept it.
    Folded away via `git reset --soft` before push — remote history is
    clean, but the blob still lives in local objects and `.gitignore`
    still lacks build artifacts. This is the single worst artifact of the
@@ -86,7 +86,7 @@ five docs-gates runs this session were 10/10 PASS.
 2. **Four daemon-absorption folds** (`bf78c83`+`ec36518`→`5b28360`,
    af039a1→`53e6f28`): coherent-work commits had to be re-cut twice,
    once AFTER verification had already passed, burning ~15 minutes.
-3. **`nix build --no-link` self-own**: probed `result/bin/app` twice
+3. **`nix build --no-link` self-own**: probed `result/bin/stargazer-log` twice
    believing the flake stamped a wrong rev — `--no-link` never relinks
    `result`; the binary was simply stale. Cost ~10 minutes and one false
    "the stamp gate is broken" moment (it worked perfectly, twice).
@@ -138,9 +138,9 @@ five docs-gates runs this session were 10/10 PASS.
 4. T-26.3: index errata (finding-2 Fix callout = WithVersion stamp, finding 4, Method sentence) + provenance stamps → close row 26
 5. T-19.1: systemd-run transient unit from the Nix binary; record READY in journal
    ~~8. T-19.2: watchdog pings + STOPPING assertions → close row 19~~ done at 10e5447 (scripts/systemd-smoke.sh)
-   ~~7. T-15.1: cmd/app CLI test (verbs registered, serve documented)~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-   ~~8. T-15.2: internal/app config test (defaults, env override, Rejection path)~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
-   ~~9. T-15.3: views test (version interpolated, mounted at / only)~~ done at 955a833 (cmd/app/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+   ~~7. T-15.1: cmd/stargazer-log CLI test (verbs registered, serve documented)~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+   ~~8. T-15.2: internal/app config test (defaults, env override, Rejection path)~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
+   ~~9. T-15.3: views test (version interpolated, mounted at / only)~~ done at 955a833 (cmd/stargazer-log/main_test.go, internal/app/{load,service}_test.go, views/views_test.go)
 6. T-25.1: README "service or web app?" routing box + adopter pointers
 7. T-25.2: POST validation example + rendered-error-shape test
 8. T-25.3: events/nolint comment drift + cmdguard contract test

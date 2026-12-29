@@ -117,7 +117,7 @@ git -C /home/lars/projects/templ-components tag --sort=-creatordate | head -7   
 
 # Runtime proof (build, serve, inspect the three surfaces)
 cd /home/lars/projects/go-service-template && go build ./... &&
-  go build -o /tmp/gst ./cmd/app && APP_ADDR=127.0.0.1:18099 /tmp/gst serve &
+  go build -o /tmp/gst ./cmd/stargazer-log && APP_ADDR=127.0.0.1:18099 /tmp/gst serve &
 sleep 2
 curl -s http://127.0.0.1:18099/            | head -c 200   # hand-rolled hello, no CSS
 curl -s http://127.0.0.1:18099/nonexistent | head -c 200   # bare <main> fragment, Tailwind classes, no doctype/stylesheet

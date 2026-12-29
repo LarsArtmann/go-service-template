@@ -4,8 +4,8 @@
 package views
 
 import (
-	"github.com/example/go-service-template/internal/brand"
-	"github.com/example/go-service-template/internal/routing"
+	"github.com/LarsArtmann/stargazer-log/internal/brand"
+	"github.com/LarsArtmann/stargazer-log/internal/routing"
 )
 
 // Mount builds the shell and registers its pages on svc, the preset's

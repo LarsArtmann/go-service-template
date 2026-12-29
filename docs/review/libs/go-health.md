@@ -151,7 +151,7 @@ GOPROXY=off GOFLAGS=-mod=mod go get github.com/larsartmann/go-health@v0.10.0 git
 go run .   # panics: Routes.Version ... no build stamp (go-health handlers.go:160 via preset.go:111)
 
 # Live default-path verification (use a free port; 8080 is occupied on this machine)
-cd /home/lars/projects/go-service-template && go build -o /tmp/svc ./cmd/app
+cd /home/lars/projects/go-service-template && go build -o /tmp/svc ./cmd/stargazer-log
 APP_ADDR=127.0.0.1:18234 /tmp/svc serve & sleep 2
 curl -s -w '\n[%{http_code}]\n' 127.0.0.1:18234/healthz     # 200 pass, checks:{}
 curl -s -w '\n[%{http_code}]\n' 127.0.0.1:18234/version     # {"version":"dev"} (appkit core, not go-health)
