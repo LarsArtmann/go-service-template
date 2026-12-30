@@ -4,13 +4,16 @@
 #
 # Modes:
 #   (no flag)      full local run: executes the RUN_SAFE list under timeout,
-#                  asserts NEEDS_RUNTIME/MUTATING entries are documented and
-#                  their prerequisites are classified (never executed here).
+#                  proves the MUTATING binaries are installed, then runs the
+#                  same classified checks as --self-test (never executed).
 #   --self-test    sandbox-safe subset for `nix build` checks: syntax-check
-#                  this script, verify every inventory entry still appears
-#                  in the living docs (inventory rot alarm), and verify the
+#                  this script, then run EVERY classified check — the INVENTORY
+#                  rows and the MUTATING / NEEDS_RUNTIME rows (a grep over the
+#                  living docs: no runtime, no network) — and verify the
 #                  FEATURES.md "**Row count:**" prose still matches its
-#                  tables (summary drift alarm).
+#                  tables (summary drift alarm). Until 2026-12-30 the two
+#                  modes checked different contracts: three classified rows
+#                  vanished from every living doc and this flag stayed green.
 #
 # Inventory upkeep: add a command to the docs and it lands in exactly one
 # class below; remove it from the docs and --self-test fails until the
@@ -27,7 +30,10 @@ cd "$(dirname "$0")/.." 2>/dev/null || true
 [ -f "README.md" ] || cd "$_from" || true
 DOCS_DIR="${DOCS_DIR:-.}"
 
-DOCS=(README.md AGENTS.md CONTRIBUTING.md FEATURES.md TODO_LIST.md ROADMAP.md CHANGELOG.md docs/DOMAIN_LANGUAGE.md)
+# CHANGELOG.md is history, not documentation: a command whose only mention
+# is a past entry is undocumented (`nix run .#app-image-push` sat on that
+# false green until 2026-12-30).
+DOCS=(README.md AGENTS.md CONTRIBUTING.md FEATURES.md TODO_LIST.md ROADMAP.md docs/DOMAIN_LANGUAGE.md)
 
 failures=0
 note() { printf '%s\n' "$*"; }
@@ -69,6 +75,24 @@ classified() { # class cmd — must appear in docs; never executed
 	fi
 }
 
+classified_rows() { # every non-executed row: documented or the gate is red.
+	# Hermetic by construction (a grep over DOCS), so both modes run it.
+	# --- MUTATING: proven present in the full run, never executed here ------
+	classified MUTATING "buildflow precommit install"
+	classified MUTATING "nix run .#logo" # rewrites the committed brand files
+
+	# --- NEEDS_RUNTIME: classified skips, each with its documented reason ---
+	classified NEEDS_RUNTIME "docker load"
+	classified NEEDS_RUNTIME "docker run --rm -p 8080:8080"
+	classified NEEDS_RUNTIME "scripts/image-smoke.sh"
+	classified NEEDS_RUNTIME "nix run .#app-image-push"
+	classified NEEDS_RUNTIME "gh workflow run image-push.yml" # also needs a pushed commit
+	classified NEEDS_RUNTIME "systemd-run"
+	classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
+	classified NEEDS_RUNTIME "scripts/adopter-smoke.sh"      # clones, renames and boots a copy of the repo: minutes, network and the host toolchain (documented: CONTRIBUTING "Template changes", README "Start")
+	classified NEEDS_RUNTIME "systemd-analyze --user verify" # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
+}
+
 if [ "${1:-}" = "--self-test" ]; then
 	bash -n "$0" || bail "script has syntax errors"
 	for cmd in \
@@ -85,6 +109,7 @@ if [ "${1:-}" = "--self-test" ]; then
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
 	done
+	classified_rows
 
 	# FEATURES.md row-count gate: the prose "**Row count:**" line summarizes
 	# the tables by hand and has drifted before, so recount them. A row's
@@ -141,28 +166,18 @@ run_safe "python3 scripts/ci-nix-out-links.py"
 # flake check logo-drift is the same comparison in the sandbox).
 run_safe "nix run .#logo -- --check"
 
-# --- MUTATING: proven present, deliberately not executed --------------------
+# --- MUTATING: the binaries must exist on a full-run host -------------
+# (their rows are classified in both modes; presence needs the host toolchain)
 command -v dprint >/dev/null 2>&1 || bail "MUTATING binary missing: dprint (dprint fmt)"
 command -v go >/dev/null 2>&1 || bail "MUTATING binary missing: go (go mod tidy, go tool templ generate)"
 command -v buildflow >/dev/null 2>&1 || bail "MUTATING binary missing: buildflow (buildflow --fix)"
-classified MUTATING "buildflow precommit install"
-classified MUTATING "nix run .#logo" # rewrites the committed brand files
 
-# --- NEEDS_RUNTIME: classified skips, each with its documented reason -------
 if command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; then
 	note "note  container runtime present; image boot runs via scripts/image-smoke.sh, not here"
 else
 	note "skip  docker load / docker run: no container runtime on this host (documented: README, AGENTS)"
 fi
-classified NEEDS_RUNTIME "docker load"
-classified NEEDS_RUNTIME "docker run --rm -p 8080:8080"
-classified NEEDS_RUNTIME "scripts/image-smoke.sh"
-classified NEEDS_RUNTIME "nix run .#app-image-push"
-classified NEEDS_RUNTIME "gh workflow run image-push.yml" # also needs a pushed commit
-classified NEEDS_RUNTIME "systemd-run"
-classified NEEDS_RUNTIME "scripts/systemd-smoke.sh"
-classified NEEDS_RUNTIME "scripts/adopter-smoke.sh"      # clones, renames and boots a copy of the repo: minutes, network and the host toolchain (documented: CONTRIBUTING "Template changes", README "Start")
-classified NEEDS_RUNTIME "systemd-analyze --user verify" # needs the binary at %h/.local/bin/app (the documented user install step); the flake check systemd-unit-verify verifies the unit with a store-path ExecStart instead
+classified_rows
 
 if [ "$failures" -eq 0 ]; then
 	note "docs-command smoke: clean"

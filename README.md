@@ -261,6 +261,7 @@ Publishing: `image-push.yml` pushes the image to
 `ghcr.io/larsartmann/app` on a `v*` tag or on `gh workflow run image-push.yml`,
 under two tags: the content-hash tag and the 12-character commit sha. It
 authenticates with the built-in `GITHUB_TOKEN`, so no secret is configured.
+The same push app runs by hand: `nix run .#app-image-push` (skopeo to GHCR).
 The package is public; anyone can pull it with `skopeo copy
 docker://ghcr.io/larsartmann/app:<sha> oci:layout`.
 
