@@ -86,7 +86,7 @@ nix build .#checks.<system>.container-structure  # posture gate (per-system attr
 go build ./...
 go vet ./...
 go test ./... -race -count=1
-go tool templ generate     # regenerate committed views with the pinned generator
+go tool templ generate && go tool goimports -w views/*_templ.go   # regenerate committed views: the pinned generator, then the pinned normalizer (BuildFlow's templ-generate writes the same form)
 golangci-lint run ./...        # config copied from the appkit fleet standard
 nix build                      # vendorHash.nix + goTarballHash.nix are filled; a floor bump prints the new hash
 nix run .#logo                 # regenerate the committed brand files from scripts/logo.py (-- --check compares; logo-drift is the flake check)
@@ -177,18 +177,16 @@ has no tags); only the manual dispatch has been observed.
 - `internal/events/` is behind the `events` build tag; `go mod tidy` keeps
   the cqrs require alive because tidy considers all build configurations.
 - `views/*_templ.go` files are COMMITTED so plain `go build` needs no templ
-  install and are the generator's raw output, byte for byte. After editing
-  `.templ` files run `go tool templ generate` and commit the output as
-  generated (no formatter pass). The `go.mod`
-  `tool github.com/a-h/templ/cmd/templ` directive pins the generator to the
-  module's templ version; BuildFlow's templ-generate/templ-fmt steps detect it,
-  run `go tool templ` too. Never bare `templ generate`: it runs whatever is on
-  PATH (here 0.3.1123). treefmt excludes `*_templ.go` (`treefmt.programs` in
-  `flake.nix`): its goimports merges the generator's two import lines — the
-  formatter-vs-generator split that kept CI's byte-for-byte drift check red
-  2026-11-24 to 26, not a templ version difference (0.3.1100 and 0.3.1123
-  emit the same shape). The devShell deliberately ships no templ.
-  The brand files in `internal/brand/assets/` are generated too: `nix run .#logo`, never by hand (README "Brand").
+  install. Their committed form is what BuildFlow's `templ-generate` step
+  writes: `go tool templ generate`, then `go tool goimports -w
+  views/*_templ.go` (goimports folds the generator's one-line imports into a
+  block; BuildFlow normalizes unconditionally since the 2026-12-19 dnsblockd
+  incident). Both tools are `go.mod` `tool` pins and CI's drift check runs
+  the same two commands, so local and CI emit the same bytes — committing
+  raw output instead turned master red on 2026-12-28 (`62e2113`). Never bare
+  `templ generate`: PATH's version differs. treefmt excludes `*_templ.go`;
+  the devShell ships no templ. The brand files in `internal/brand/assets/`
+  are generated too: `nix run .#logo`, never by hand (README "Brand").
 - Signal handling is the framework's (core `Run`); no second NotifyContext.
 - Preset facts the tests pin: `testkit.Serve` needs
   `Timeouts.DrainDelay = appkit.NoDrainDelay`; `NoDashboard` swaps `/health`

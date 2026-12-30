@@ -71,13 +71,14 @@
           ];
         in
         {
-          # Generated templ code is the generator's, byte for byte: CI's
-          # drift check diffs the committed files against raw `go tool templ
-          # generate` output, so no formatter may rewrite them. treefmt's
-          # goimports merges the generator's two import lines, which split
-          # the committed files from every regen and kept CI red
-          # (2026-11-24 to 26). vendor/* is treefmt-nix's own default
-          # exclude; an explicit list replaces it, so it rides along.
+          # Generated templ code has exactly one written form: what BuildFlow's
+          # templ-generate step emits (`go tool templ generate`, then
+          # goimports, both go.mod tool pins), and CI's drift check diffs the
+          # committed files against those two commands. treefmt stays out of
+          # it — one normalizer, not two (its goimports merges the same import
+          # lines, which kept CI red 2026-11-24 to 26). vendor/* is
+          # treefmt-nix's own default exclude; an explicit list replaces it,
+          # so it rides along.
           treefmt = {
             programs.gofumpt.excludes = [
               "vendor/*"

@@ -45,15 +45,16 @@ jobs:
       # views/*_templ.go are committed so plain `go build` works without a
       # templ install. Regenerate and compare byte for byte: a .templ edit
       # without a regen, or a templ bump in go.mod without one, fails here.
-      # The generator is the module's own pin: `go tool templ` runs the CLI
-      # at the version go.mod requires (its tool directive), the same command
-      # BuildFlow's templ-generate step runs locally, so a stale templ on
-      # PATH cannot emit a different shape. No formatter runs in between:
-      # treefmt excludes generated templ files (goimports would merge their
-      # import lines), so committed output IS generator output.
+      # The committed form is what BuildFlow's templ-generate step writes:
+      # `go tool templ generate`, then goimports over the generated files
+      # (it folds the generator's one-line imports into a block). Both tools
+      # are the module's own pins (`go tool` resolves them from go.mod's
+      # tool directives), so the local step and this check emit the same
+      # bytes. treefmt still excludes the files: one normalizer, not two.
       - name: Templ regen drift check
         run: |
           go tool templ generate
+          go tool goimports -w views/*_templ.go
           git diff --exit-code views/
           test -z "$(gofmt -l views/)"
 
