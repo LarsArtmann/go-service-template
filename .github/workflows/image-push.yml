@@ -1,9 +1,9 @@
-# Publish the Nix-built OCI image to GHCR (TODO row 5).
+# Publish the Nix-built OCI image to GHCR.
 #
 # Explicit by design: a version tag or a manual dispatch, never every push
-# to master. This is a template, and its placeholder image should not be
-# republished on each commit; adopters choose their own cadence (add
-# `branches: [master]` under `push` for a latest-on-master image).
+# to master, so no commit republishes an image on its own. A
+# latest-on-master image is one opt-in away (add `branches: [master]`
+# under `push`).
 #
 # The flake builds the image (nix2container, no Dockerfile); this workflow
 # only ships it through the go-standard module's own push app
