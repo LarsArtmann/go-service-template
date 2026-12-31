@@ -1,0 +1,87 @@
+direction: down
+
+actors: Entry points & users {
+  browser: Browser {shape: person}
+  api_client: API client {shape: person}
+  ops: systemd unit / OCI image {shape: cloud}
+}
+
+cli: cmd/app (cmdguard v5) {
+  serve: serve
+  batteries: version + doctor
+}
+
+root: internal/app (composition root) {
+  load: Load
+  new_service: newService
+  serve: Serve
+  wire_events: wireEvents
+}
+
+config: go-appkit/config {
+  config_load: Load[Config]
+}
+
+preset: go-appkit/preset spine {
+  service: Service (Mux)
+  probes: healthz / readyz / startupz
+  dashboard: /health dashboard
+  errorpages: pretty 404 / 405
+  legs: otel / realtime / security (env)
+  lifecycle: drain + sd_notify
+}
+
+routing: internal/routing {
+  registrar: Registrar seam
+}
+
+api: internal/api (httpx) {
+  status: GET /api/status
+  examples: POST /api/examples
+}
+
+views: views (appshell) {
+  shell: NewShell + pages
+  templates: home.templ / brand.templ
+}
+
+brand: internal/brand {
+  assets: Assets table + embed
+  manifest: manifest.webmanifest
+}
+
+events: internal/events (build tag events) {
+  cqrs: cqrs.EventService
+  dlq: projection DLQ
+}
+
+actors.browser -> preset.service: HTTPS GET /
+actors.browser -> preset.service: GET /app.css (404 today)
+actors.api_client -> preset.service: HTTP /api/*
+actors.ops -> preset.probes: liveness / readiness
+actors.ops -> cli.serve: SIGTERM / SIGINT
+
+cli.serve -> root.serve: app.Serve(ctx, cfg)
+cli.serve -> root.load: app.Load()
+root.load -> config.config_load: tag-driven env
+root.serve -> root.wire_events: build tag seam
+root.serve -> root.new_service: cfg + presetOption
+root.new_service -> preset.service: appkitpreset.New
+root.new_service -> api.status: Register(Registrar)
+root.new_service -> views.shell: Mount(Registrar)
+root.wire_events -> events.cqrs: Start / Ready / Shutdown
+
+api.status -> routing.registrar: Handle(pattern, handler, summary)
+views.shell -> routing.registrar: Handle(pattern, handler, summary)
+brand.assets -> routing.registrar: Handle(GET asset route)
+routing.registrar -> preset.service: Service.Handle serves + lists
+
+views.templates -> views.shell: rendered inside frame
+views.shell -> brand.assets: links mark, favicon, manifest
+brand.manifest -> views.shell: theme color + icon list
+
+preset.lifecycle -> root.serve: Run returns after drain
+balance: Database / stores {
+  sqlite: SQLite events.db (tag events)
+}
+events.cqrs -> balance.sqlite: DSN APP_EVENTS_DSN
