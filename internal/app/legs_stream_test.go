@@ -68,6 +68,10 @@ func TestLeg_RealtimeStreamsAnEventUnderNoWriteTimeout(t *testing.T) {
 		for scanner.Scan() {
 			lines <- scanner.Text()
 		}
+
+		if err := scanner.Err(); err != nil {
+			t.Errorf("read /events stream: %v", err)
+		}
 	}()
 
 	waitSubscriber(t, hub, streamDone)

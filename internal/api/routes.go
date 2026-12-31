@@ -4,7 +4,6 @@
 package api
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/example/go-service-template/internal/routing"
@@ -61,7 +60,8 @@ func Register(r routing.Registrar, deps Deps) error {
 			return &statusResponse{Status: "ok", Version: deps.Version}, nil
 		},
 	)), "service status and build version, ETag-cached"); err != nil {
-		return fmt.Errorf("register GET /api/status: %w", err)
+		return errorfamily.Wrapf(err, errorfamily.Classify(err), "api.register_status",
+			"register GET /api/status")
 	}
 
 	// The body decodes into createExampleRequest and its Validate runs
@@ -74,7 +74,8 @@ func Register(r routing.Registrar, deps Deps) error {
 			return httpx.WithStatus(http.StatusCreated, exampleResponse(in)), nil
 		},
 	), "create an example"); err != nil {
-		return fmt.Errorf("register POST /api/examples: %w", err)
+		return errorfamily.Wrapf(err, errorfamily.Classify(err), "api.register_examples",
+			"register POST /api/examples")
 	}
 
 	return nil

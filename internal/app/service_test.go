@@ -36,7 +36,12 @@ const (
 // puts the error inside the rename flow's own `go test`, naming the fix.
 func TestName_IsASingleToken(t *testing.T) {
 	if fields := strings.Fields(Name); len(fields) != 1 {
-		t.Fatalf("Name = %q spans %d words; keep it a single token such as %q — it feeds the CLI root verb and the brand initial, and the display wording belongs in Short", Name, len(fields), strings.Join(fields, "-"))
+		t.Fatalf(
+			"Name = %q spans %d words; keep it a single token such as %q — it feeds the CLI root verb and the brand initial, and the display wording belongs in Short",
+			Name,
+			len(fields),
+			strings.Join(fields, "-"),
+		)
 	}
 }
 

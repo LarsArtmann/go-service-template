@@ -5,7 +5,6 @@ package app
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/example/go-service-template/internal/api"
 	"github.com/example/go-service-template/views"
@@ -165,13 +164,13 @@ func newService(cfg *Config, opts ...presetOption) (*appkit.Service, error) {
 
 	svc, err := appkitpreset.New(presetCfg)
 	if err != nil {
-		return nil, fmt.Errorf("build service: %w", err)
+		return nil, errorfamily.Wrapf(err, errorfamily.Classify(err), "app.new_service", "build service")
 	}
 
 	if err := api.Register(svc, api.Deps{Version: version}); err != nil {
 		_ = svc.Close()
 
-		return nil, fmt.Errorf("register routes: %w", err)
+		return nil, errorfamily.Wrapf(err, errorfamily.Classify(err), "app.register_routes", "register routes")
 	}
 
 	views.Mount(svc, Name, version)
