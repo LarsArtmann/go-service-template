@@ -17,7 +17,11 @@ import (
 )
 
 // Name is the service identity — rename it (and the module path) when
-// scaffolding a real service from this template.
+// scaffolding a real service from this template. Keep it a single token:
+// cmdguard derives the CLI root verb from its first word, the brand
+// generator takes its initial, and the display surfaces use it verbatim,
+// so a multi-word Name renames the wrong surface (TestName_IsASingleToken
+// fails it with that explanation). Display wording belongs in Short.
 const (
 	Name  = "app"
 	Short = "the <name> service (scaffolded from go-service-template)"

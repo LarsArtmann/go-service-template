@@ -27,6 +27,19 @@ const (
 	unbindableAddr = ":99999"
 )
 
+// TestName_IsASingleToken pins the one shape constraint a rename must keep.
+// cmdguard derives the CLI root verb from Name's first word and the brand
+// generator takes its initial, while every display surface uses Name
+// verbatim, so a multi-word Name ("Stargazer Log") renames the wrong
+// surface: the binary answers to the first word alone and the pinned
+// unknown-verb test breaks only after the rename feels done. Failing here
+// puts the error inside the rename flow's own `go test`, naming the fix.
+func TestName_IsASingleToken(t *testing.T) {
+	if fields := strings.Fields(Name); len(fields) != 1 {
+		t.Fatalf("Name = %q spans %d words; keep it a single token such as %q — it feeds the CLI root verb and the brand initial, and the display wording belongs in Short", Name, len(fields), strings.Join(fields, "-"))
+	}
+}
+
 func TestBuildVersion(t *testing.T) {
 	tests := []struct {
 		name      string
