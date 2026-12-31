@@ -70,6 +70,11 @@ Raw ideas:
   adopter pointer per correctly-absent library, so a team clones the right
   repo first (the README routing table landed 2026-12-03; from the
   2026-11-23 library audit).
+- A second guard against pushes to the archetype from a renamed adopter, for
+  clones made before README "Start" made the template's remote push-dead
+  (2026-12-31): a pre-push hook or a `git sync` preflight that refuses a push
+  to the archetype's URL once `go.mod` no longer names the template module.
+  The push-dead remote is the structural fix; this is the belt for old clones.
 
 ### 4. Fleet posture propagation
 
