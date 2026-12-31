@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>go-service-template — Full Code Review (2026-12-31)</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT — Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        color-scheme: light;
+
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #c11f2c;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.5);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.62);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Ink for saturated fills, and the ink the yellow needs as text or
+           as a line on paper. Every rule that fills with a status colour sets
+           its --on-* text colour in the same block. --- */
+        --warning-ink: #8a5a00;
+        --on-problem: var(--surface);
+        --on-solution: var(--surface);
+        --on-warning: var(--text);
+        --on-accent: var(--surface);
+        --on-text: var(--surface);
+
+        /* --- Code palette (same in both templates: both code grounds are dark) --- */
+        --code-keyword: #c79bf5;
+        --code-type: #67d7f2;
+        --code-string: #9ece6a;
+        --code-comment: rgba(244, 244, 240, 0.6);
+        --code-func: #82aaff;
+        --code-number: #ff9e64;
+        --code-generic: #f7768e;
+        --code-builtin: #7fe3c4;
+        --code-punct: rgba(244, 244, 240, 0.75);
+        --code-attr: #f4d35e;
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+        --hairline: var(--border);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      /* scroll-target-group lets Chromium (140+) track the scrolled-to section;
+         .active is the state the enhancement script sets everywhere else. */
+      [data-nav] {
+        scroll-target-group: auto;
+      }
+      .sidebar a:is(:hover, :target-current, .active) {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Prose defaults: links, lists, quotes and images in report content.
+         Navigation rules come later and win on source order. --- */
+      .main a {
+        color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      .main a:hover {
+        text-decoration-thickness: 2px;
+      }
+      /* Links inside code sit on the near-black code ground of both templates,
+         where the accent does not carry in the light variant. */
+      .main pre a {
+        color: var(--warning);
+      }
+      .main ul,
+      .main ol {
+        margin: 0 0 1rem 1.4rem;
+      }
+      .main li {
+        margin: 0.25rem 0;
+      }
+      .main li::marker {
+        color: var(--text-muted);
+      }
+      .main blockquote {
+        margin: 1rem 0;
+        padding: 0.6rem 1rem;
+        border-left: 3px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .main hr {
+        border: 0;
+        border-top: 2px solid var(--border-strong);
+        margin: 2rem 0;
+      }
+      .main img,
+      .main svg,
+      .main video {
+        max-width: 100%;
+        height: auto;
+      }
+      /* Measure cap: a text line past about 70 characters is hard to track.
+         Tables and code keep the full column. */
+      .main p,
+      .main li,
+      .main dd,
+      .main blockquote,
+      .main .callout {
+        max-width: 70ch;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--on-warning);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes — no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning-ink);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning-ink);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+      }
+      .severity-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .badge-high {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning-ink);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--on-text);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--on-text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--code-keyword);
+      }
+      .tok-type {
+        color: var(--code-type);
+      }
+      .tok-string {
+        color: var(--code-string);
+      }
+      .tok-comment {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      .tok-func {
+        color: var(--code-func);
+      }
+      .tok-number {
+        color: var(--code-number);
+      }
+      .tok-generic {
+        color: var(--code-generic);
+      }
+      .tok-builtin {
+        color: var(--code-builtin);
+      }
+      .tok-punct {
+        color: var(--code-punct);
+      }
+      .tok-attr {
+        color: var(--code-attr);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content :is(h3, h4) {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+      }
+      .compare-before {
+        background: var(--problem);
+        color: var(--on-problem);
+      }
+      .compare-after {
+        background: var(--solution);
+        color: var(--on-solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive (screen only: print keeps the base layout) --- */
+      @media screen and (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media screen and (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+
+      /* --- Print: both variants print as one light report without chrome.
+         Fills are not printed, so every inverted element flips via --on-*. --- */
+      @media print {
+        :root {
+          color-scheme: light;
+          --surface: #ffffff;
+          --surface-raised: #ffffff;
+          --surface-sunken: #f4f4f0;
+          --text: #111111;
+          --text-muted: #333333;
+          --text-faint: #555555;
+          --border: #cccccc;
+          --border-strong: #111111;
+          --accent: #c11f2c;
+          --problem: #c11f2c;
+          --solution: #1d3557;
+          --warning: #8a5a00;
+          --warning-ink: #8a5a00;
+          /* Fills are dropped below, so each fill ink becomes a text colour on
+             white. */
+          --on-problem: var(--problem);
+          --on-solution: var(--solution);
+          --on-warning: var(--warning-ink);
+          --on-accent: var(--accent);
+          --on-text: var(--text);
+          --code-keyword: var(--text);
+          --code-type: var(--text);
+          --code-string: var(--text);
+          --code-comment: #555555;
+          --code-func: var(--text);
+          --code-number: var(--text);
+          --code-generic: var(--text);
+          --code-builtin: var(--text);
+          --code-punct: #333333;
+          --code-attr: var(--text);
+        }
+        .top-bar,
+        .sidebar,
+        .hero-shapes {
+          display: none !important;
+        }
+        /* A reader may force background graphics; dropping the fills here keeps
+           every --on-* ink readable either way. */
+        .hero-badge,
+        .severity,
+        .severity-critical,
+        .severity-important,
+        .severity-nice,
+        .badge-critical,
+        .badge-high,
+        .badge-fixed,
+        .tag.amber,
+        .tag.teal,
+        .node-core,
+        .node-problem,
+        .node-good,
+        .compare-before,
+        .compare-after,
+        .score-good,
+        .score-warn,
+        .score-bad,
+        .stat-good,
+        .stat-warn,
+        .stat-bad,
+        th,
+        pre {
+          background: transparent;
+        }
+        .layout {
+          display: block;
+          padding: 0;
+        }
+        .main a {
+          color: var(--text);
+        }
+        .main a[href^="http"]::after {
+          content: " (" attr(href) ")";
+          font-size: 0.85em;
+          color: var(--text-muted);
+          overflow-wrap: anywhere;
+        }
+        pre,
+        .dep-tree {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .table-wrap {
+          overflow: visible;
+        }
+        .badge,
+        .severity,
+        .tag,
+        .node,
+        .compare-before,
+        .compare-after,
+        .hero-badge {
+          border: 1px solid var(--text);
+        }
+        .card,
+        .issue,
+        .callout,
+        .stat-card,
+        .score-card,
+        .migration-step,
+        .strength,
+        tr,
+        pre {
+          break-inside: avoid;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports). A <header>
+         here is the page's banner landmark, so its text sits inside a landmark. -->
+    <header class="top-bar">
+      <span>FULL CODE REVIEW</span>
+      <span>2026-12-31</span>
+      <span>Crush · go-service-template</span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav aria-label="Sections">
+          <div class="label">Contents</div>
+          <a href="#summary">Summary</a>
+          <a href="#scorecard">Scorecard</a>
+          <a href="#strengths">Strengths</a>
+          <a href="#findings">Findings</a>
+          <a href="#files">File-by-file audit</a>
+          <a href="#appendix">Appendix</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero">
+          <div class="hero-shapes" aria-hidden="true">
+            <div class="bar"></div>
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="eyebrow">FULL CODE REVIEW &middot; 2026-12-31</div>
+          <h1>go-service-template — every code and test file, reviewed</h1>
+          <p class="subtitle">
+            A senior-architect pass over all Go source, tests, templates,
+            scripts, workflow and Nix files: type safety, error contracts,
+            split brains, naming, tests and architectural fit.
+          </p>
+          <div class="meta">
+            <span class="tag amber">Scope: every tracked code and test file</span>
+            <span class="tag">Commit: 8400e95 + working tree</span>
+            <span class="tag teal">Verdict: solid, two tracked gaps</span>
+          </div>
+        </header>
+
+        <section id="scorecard" class="scorecard" tabindex="-1">
+          <div class="score-card score-good">
+            <div class="score">44</div>
+            <div class="label">Files reviewed</div>
+          </div>
+          <div class="score-card score-good">
+            <div class="score">0</div>
+            <div class="label">Critical issues</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">2</div>
+            <div class="label">High issues</div>
+          </div>
+          <div class="score-card score-warn">
+            <div class="score">3</div>
+            <div class="label">Medium issues</div>
+          </div>
+          <div class="score-card">
+            <div class="score">8</div>
+            <div class="label">Fixed on the spot</div>
+          </div>
+          <div class="score-card">
+            <div class="score">4</div>
+            <div class="label">Rows harvested</div>
+          </div>
+        </section>
+
+        <section id="summary" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">00</span>Summary</h2>
+          <p>
+            The repository is genuinely small and disciplined: a 71-line CLI
+            wrapper, a 179-line composition root, a one-method route seam, a
+            data-driven brand package, a build-tag event skeleton and tests
+            that exercise the real middleware chain. No panics hide in library
+            code, no context is stored in structs, no raw <code>any</code>
+            types leak through the public Go files, and all errors crossing a
+            boundary are classified.
+          </p>
+          <div class="callout callout-amber">
+            <strong>The bottom line</strong>
+            No rewrite is justified. The two high findings are tracked and
+            visible: the browser shell's missing stylesheet (TODO row 44) and
+            the status-report archive backlog (TODO row 41). Everything else
+            is small naming/typing polish or documented trade-off.
+          </div>
+        </section>
+
+        <section id="strengths" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">&#9670;</span>Strong work to preserve</h2>
+          <div class="strengths">
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Composition root stays small</strong>
+                <span><code>internal/app/service.go:89-179</code> maps config, builds the preset, registers routes and mounts views; no framework policy lives in <code>cmd/app/main.go:25-69</code>.</span>
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Explicit seams over hidden coupling</strong>
+                <span><code>internal/routing/routing.go:15-17</code> lets routes and views be tested on a plain mux; <code>routingtest/registrar.go:19-78</code> is the only fake.</span>
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>No-leak error rendering</strong>
+                <span><code>internal/api/routes.go:34-41</code> returns a classified Rejection; the tests pin exact JSON and assert secrets and Go type names never reach the wire.</span>
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Generated assets have a gate</strong>
+                <span><code>internal/brand/brand.go:88-113</code> is one list; <code>scripts/logo.py</code> generates the bytes; the flake <code>logo-drift</code> check fails a hand edit.</span>
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Tagged event path is honest</strong>
+                <span><code>internal/app/events_off.go:10-12</code> keeps the default binary empty; CI builds, vets and tests <code>-tags events</code> explicitly.</span>
+              </div>
+            </div>
+            <div class="strength">
+              <div class="check" aria-hidden="true">+</div>
+              <div class="text">
+                <strong>Tests exercise the real chain</strong>
+                <span><code>internal/app/chain_test.go:102-170</code> boots a real listener through the preset middleware; leg tests cover env grammar end to end; the new Ginkgo suite adds an acceptance layer.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="findings" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">01</span>Findings</h2>
+
+          <div class="issue issue-critical" id="f-stylesheet">
+            <span class="severity severity-critical">High</span>
+            <h3>The shell links a stylesheet nothing serves</h3>
+            <div class="where">views/shell.go:21-57 &middot; TODO_LIST.md row 44</div>
+            <p>
+              <code>NewShell</code> builds the appshell frame with default
+              stylesheet path <code>/app.css</code>; no route serves it. The
+              page renders unstyled and <code>tc css check</code> fails for lack
+              of a Tailwind entry.
+            </p>
+            <div class="callout callout-teal">
+              <strong>Fix: TODO row 44</strong>
+              Add the CSS entry, compile with pinned Tailwind v4, embed and
+              serve <code>/app.css</code>, and add a drift gate like the brand
+              files have.
+            </div>
+          </div>
+
+          <div class="issue issue-critical" id="f-cadence">
+            <span class="severity severity-critical">High</span>
+            <h3>Status-report archive cadence is red</h3>
+            <div class="where">docs/status/ &middot; TODO_LIST.md row 41</div>
+            <p>
+              Twenty-one unarchived reports against a threshold of 15; oldest
+              is 39 days against a threshold of 21. The other nine docs gates
+              pass after this session's fixes.
+            </p>
+          </div>
+
+          <div class="issue issue-important" id="f-events">
+            <span class="severity severity-important">Medium</span>
+            <h3>wireEvents returns three values for one lifecycle seam</h3>
+            <div class="where">internal/app/events.go:28-54 &middot; internal/app/events_off.go:10-12</div>
+            <p>
+              The composition root receives <code>(presetOption, release func,
+              error)</code> and the default build reproduces the triple with
+              no-ops. A single lifecycle value would shrink the interface and
+              keep the two build tags in lockstep.
+            </p>
+          </div>
+
+          <div class="issue issue-important" id="f-buildflow">
+            <span class="severity severity-important">Medium &middot; tooling</span>
+            <h3>BuildFlow go-tool-run canary fails on goimports --help</h3>
+            <div class="where">.buildflow.yml:33-43 &middot; TODO_LIST.md row 45</div>
+            <p>
+              The step runs each go.mod tool with <code>--help</code>; Go's
+              flag package exits 2 for goimports. The step is skipped with a
+              written rationale; the tool pin is still exercised by the CI
+              templ drift check and templ-generate.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="f-banned">
+            <span class="severity severity-nice">Low &middot; transitive</span>
+            <h3>Indirect banned dependencies ride the framework pins</h3>
+            <div class="where">go.mod:40-41 &middot; go.mod:162</div>
+            <p>
+              <code>pkg/errors</code>, <code>charmbracelet/log</code> and
+              <code>charmbracelet/lipgloss</code> arrive through upstream
+              libraries; this repository imports none directly. Track upstream,
+              do not hand-pin around them.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="f-types">
+            <span class="severity severity-nice">Low &middot; type safety</span>
+            <h3>Some domain values are plain strings validated at runtime</h3>
+            <div class="where">internal/app/service.go:44-57 &middot; internal/api/routes.go:19-22 &middot; internal/brand/brand.go:119-136</div>
+            <p>
+              <code>Config</code> holds strings validated later by the preset,
+              <code>statusResponse.Status</code> is always <code>"ok"</code>,
+              and manifest fields are strings. See the data-model review for a
+              proportionate redesign; these are acceptable for an archetype.
+            </p>
+          </div>
+
+          <div class="issue issue-nice" id="f-panic">
+            <span class="severity severity-nice">Low &middot; documented</span>
+            <h3>views.Mount panics on a broken static shell declaration</h3>
+            <div class="where">views/views.go:17-28</div>
+            <p>
+              Documented and tested; a bad static page table is a programming
+              bug. Revisit only if pages become data-driven.
+            </p>
+          </div>
+        </section>
+
+        <section id="files" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">02</span>File-by-file audit</h2>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">File</th>
+                  <th scope="col">Lines</th>
+                  <th scope="col">Verdict</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>cmd/app/main.go</code></td>
+                  <td>71</td>
+                  <td class="yes">Clean</td>
+                  <td>Thin cmdguard shell; empty flag struct documented</td>
+                </tr>
+                <tr>
+                  <td><code>internal/app/service.go</code></td>
+                  <td>179</td>
+                  <td class="yes">Clean</td>
+                  <td>Composition root; coded error wraps now used</td>
+                </tr>
+                <tr>
+                  <td><code>internal/app/events.go</code></td>
+                  <td>54</td>
+                  <td>Watch</td>
+                  <td>Three-value seam; deepening candidate</td>
+                </tr>
+                <tr>
+                  <td><code>internal/app/events_off.go</code></td>
+                  <td>12</td>
+                  <td>Watch</td>
+                  <td>Mirrors the triple; keep in lockstep</td>
+                </tr>
+                <tr>
+                  <td><code>internal/api/routes.go</code></td>
+                  <td>82</td>
+                  <td class="yes">Clean</td>
+                  <td>Validation, ETag, 201, no-leak contract</td>
+                </tr>
+                <tr>
+                  <td><code>internal/brand/brand.go</code></td>
+                  <td>164</td>
+                  <td class="yes">Clean</td>
+                  <td>One asset table; embed; manifest</td>
+                </tr>
+                <tr>
+                  <td><code>internal/routing/routing.go</code></td>
+                  <td>17</td>
+                  <td class="yes">Clean</td>
+                  <td>One-method seam; documented intent</td>
+                </tr>
+                <tr>
+                  <td><code>internal/routing/routingtest/registrar.go</code></td>
+                  <td>78</td>
+                  <td class="yes">Clean</td>
+                  <td>Test double plus refusal assertion</td>
+                </tr>
+                <tr>
+                  <td><code>internal/events/events.go</code></td>
+                  <td>74</td>
+                  <td class="yes">Clean</td>
+                  <td>Tagged skeleton; doc explains extension</td>
+                </tr>
+                <tr>
+                  <td><code>views/views.go</code></td>
+                  <td>28</td>
+                  <td>Clean</td>
+                  <td>Mount facade; panic policy documented</td>
+                </tr>
+                <tr>
+                  <td><code>views/shell.go</code></td>
+                  <td>99</td>
+                  <td>Watch</td>
+                  <td>Shell hooks; missing CSS delivery</td>
+                </tr>
+                <tr>
+                  <td><code>views/*.templ</code></td>
+                  <td>36</td>
+                  <td class="yes">Clean</td>
+                  <td>Two small templates; generated .go committed</td>
+                </tr>
+                <tr>
+                  <td><code>cmd/app/main_test.go</code></td>
+                  <td>339</td>
+                  <td class="yes">Strong</td>
+                  <td>CLI contract, help, version, stderr, exit codes</td>
+                </tr>
+                <tr>
+                  <td><code>internal/api/*_test.go</code></td>
+                  <td>522</td>
+                  <td class="yes">Strong</td>
+                  <td>Table tests + new Ginkgo acceptance suite</td>
+                </tr>
+                <tr>
+                  <td><code>internal/app/*_test.go</code></td>
+                  <td>1,115</td>
+                  <td class="yes">Strong</td>
+                  <td>Chain, legs, stream, events, load, service</td>
+                </tr>
+                <tr>
+                  <td><code>internal/brand/brand_test.go</code></td>
+                  <td>242</td>
+                  <td class="yes">Strong</td>
+                  <td>Media types, raster sizes, route/bytes parity</td>
+                </tr>
+                <tr>
+                  <td><code>views/views_test.go</code></td>
+                  <td>216</td>
+                  <td class="yes">Strong</td>
+                  <td>Render, escaping, links, refusal</td>
+                </tr>
+                <tr>
+                  <td><code>scripts/*.sh</code></td>
+                  <td>1,267</td>
+                  <td class="yes">Clean</td>
+                  <td>Smokes with real manager/runtime proofs</td>
+                </tr>
+                <tr>
+                  <td><code>scripts/*.py</code></td>
+                  <td>1,071</td>
+                  <td>Clean</td>
+                  <td>Self-tests; no unit-test suite for logo geometry</td>
+                </tr>
+                <tr>
+                  <td><code>flake.nix</code></td>
+                  <td>384</td>
+                  <td class="yes">Clean</td>
+                  <td>Checks, image, brand, lint pin; long but cohesive</td>
+                </tr>
+                <tr>
+                  <td><code>.github/workflows/*.yml</code></td>
+                  <td>240</td>
+                  <td class="yes">Clean</td>
+                  <td>CI, image push; pins locked in step</td>
+                </tr>
+                <tr>
+                  <td><code>.buildflow.yml</code></td>
+                  <td>43</td>
+                  <td class="yes">Clean</td>
+                  <td>Policy plus documented go-tool-run skip</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="appendix" tabindex="-1">
+          <h2><span class="num" aria-hidden="true">03</span>Appendix — split brains and test gaps</h2>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col">Split brain / gap</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AGENTS version stamp vs go.mod</td>
+                  <td class="yes">Fixed this session</td>
+                  <td>Recorded templ v0.3.1118, templ-components v1.30.1 and full appkit pins</td>
+                </tr>
+                <tr>
+                  <td>pinPresetLegs in two test packages</td>
+                  <td>Intentional</td>
+                  <td>Documented; cannot share test helpers across packages</td>
+                </tr>
+                <tr>
+                  <td>README "Start" rewrites vs adopter-smoke</td>
+                  <td>Known</td>
+                  <td>Smoke replays the README section; drift is a watch item</td>
+                </tr>
+                <tr>
+                  <td>routing package vs go-appkit #142</td>
+                  <td>Upstream wait</td>
+                  <td>Delete local seam when the upstream Registrar tags</td>
+                </tr>
+                <tr>
+                  <td>No unit tests for scripts/logo.py geometry</td>
+                  <td>Open</td>
+                  <td>Drift gate compares output to output; pytest for geometry is future work</td>
+                </tr>
+                <tr>
+                  <td>adopter-smoke not run by CI</td>
+                  <td>Known</td>
+                  <td>Needs a CI slot or nightly job</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Plan artifact: <code>docs/planning/2026-12-31_05_17_skills-sweep.html</code>.
+            Related reports: <code>docs/reviews/2026-12-31_code-quality-scan.html</code>,
+            <code>docs/reviews/2026-12-31_data-model-review.html</code>,
+            <code>docs/reviews/2026-12-31_05-17_naming-review.html</code>.
+          </p>
+        </section>
+
+        <footer class="footer">
+          <p>
+            Generated 2026-12-31 &middot; Reviewed against commit 8400e95 + working tree
+            &middot; All claims verified against source code
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive enhancement; safe to drop under a strict CSP, the anchor links
+         work without it. Mirrors the scrollspy state (Chromium tracks the section
+         natively via scroll-target-group) to aria-current, and makes overflowing
+         code, tables and diagrams keyboard-focusable with an accessible name. -->
+    <script>
+      (function () {
+        var nav = document.querySelector("[data-nav]");
+        if (nav) {
+          var links = Array.prototype.slice.call(
+            nav.querySelectorAll('a[href^="#"]'),
+          );
+          var setCurrent = function (link) {
+            links.forEach(function (l) {
+              var active = l === link;
+              l.classList.toggle("active", active);
+              if (active) {
+                l.setAttribute("aria-current", "true");
+              } else {
+                l.removeAttribute("aria-current");
+              }
+            });
+          };
+          if (window.CSS && CSS.supports("scroll-target-group: auto")) {
+            /* The native state settles one frame after scrollend fires, hence
+               the second frame. */
+            var sync = function () {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  setCurrent(nav.querySelector("a:target-current"));
+                });
+              });
+            };
+            if (document.readyState === "complete") {
+              sync();
+            } else {
+              window.addEventListener("load", sync, { once: true });
+            }
+            document.addEventListener("scrollend", sync);
+          } else if ("IntersectionObserver" in window) {
+            var targets = links
+              .map(function (link) {
+                return [
+                  document.getElementById(link.getAttribute("href").slice(1)),
+                  link,
+                ];
+              })
+              .filter(function (pair) {
+                return pair[0];
+              });
+            var update = function () {
+              var current = null;
+              var midline = window.innerHeight / 2;
+              targets.forEach(function (pair) {
+                if (pair[0].getBoundingClientRect().top <= midline) {
+                  current = pair[1];
+                }
+              });
+              setCurrent(current);
+            };
+            var observer = new IntersectionObserver(update, {
+              rootMargin: "-50% 0px -50% 0px",
+              threshold: 0,
+            });
+            targets.forEach(function (pair) {
+              observer.observe(pair[0]);
+            });
+            window.addEventListener("resize", update);
+            update();
+          }
+        }
+        var scrollers = document.querySelectorAll("pre, .table-wrap, .dep-tree");
+        var labelScrollers = function () {
+          Array.prototype.forEach.call(scrollers, function (el) {
+            var scrolls = el.scrollWidth > el.clientWidth + 1;
+            if (!scrolls || el.hasAttribute("tabindex")) {
+              return;
+            }
+            el.tabIndex = 0;
+            el.setAttribute("role", "region");
+            var named =
+              el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+            if (!named) {
+              var kind = el.tagName === "PRE"
+                ? "Code block"
+                : el.classList.contains("dep-tree")
+                  ? "Diagram"
+                  : "Table";
+              el.setAttribute("aria-label", kind);
+            }
+          });
+        };
+        labelScrollers();
+        window.addEventListener("resize", labelScrollers);
+      })();
+    </script>
+  </body>
+</html>

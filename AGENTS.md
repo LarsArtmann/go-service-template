@@ -28,7 +28,7 @@ lives in exactly one doc; `docs-gates run .` is the gate over all of it.
 | Generated                   | 2026-12-03                                                                                                                                                                             |
 | go-appkit preset            | v0.2.0 (core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2, appshell v0.1.1, otel v0.4.1, realtime v0.2.1, security v0.3.1)                                                       |
 | cmdguard                    | v5.1.0                                                                                                                                                                                 |
-| templ (runtime + generator) | v0.3.1118 (templ-components v1.28.0 + go-health-dashboard v0.15.0; cmdguard v5.1.0 requires ≥ v0.3.1100); the generator is pinned to the same version by the `go.mod` `tool` directive |
+| templ (runtime + generator) | v0.3.1118 (templ-components v1.30.1 + go-health-dashboard v0.15.0; cmdguard v5.1.0 requires ≥ v0.3.1100); the generator is pinned to the same version by the `go.mod` `tool` directive |
 | Go floor                    | 1.27.5 (three pins move together: `go.mod`, `.buildflow.yml` `GOTOOLCHAIN`, `flake.nix` `goTarballVersion` + `goTarballHash.nix`)                                                      |
 
 Refresh ritual: every preset/core-touching appkit train bumps this stamp and
