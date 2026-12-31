@@ -42,7 +42,8 @@ Please do **not** open public issues for security problems. Report privately ins
   check). This is a solo-owner archetype — there is no external review step,
   and the policy says so rather than implying one.
 - Dependency updates ride Dependabot (gomod + GitHub Actions) once the repo
-  is pushed, except `templ` and the `go-appkit` modules: those move by hand
+  is pushed, except `templ`, the `go-appkit` modules and the otel modules
+  they carry (`.github/dependabot.yml` ignore list): those move by hand
   through the stamp ritual (regenerate views, recompute `vendorHash`, keep
   the preset tuple together). Nix flake inputs ride the appkit train ritual.
 - No secret is committed; `.gitignore` carries the fleet's secret patterns

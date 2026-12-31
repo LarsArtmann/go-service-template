@@ -73,15 +73,16 @@ A `/version` stamp mismatch fails the probe - that is the point: a binary
 whose stamp does not name the commit under test is not evidence.
 
 The rename flow is a script too. `scripts/adopter-smoke.sh` clones the
-commit into a throwaway directory, walks the README's "Start" section
-(module path, names, package name, command name, brand, tidy, format,
-build), runs its three proof `grep` calls, both test suites and
+commit with `--origin archetype` into a throwaway directory, walks README
+"Start" steps 0-9 (own repository as `origin`, module path, names,
+repository identity, package name, command name, brand, tidy, format,
+build, `--uninstall`, the proofs), runs both test suites and
 `nix flake check`, then boots the flake-built binary for `scripts/probe.sh`
 and reads the brand from the wire. `--keep-command` plays the adopter who
 renames the package but keeps the generic `app` binary; `--image` adds
 `scripts/image-smoke.sh` on the clone's OCI layout (podman or docker on
-PATH). It takes about three minutes on the host toolchain and leaves the
-clone in its work directory after a failure.
+PATH). It takes about three minutes on an idle host — half an hour under a
+load of 150 — and leaves the clone in its work directory after a failure.
 
 ## The three smoke rituals
 
