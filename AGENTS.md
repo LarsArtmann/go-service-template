@@ -37,16 +37,11 @@ SIGTERM graceful-stop). An appkit adopter refreshing from the template
 re-clones rather than merging — the template is a starting point, not a
 shared module.
 
-**Posture-only changes do NOT bump this stamp** (docs, CI, flake packaging).
-The whole tuple was stamped on 2026-12-07 by the go-appkit thirteen-tag wave
-(preset v0.1.2, the first preset tag since v0.1.1), which retires the
-split-tuple wait: the graph resolves core v0.14.0, httpx v0.3.0, cqrs v0.11.0
-and config v0.1.2 directly, and health v0.3.2, errorpages v0.1.3, otel v0.4.0,
-realtime v0.2.0, security v0.3.0 and systemd v0.2.0 through preset's own
-requirements (an honest MVS result, not a hand-pinned one). `vendorHash.nix`
-was recomputed with the bump, so `nix build .#app` and the dogfood probe are
-the proof. The ritual exists to make dependency drift loud, not to date-stamp
-every commit.
+**Posture-only changes do NOT bump this stamp** (docs, CI, flake
+packaging): the ritual exists to make dependency drift loud, not to
+date-stamp every commit. The 2026-12-07 thirteen-tag wave that stamped the
+whole tuple is CHANGELOG history; `nix build .#app` plus the dogfood probe
+are the proof after every bump.
 
 ## Fleet library audits (2026-11-23)
 
@@ -150,9 +145,12 @@ has no tags); only the manual dispatch has been observed.
 ## Gotchas
 
 - **The rename is not confined to Go files.** `go.mod`, the `flake.nix`
-  `ldflags -X` path, `pname` (the Nix outputs, the image repository) and
-  `command` (the binary) carry the identity; the README's rename section has
-  three rewrites and a proof, replayed by `scripts/adopter-smoke.sh`.
+  `ldflags -X` path, `pname`, `command` (the binary), the repository
+  identity (advisory URL, contributor title, image repository) and the
+  single-token `Name` (the CLI root verb is its first word) carry it;
+  README "Start" numbers every rewrite with its proof.
+- `scripts/adopter-smoke.sh` replays README "Start" on a throwaway clone after every scaffold change. It is the archetype's own tool: step 8 (`--uninstall`) removes it with its inventory row and every doc mention.
+- **`origin` is reserved for the adopter.** "Start" clones with `--origin archetype` and makes that remote push-dead (`git remote set-url --push archetype no_push`): a lone remote is a default push destination, and a renamed adopter's `git sync` once fast-forwarded 100+ commits onto this master (2026-12-30, repaired by force-push).
 - **`dprint.json` pins its four plugins by remote URL** — byte for byte
   BuildFlow's default without its vendored plugin bundle, so a fresh clone
   fetches each plugin once into `~/.cache/dprint`. `BUILDFLOW_DPRINT_PLUGINS`

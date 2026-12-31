@@ -15,10 +15,30 @@ build straight from the flake, no Dockerfile.
 ## Start (one command)
 
 ```bash
-git clone git@github.com:LarsArtmann/go-service-template.git <your-service> && cd <your-service>
+git clone --origin archetype git@github.com:LarsArtmann/go-service-template.git <your-service> && cd <your-service> && git remote set-url --push archetype no_push
 ```
 
-Then rename (the only mechanical step). Every place the template name lives:
+`origin` is reserved for your own repository. The clone names the
+template's remote `archetype` and makes it push-dead (`no_push` is not a
+repository: a push to it fails with exit 128), so nothing can reach the
+template from this clone — not a bare `git push`, not `git sync`. Fetching
+still works: `git fetch archetype` pulls later template updates. Give the
+service its own home before anything else, and push once so the branch
+tracks YOUR master:
+
+```bash
+gh repo create <owner>/<your-service> --private   # or --public
+git remote add origin git@github.com:<owner>/<your-service>.git
+git push -u origin master
+git remote -v   # proof: origin is the new repository, archetype has no push URL
+```
+
+Cloned the old way, with `origin` naming the template? Run `git remote
+rename origin archetype && git remote set-url --push archetype no_push`
+first, then the four lines above.
+
+Then rename (the only mechanical step). Every place the template identity
+lives — `<owner>` and `<your-service>` below are yours:
 
 1. **Module path** — `go.mod` plus every import:
 
@@ -33,7 +53,25 @@ Then rename (the only mechanical step). Every place the template name lives:
    doc comment (it carries a `<name>` placeholder too), the
    `systemd/*.service` `Description` lines, the `flake.nix` `description`
    fields, and the `<name>` placeholders in `flake.nix` and `systemd/`.
-3. **Package name** — `pname` (one `let` binding at the top of `flake.nix`)
+   Keep `Name` a single token (`your-service`, not `Your Service`):
+   cmdguard derives the CLI root verb from its first word and the brand
+   generator takes its initial, while the display surfaces use it verbatim,
+   so a multi-word `Name` renames the wrong surface — the binary answers to
+   the first word alone. `TestName_IsASingleToken` fails the rename flow's
+   own `go test` with that explanation; display wording belongs in `Short`.
+3. **Repository identity** — the places the docs speak as the template: the
+   advisory URL a vulnerability report goes to, the contributor title, and
+   the image repository. Each is one rewrite:
+
+   ```bash
+   perl -pi -e 's{github\.com/LarsArtmann/go-service-template/}{github.com/<owner>/your-service/}g' SECURITY.md
+   perl -pi -e 's{^# Contributing to go-service-template$}{# Contributing to your-service}' CONTRIBUTING.md
+   perl -pi -e 's{ghcr\.io/larsartmann/app\b}{ghcr.io/<owner>/your-service}g' CONTRIBUTING.md README.md AGENTS.md TODO_LIST.md
+   ```
+
+   A report about your service must not land in the archetype's inbox, and
+   your `CONTRIBUTING.md` must not title itself as the template.
+4. **Package name** — `pname` (one `let` binding at the top of `flake.nix`)
    names the Nix outputs (`packages.app`, `packages.app-image`, the
    `apps.app-image-load` / `-push` pair) and the image repository:
    `container.registry` (`ghcr.io/larsartmann` by default) + the package
@@ -46,7 +84,7 @@ Then rename (the only mechanical step). Every place the template name lives:
      | xargs perl -pi -e 's{(\.#|packages\.|apps\.)app\b}{${1}your-service}g'
    ```
 
-4. **Command name** — the binary is named by its directory under `cmd/`
+5. **Command name** — the binary is named by its directory under `cmd/`
    (`cmd/app` builds `bin/app`; the image entry point is `/bin/app`). Move
    the directory, set `command` next to `pname` at the top of `flake.nix`
    (it feeds `subPackages`, `meta.mainProgram` and the entry-point
@@ -61,25 +99,42 @@ Then rename (the only mechanical step). Every place the template name lives:
 
    To keep the generic `app` binary, skip this step and add
    `/your-service` to `.gitignore` by hand (the same linter rule).
-5. **Brand** — `nix run .#logo`. The mark is the initial of the new `Name`
+6. **Brand** — `nix run .#logo`. The mark is the initial of the new `Name`
    (the generator reads that constant), so one run regenerates every icon,
    lockup and the manifest. Skipping it fails `nix flake check`
    (`logo-drift`) and `go test` (`TestBrand_CarriesTheServiceName`).
-6. `go mod tidy && nix fmt && go build ./...` — green by construction. The
+7. `go mod tidy && nix fmt && go build ./...` — green by construction. The
    format run belongs to it: the new module path rarely sorts where the old
    one did, so the rewrite leaves the import blocks for the formatter to
    re-sort.
-7. **Prove it:** re-run the `grep` calls of steps 1, 3 and 4 — each must print
-   nothing — then `go build ./... && go test ./... -race -count=1` and
-   `nix flake check`. Verified on a copy of this commit, renamed end to
-   end (steps 1-6 with a fresh `Name` and a regenerated brand): zero
-   old-path, old-package and old-command matches, the race suite passes
-   under the new module path, `nix flake check` passes, `scripts/probe.sh`
-   reports clean on the flake-built binary (exact stamp, the five drain
-   phases, the brand routes), and the OCI image boots with the new entry
-   point. `scripts/adopter-smoke.sh` replays the whole section on a
-   throwaway clone; the rewrites above also hit that script, the
-   archetype's own tool, so delete it once renamed.
+8. **The archetype's own tooling** — `scripts/adopter-smoke.sh` replays
+   this section on a throwaway clone, so the rewrites above also hit that
+   script. One command removes it together with its inventory row and
+   every doc mention, then proves nothing is left:
+
+   ```bash
+   scripts/adopter-smoke.sh --uninstall
+   ```
+
+9. **Prove it:** re-run the `grep` calls of steps 1, 4 and 5 — each must print
+   nothing — and run the two identity checks behind step 3:
+
+   ```bash
+   grep -rnE 'ghcr\.io/larsartmann/app\b' --exclude-dir=.git --exclude-dir=result --exclude-dir=docs --exclude=CHANGELOG.md .
+   grep -rlF 'LarsArtmann/go-service-template' --exclude-dir=.git --exclude-dir=result --exclude-dir=docs --exclude=CHANGELOG.md .
+   ```
+
+   The first prints nothing; the second lists exactly `AGENTS.md` and this
+   README, which keep the template as provenance (`CHANGELOG.md` is history
+   and stays). `head -1 CONTRIBUTING.md` names your service, and the advisory
+   URL in `SECURITY.md` names your repository. Then `go build
+   ./... && go test ./... -race -count=1` and `nix flake check`. Verified on
+   a copy of this commit, renamed end to end (steps 1-8 with a fresh
+   `Name` and a regenerated brand): zero old-path, old-package,
+   old-command and old-identity matches, the race suite passes under the
+   new module path, `nix flake check` passes, `scripts/probe.sh` reports
+   clean on the flake-built binary (exact stamp, the five drain phases,
+   the brand routes), and the OCI image boots with the new entry point.
 
 ## Install
 
@@ -115,7 +170,8 @@ merge bar is CI plus the dev gate either way.
 | `.buildflow.yml`     | BuildFlow policy (GOWORK off, GOTOOLCHAIN and the patch floor pinned, no-Dockerfile rule, vulnix in runtime-closure mode)                                                                                                                                       |
 | `.github/workflows/` | `ci.yml` (build/vet/test, golangci-lint, `nix-image`: image build + structure check + boot, `nix-checks`: every flake check) and `image-push.yml` (publish to GHCR)                                                                                             |
 | `systemd/`           | `Type=notify` + `WatchdogSec` units for both systemd managers: `app.service` (system: `DynamicUser` + hardening) and `app-user.service` (user manager: no `User=`/`DynamicUser=`, `WantedBy=default.target`) — both pair with the preset's sd_notify spine      |
-| `scripts/`           | `logo.py` (the brand generator), `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `adopter-smoke.sh` (the rename flow, end to end), `docs-command-smoke.sh`, `audit-series.py` (library audit gate), `ci-nix-out-links.py` (CI out-link guard) |
+| `scripts/`           | `logo.py` (the brand generator), `probe.sh` (dogfood probe), `image-smoke.sh`, `systemd-smoke.sh`, `docs-command-smoke.sh`, `audit-series.py` (library audit gate), `ci-nix-out-links.py` (CI out-link guard) |
+| `scripts/adopter-smoke.sh` | The rename flow replayed end to end on a throwaway clone — the archetype's own tool; "Start" step 8 removes it (`--uninstall`) |
 | `docs/`              | `docs/DOMAIN_LANGUAGE.md`, timestamped `status/` snapshots, `review/libs/` library audits                                                                                                                                                                       |
 | `FEATURES.md`        | Honest inventory: what works, what is partial, what is switched off                                                                                                                                                                                             |
 | `TODO_LIST.md`       | Open work only; completed items move to `CHANGELOG.md`                                                                                                                                                                                                          |

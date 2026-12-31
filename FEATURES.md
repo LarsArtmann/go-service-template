@@ -16,6 +16,7 @@ exercised on the built binary (every route, the dashboard's tab-icon link)
 and in the Nix sandbox (`logo-drift` green, red on a planted edit;
 `brandAssets` evaluated to its three SVGs); the `GET /` row was re-checked
 on the wire and its status corrected.
+
 **Extended:** 2026-12-25 · Crush (rename flow) · basis: a fresh clone was
 renamed end to end by `scripts/adopter-smoke.sh` (the full rename and
 `--keep-command`): the README section's proofs, both suites, `nix flake
