@@ -129,7 +129,7 @@ lives — `<owner>` and `<your-service>` below are yours:
    and stays). `head -1 CONTRIBUTING.md` names your service, and the advisory
    URL in `SECURITY.md` names your repository. Then `go build
    ./... && go test ./... -race -count=1` and `nix flake check`. Verified on
-   a copy of this commit, renamed end to end (steps 1-8 with a fresh
+   a copy of this commit, renamed end to end (steps 0-9 with a fresh
    `Name` and a regenerated brand): zero old-path, old-package,
    old-command and old-identity matches, the race suite passes under the
    new module path, `nix flake check` passes, `scripts/probe.sh` reports
@@ -138,7 +138,7 @@ lives — `<owner>` and `<your-service>` below are yours:
 
 ## Install
 
-Prerequisites: Go ≥ 1.27.4 (or Nix with flakes — the devShell carries the
+Prerequisites: Go ≥ 1.27.5 (or Nix with flakes — the devShell carries the
 exact toolchain). BuildFlow comes from a checkout of its repo (fleet-private,
 Nix-first — see its README):
 

@@ -5,11 +5,11 @@ env:
   # must do the same (workspace-less single module here, but keep the
   # convention so a future multi-module layout inherits it).
   GOWORK: "off"
-  # The go.mod floor (1.27.4) is ABOVE BuildFlow's auto-derived fleet floor
+  # The go.mod floor (1.27.5) is ABOVE BuildFlow's auto-derived fleet floor
   # (1.27.3, raised 2026-10-11) — pin explicitly like pim-sync; caller-wins
   # still applies (an exported GOTOOLCHAIN preempts this). Bump together
-  # with go.mod on every appkit floor train.
-  GOTOOLCHAIN: "go1.27.4"
+  # with go.mod and the flake's goTarballVersion on every floor train.
+  GOTOOLCHAIN: "go1.27.5"
   # vulnix scans ./result's runtime AND build-time closure by default,
   # flagging 21 nixpkgs toolchain packages that never ship — the deployed
   # binary's runtime closure is ours to track; the toolchain's advisories
@@ -18,7 +18,7 @@ env:
   BUILDFLOW_VULNIX_RUNTIME_CLOSURE: "1"
 
 tool_options:
-  # The patch-pinned floor (`go 1.27.4` in go.mod) is policy, not drift: the
+  # The patch-pinned floor (`go 1.27.5` in go.mod) is policy, not drift: the
   # flake builds that exact toolchain from the go.dev tarball and the AGENTS
   # stamp table mirrors it. This tells both rewriters of the go line (the
   # version auto-configurer and the go.mod normalizer) to leave it alone.

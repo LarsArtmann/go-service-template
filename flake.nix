@@ -301,15 +301,17 @@
         inherit pname;
         description = "the <name> service";
         # The module names the main program after pname unless told otherwise;
-        # the command directory is the truth here (README "Start", step 4).
+        # the command directory is the truth here (README "Start", step 5).
         extraMeta.mainProgram = command;
         goPkgAttr = "go_1_27";
-        # The go.mod floor (1.27.4) is ABOVE nixpkgs' go_1_27 (1.27.3) — the
-        # recorded fleet drift. go-standard builds the exact toolchain from
-        # the go.dev source tarball instead of failing the eval:
-        # bump the version here AND the hash in goTarballHash.nix on every
-        # appkit floor train (a stale hash fails the fetch loudly).
-        goTarballVersion = "1.27.4";
+        # go-standard builds the exact go.mod floor from the go.dev source
+        # tarball, so the toolchain is this repo's pin, not nixpkgs' schedule
+        # (nixpkgs' go_1_27 was 1.27.3 when this outrun was added and lagged
+        # the floor at every earlier patch). GOTOOLCHAIN is local in the
+        # sandbox, so the auto-download is no option either. Bump the version
+        # here AND the hash in goTarballHash.nix on every floor train (a
+        # stale hash fails the fetch loudly).
+        goTarballVersion = "1.27.5";
         goTarballHash = import ./goTarballHash.nix;
         # Filled by the first `nix build` (it prints the real hash); see
         # vendorHash.nix.
