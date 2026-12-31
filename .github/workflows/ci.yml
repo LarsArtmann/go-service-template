@@ -91,15 +91,17 @@ jobs:
       # go install (the fleet convention) — golangci-lint-action v6 cannot
       # run the v2 binary. The compiled binary depends only on the pinned
       # version, so one cache key serves it; setup-go already caches the
-      # module downloads the lint run needs.
+      # module downloads the lint run needs. The pin equals the binary the
+      # devShell carries (locked nixpkgs): the `ci-lint-pin` flake check
+      # fails `nix flake check` when the two drift apart.
       - name: Cache golangci-lint binary
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/bin/golangci-lint
-          key: golangci-lint-v2.15.0
+          key: golangci-lint-v2.16.0
 
       - name: Install golangci-lint (pinned)
-        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 
       - name: Lint
         run: golangci-lint run ./...
