@@ -8,7 +8,7 @@
 > in [FEATURES.md](FEATURES.md). The current work order is
 > [the Pareto plan](docs/planning/2026-11-24_09-05_fleet-hardening-pareto-plan.md).
 >
-> **Last update:** 2026-12-31 · Crush (skills sweep: rows 45-48 added, row 44
+> **Last update:** 2026-12-31 · Crush (skills sweep: rows 45-50 added, row 44
 > unblocked by templ-components v1.30.1; not a full sweep) · basis: the
 > 19-skill sweep and its verification commands; previous update 2026-12-24 19:30 CET (row 44 added; row 43 added, rows
 > 30 and 42 noted; not a sweep) · basis: nine issues filed from the two
@@ -60,6 +60,10 @@ proves the item is still open — every row was checked in the last full sweep.
 | 46 | Test hygiene watch: `chain_test.go` grew to 146 lines with the 201 assertion — keep an eye on the 350 cap as legs grow; table-drive the leg env-grammar tests if a fourth leg arrives. | TODO | Low | S | status report 2026-12-16 f22-23; `internal/app/chain_test.go`, `internal/app/legs_test.go` |
 | 47 | `nix run .#app-image-load` remains unproven (podman socket failure documented) — decide retire-or-fix. | TODO | Low | S | status report 2026-12-16 f35; AGENTS image smoke ritual; `flake.nix` `apps.app-image-load` |
 | 48 | Public image pull-back ritual (last 2026-12-03) — schedule one after the next image change; the `image-push.yml` `v*` trigger has never fired (no tags exist), so decide whether to cut one. | TODO | Low | S | status report 2026-12-16 f36-37; `git tag` empty; `docs/status/2026-12-03_06-33_ci-green-systemd-proof-publish-path-fan-out-status.md` |
+
+| 49 | Add shfmt to treefmt (`programs.shfmt.enable`) so template shell formatting is caught by `nix fmt`, not only by the BuildFlow gate. | TODO | Low | S | `flake.nix` treefmt config; `docs/status/2026-12-25_18-00_brand-kit-shipped-rename-flow-repaired-adopter-smoke-clean-self-review-status.md` item 10. |
+| 50 | Add the `.mypy_cache` exclude to `.buildflow.yml` (carried finding; the finding returns on every python-touching run). | TODO | Low | S | `docs/status/2026-12-22_15-18_upstream-candidates-survey-appkit-ui-leg-pin-fix-self-review-status.md` row 20; `.gitignore:75`. |
+| 51 | (upstream: go-appkit / watermill) The indirect graph carries three libraries the go policy bans as direct dependencies: `charmbracelet/log` (`go.mod:41`), `charmbracelet/lipgloss` (`go.mod:40`) and `pkg/errors` (`go.mod:162`). The template imports none of them; they arrive through go-appkit/watermill and cannot be removed without an upstream change. Recorded under how-to-golang, not hand-pinned around. | TODO | Low | S | `grep -n 'pkg/errors\|charmbracelet/log\|charmbracelet/lipgloss' go.mod`; `grep -rn 'samber/do' internal cmd views` (no direct use; DI is cmdguard-owned). |
 
 ## Not in this list
 
