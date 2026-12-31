@@ -103,7 +103,7 @@ worktree and branch removed, the plan's §9 execution record appended.
    report's Latest-tag row; deliberately unpinned, awaiting the next preset
    tag.
 8. **`.mypy_cache`** — the directory buildflow's mypy step creates and the
-   structure linter then flags was `trash`ed, but no exclude was added: it
+   structure linter then flags was removed with `trash`, but no exclude was added: it
    will reappear on the next mypy run and the finding will return.
 9. **Preset `[Unreleased]` adoption** (`Config.Endpoints`, `APPKIT_UI` leg) —
    documented as the next train's payload; nothing started.
