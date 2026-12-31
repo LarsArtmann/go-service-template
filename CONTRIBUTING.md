@@ -32,7 +32,22 @@ the owner's sessions and from appkit train adopters reporting friction.
    `--fix` can come back from the result cache without writing: force a fix
    with `--no-result-cache-for <step>` (observed 2026-12-24 with
    `ruff-format`, which left `scripts/logo.py` unformatted until forced).
-   ruff, mypy, bandit and govulncheck run in the full pipeline only.
+   ruff, mypy, bandit and govulncheck run in the dev pipeline as well.
+
+## Dependabot pull requests
+
+Dependabot opens weekly PRs for direct Go dependencies and GitHub Actions
+(`.github/dependabot.yml`). templ, the go-appkit modules and the otel modules
+they carry are on its ignore list: they move only through the stamp ritual,
+and a lone bump of one of them moves the preset tuple piecemeal. Every other
+`go.mod` change needs a new `vendorHash.nix`, which Dependabot cannot compute,
+so its Go PRs stay red on the nix jobs until the hash is on the PR branch:
+
+```bash
+gh pr checkout <number>
+buildflow -s nix-hash-fix --fix --no-result-cache-for nix-hash-fix
+git add vendorHash.nix && git commit -m "chore(deps): recompute vendorHash" && git push
+```
 
 ## Template changes
 

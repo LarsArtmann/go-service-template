@@ -15,10 +15,18 @@ updates:
     # needs a new go-modules vendorHash, and the preset tuple must move as
     # one. Dependabot cannot do either, so its PRs for them are red by
     # construction (PR #2, 2026-12-03).
+    # The otel modules are the same case one level down: all thirteen are
+    # indirect here and arrive through go-appkit/otel, so a bump of one of
+    # them moves the preset tuple piecemeal (PRs #6, #7, #8, 2026-12-31:
+    # three exporters 1.47.0 -> 1.48.0, each red on the nix jobs). The
+    # trailing `*` is a prefix wildcard (dependabot-core `UpdateConfig`
+    # `wildcard_match?`). Every other go.mod change still needs a new
+    # vendorHash pushed onto the PR branch before merge (CONTRIBUTING.md).
     ignore:
       - dependency-name: github.com/a-h/templ
       - dependency-name: github.com/larsartmann/go-appkit
       - dependency-name: github.com/larsartmann/go-appkit/*
+      - dependency-name: go.opentelemetry.io/*
   - package-ecosystem: github-actions
     directory: /
     schedule:

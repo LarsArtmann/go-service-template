@@ -105,6 +105,8 @@ if [ "${1:-}" = "--self-test" ]; then
 		"scripts/systemd-smoke.sh" \
 		"gh workflow run image-push.yml" \
 		"buildflow precommit install" \
+		"buildflow -s nix-hash-fix --fix" \
+		"gh pr checkout" \
 		"nix run .#logo" \
 		"systemd-run"; do
 		classified INVENTORY "$cmd"
