@@ -144,7 +144,7 @@ Nix-first — see its README):
 
 ```bash
 nix develop                 # toolchain + golangci-lint/gopls/govulncheck, no local installs (`nix fmt` is treefmt; the templ generator is `go tool templ`)
-buildflow --build-mode dev  # the full gate: build, race tests, lint, nix, docs
+buildflow --build-mode dev  # local gate: build, race tests, nix, docs; lint is warn-only — CI's lint job gates
 ```
 
 **Pre-commit hook (optional).** `buildflow precommit install` adds a hook that
@@ -153,7 +153,8 @@ BuildFlow lane on the staged files, refusing a commit that breaks them. It
 costs 12-16 s per commit. Install it in a clean clone or worktree; it is not
 installed in the main checkout, where the auto-commit daemon would hit its
 known stash-conflict on every tick (details in [AGENTS.md](AGENTS.md)). The
-merge bar is CI plus the dev gate either way.
+merge bar is CI plus the dev gate either way (CI owns the gating lint,
+`-tags events` build and templ regen drift check; see CONTRIBUTING).
 
 ## What's inside
 

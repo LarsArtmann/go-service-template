@@ -22,14 +22,14 @@ lives in exactly one doc; `docs-gates run .` is the gate over all of it.
 
 ## Version stamp (drift control — bump via the ritual, not by hand)
 
-| Component                   | Value                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Template source             | github.com/LarsArtmann/go-service-template                                                                                                                                                                         |
-| Generated                   | 2026-12-03                                                                                                                                                                                                         |
-| go-appkit preset            | v0.2.0 (core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2, appshell v0.1.1, otel v0.4.1, realtime v0.2.1, security v0.3.1)                                                                                    |
-| cmdguard                    | v5.1.0                                                                                                                                                                                                             |
+| Component                   | Value                                                                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template source             | github.com/LarsArtmann/go-service-template                                                                                                                                             |
+| Generated                   | 2026-12-03                                                                                                                                                                             |
+| go-appkit preset            | v0.2.0 (core v0.14.0, httpx v0.3.0, cqrs v0.11.0, config v0.1.2, appshell v0.1.1, otel v0.4.1, realtime v0.2.1, security v0.3.1)                                                       |
+| cmdguard                    | v5.1.0                                                                                                                                                                                 |
 | templ (runtime + generator) | v0.3.1118 (templ-components v1.28.0 + go-health-dashboard v0.15.0; cmdguard v5.1.0 requires ≥ v0.3.1100); the generator is pinned to the same version by the `go.mod` `tool` directive |
-| Go floor                    | 1.27.5 (three pins move together: `go.mod`, `.buildflow.yml` `GOTOOLCHAIN`, `flake.nix` `goTarballVersion` + `goTarballHash.nix`)                                                                                  |
+| Go floor                    | 1.27.5 (three pins move together: `go.mod`, `.buildflow.yml` `GOTOOLCHAIN`, `flake.nix` `goTarballVersion` + `goTarballHash.nix`)                                                      |
 
 Refresh ritual: every preset/core-touching appkit train bumps this stamp and
 re-runs the dogfood probe (build, boot, `/healthz` + `/api/status` probe,
@@ -71,7 +71,7 @@ next appkit preset train or a preset/dashboard release.
 ## Build & verify
 
 ```bash
-buildflow --build-mode dev     # the gate: build, race tests, golangci-lint, nix, treefmt, docs-gates
+buildflow --build-mode dev     # local gate: build, race tests, nix, docs-gates, formatters; golangci-lint is warn-only (CI's lint job gates)
 buildflow doctor               # environment/binary triage
 docs-gates run .               # the docs battery alone (freshness, audit-all, annotate, routing, cadence)
 nix build .#app-image          # OCI image (packages shorthand)
@@ -81,8 +81,9 @@ nix build .#checks.<system>.container-structure  # posture gate (per-system attr
 go build ./...
 go vet ./...
 go test ./... -race -count=1
-go tool templ generate && go tool goimports -w views/*_templ.go   # regenerate committed views: the pinned generator, then the pinned normalizer (BuildFlow's templ-generate writes the same form)
-golangci-lint run ./...        # config copied from the appkit fleet standard
+go build -tags events ./... && go vet -tags events ./... && go test -tags events ./... -race -count=1  # CI-only leg: dev mode never runs the events tag
+go tool templ generate && go tool goimports -w views/*_templ.go   # regenerate committed views: the pinned generator, then the pinned normalizer (CI gates drift with `git diff --exit-code views/` + gofmt)
+golangci-lint run ./...        # the gating lint; config copied from the appkit fleet standard (BuildFlow's dev step reports findings as warnings only)
 nix build                      # vendorHash.nix + goTarballHash.nix are filled; a floor bump prints the new hash
 nix run .#logo                 # regenerate the committed brand files from scripts/logo.py (-- --check compares; logo-drift is the flake check)
 scripts/probe.sh result/bin/app          # dogfood probe: endpoint matrix, exact stamp, drain phases, edge cases

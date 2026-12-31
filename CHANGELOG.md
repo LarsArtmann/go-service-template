@@ -93,6 +93,18 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- 2026-12-31: corrected the dev-gate claims (#14) and `SECURITY.md`'s secret
+  scanner bullet (#13). `CONTRIBUTING.md`, `README.md`, `AGENTS.md` and
+  `SECURITY.md` no longer present `buildflow --build-mode dev` as a gating
+  golangci-lint run: dev runs the linter, but its findings are
+  warning-severity and do not fail the default error gate, and the
+  `-tags events` build and templ regen drift check are CI-only. `SECURITY.md`
+  now names the existing `secrets` job (`gitleaks git . -v --redact`, pinned
+  v8.30.1) and its on-demand local step `buildflow -s gitleaks`; the stale
+  `TODO_LIST.md` row 12 reference is gone (the row itself was already
+  absent). Verified on a scratch clone: an `err113` finding surfaced as a
+  warning and the dev linter step exited 0, while `golangci-lint run ./...`
+  showed it.
 - 2026-12-25: the documented rename broke the flake, found by the dogfood
   probe the brand kit required. Renaming `pname` failed `nix flake check`
   with `attribute 'app' missing`: `flake.nix` named `packages.app`,

@@ -15,8 +15,17 @@ the owner's sessions and from appkit train adopters reporting friction.
    buildflow --build-mode dev
    ```
 
-   It wraps build, race tests, golangci-lint, the Nix build (including the
-   OCI image), treefmt, and the docs gates. Green is the merge bar.
+   It runs BuildFlow's pipeline dry by default (repairs report, never write)
+   and wraps the workspace build, race and coverage tests, docs gates,
+   formatters, the Nix build and flake checks (including the OCI image), and
+   golangci-lint. A green dev run is NOT lint proof: golangci-lint findings
+   are warning-severity and the default findings gate fails only on error
+   findings. The gating lint run and two other legs are CI-only (ci.yml):
+   the `lint` job's `golangci-lint run ./...`, the `-tags events` build,
+   vet and test in `build-vet-test`, and the templ regen drift check (the
+   pinned `go tool templ generate` + `go tool goimports -w views/*_templ.go`,
+   then `git diff --exit-code views/` and `gofmt -l views/`). Green in CI is
+   the merge bar.
 
    Read verdicts from this full run, never from a single step. On a clean
    tree `buildflow -s <step>` scans nothing and reports no findings, and its
