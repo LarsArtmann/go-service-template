@@ -340,7 +340,7 @@ SystemNix
     renders), or record why not. Today the passthru has no consumer.
 30. [SX, TODO] `scripts/pre-deploy-check.sh`: assert the brand files exist <!-- fresh:skip -->
     in the package the module will use.
-31. [SX, OWNER] Push the local commits (63 ahead).
+31. [SX, OWNER] Push the local commits (63 ahead). <!-- fresh:skip -->
 32. [SX, OWNER] Fix the "Negative lint tests" runner credential (ssh fetch
     of the private `ai-meter` input fails; 294 cases).
 33. [SX, OWNER] Lock bump for `papdashboard` per the runbook <!-- fresh:skip -->
