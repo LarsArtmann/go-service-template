@@ -30,7 +30,7 @@ push-dead), step 3 (repository identity), step 8
 smoke replayed all nine on a clone and came back CLEAN with `--image`, on
 `d052029` and again on the merged `d4aae18`. The push-dead remote was proven
 in a scratch sandbox: a bare `git push` and `git push archetype` exit 128,
-and `git town sync` reaches the template never.
+and `git town sync` never reaches the template.
 
 > Honest inventory of what this archetype ships, by status. The framework
 > code lives in go-appkit and cmdguard — this repo carries only the
