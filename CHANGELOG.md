@@ -6,6 +6,50 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- 2026-12-31: the issue sweep, six fixes with their proofs.
+  - Master's own `Templ regen drift check` was red (run 52760716917):
+    BuildFlow's `templ-generate` step normalizes the generated files with
+    goimports (unconditionally since 2026-12-19) while this repo committed
+    raw output and CI compared raw. The committed form is now BuildFlow's,
+    goimports is pinned as a `go.mod` tool so CI and the local step emit
+    identical bytes, and the drift check runs the same two commands. The
+    pin trips BuildFlow's `go-tool-run` canary (`--help` exits 2); that
+    step is skipped until BuildFlow probes tools differently (TODO row 45).
+  - #15: `image-push.yml`'s header states the cadence without the
+    archetype self-reference.
+  - #11: `scripts/docs-command-smoke.sh --self-test` checks every
+    classified row — three had vanished from every living doc behind a
+    green self-test — and `CHANGELOG.md` left `DOCS`: history is not
+    documentation.
+  - #16: `TestName_IsASingleToken`. cmdguard derives the CLI root verb
+    from `Name`'s first word, so `Name = "Stargazer Log"` made the binary
+    answer to "Stargazer" alone; reproduced, and the new test fails first
+    with the fix in its message.
+  - #10, #12: README "Start" clones with `--origin archetype` and makes
+    that remote push-dead (`git remote set-url --push archetype no_push`):
+    a remote's name is no guard, a lone remote is a default push
+    destination — proven in a scratch sandbox, where a bare `git push`
+    and `git push archetype` exit 128 and `git town sync` reaches
+    nothing. The adopter's repository becomes `origin` before any rename
+    work. Step 3 rewrites the advisory URL, the contributor title and the
+    image repository, with a proof in step 9. Step 8 is
+    `scripts/adopter-smoke.sh --uninstall`: it removes the archetype's own
+    tool with its inventory row and every doc mention and proves nothing
+    survives. The smoke replays steps 0, 3, 8 and 9: CLEAN with `--image`,
+    on `d052029` and again on the merged `d4aae18`.
+  - #5: the Go floor is 1.27.5. `go.mod`, `.buildflow.yml` `GOTOOLCHAIN`,
+    `flake.nix` `goTarballVersion` and `goTarballHash.nix` move together
+    (the SRI hash decodes to go.dev's checksum). `buildflow -s govulncheck`
+    reports no vulnerabilities (six stdlib findings on 1.27.4), the
+    flake-built binary reports go1.27.5, the dogfood probe is clean, and
+    `vendorHash.nix` stayed valid.
+  - Dependabot ignores `go.opentelemetry.io/*`: all thirteen otel modules
+    are indirect here and arrive through go-appkit/otel, so PRs #6, #7 and
+    #8 moved the preset tuple piecemeal and were red on the nix jobs by
+    construction (every `go.mod` change needs a `vendorHash` Dependabot
+    cannot compute). CONTRIBUTING.md carries the recipe for the Go PRs
+    that remain, and no longer calls ruff, mypy, bandit and govulncheck
+    full-pipeline-only.
 - 2026-12-31: skills sweep — all 19 requested skills applied and verified.
   Fixed: the CI golangci-lint pin now matches the dev shell (v2.16.0, the
   `ci-lint-pin` check is green); `internal/api` and `internal/app` wrap
@@ -20,7 +64,8 @@ All notable changes to this project are documented in this file.
   (score 59 → 71), the 21-report libs dashboard refresh, and the eight
   review artifacts under `docs/architecture-understanding/`,
   `docs/reviews/` and `docs/planning/`. `.buildflow.yml` skips the
-  BuildFlow `go-tool-run` false positive (TODO row 45); TODO rows 45-48 and
+  BuildFlow `go-tool-run` false positive (TODO row 45); TODO rows 45-51 (including two
+  harvested freshness items and the banned-indirect-dependency record) and
   the updated stamp table land here. Verified: `go build ./...`, `go vet
   ./...`, `go test ./... -race -count=1`, `go test -tags events ./...
   -race -count=1`, `golangci-lint run ./...` (0), `erraudit lint ./...
