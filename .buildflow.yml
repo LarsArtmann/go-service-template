@@ -29,3 +29,15 @@ error_rules:
   # Enforce the no-Dockerfile posture: a planted Dockerfile fails the gate
   # (exit 69, proven 2026-12-03 in a throwaway clone).
   no-dockerfile: [prefer-nix-docker-image]
+
+# go-tool-run (BuildFlow 4ce7f37) runs each go.mod `tool` directive with
+# `go tool <path> --help` as a canary. golang.org/x/tools/cmd/goimports treats
+# --help as a flag error and exits 2, so the step fails on a healthy toolchain
+# (`go tool goimports --help` exits 2; Go's flag package prints usage and exits
+# 2). The pin itself is still exercised by CI's templ regen drift check and the
+# templ-generate step, which run `go tool goimports`; the canary is skipped
+# until BuildFlow probes tools with a subcommand or `-h` (filed upstream as a
+# TODO_LIST row). A tool declaration remains pinned in go.mod; do not remove it
+# to silence this step.
+skip_steps:
+  - go-tool-run
