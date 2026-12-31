@@ -190,6 +190,9 @@ System, BuildFlow's (upstream, the owner's tool):
 
 ## f) Things to do next (44, by impact; "row" = already in TODO_LIST.md)
 
+Rows 59–70 were harvested from this list into `TODO_LIST.md` in the same
+pass; items marked "—" are one-offs or another repo's call.
+
 | # | Task | Impact | Size | Where |
 |---|------|--------|------|-------|
 | 1 | Decide `fail_on: warning` for the dev gate, then fix or baseline the warning findings | High | M | row 55, row 66 |
@@ -215,11 +218,11 @@ System, BuildFlow's (upstream, the owner's tool):
 | 21 | ROADMAP: pre-push guard against pushes to the archetype | Low | S | ROADMAP |
 | 22 | Test or mark untestable the `gh repo create` leg of README "Start" | Low | S | row 59 |
 | 23 | Dependabot: read back the next weekly run (no otel PR expected) | Low | S | — |
-| 24 | Stamp-table parity check (AGENTS rows vs `go.mod` and `flake.nix`) | Low | S | — |
-| 25 | `AGENTS.md` headroom: move gotchas into a reference file before the next addition | Low | S | — |
-| 26 | `nix-flake-update` finding: run the appkit train or record why not | Low | S | — |
-| 27 | `golangci-lint-auto-configure` gohumanize finding: enable or acknowledge | Low | S | — |
-| 28 | `md-go-validator` 12 findings under `docs/drafts`: fix or archive the drafts | Low | S | — |
+| 24 | Stamp-table parity check (AGENTS rows vs `go.mod` and `flake.nix`) | Low | S | row 68 |
+| 25 | `AGENTS.md` headroom: move gotchas into a reference file before the next addition | Low | S | row 70 |
+| 26 | `nix-flake-update` finding: run the appkit train or record why not | Low | S | row 66 |
+| 27 | `golangci-lint-auto-configure` gohumanize finding: enable or acknowledge | Low | S | row 66 |
+| 28 | `md-go-validator` 12 findings under `docs/drafts`: fix or archive the drafts | Low | S | row 66 |
 | 29 | BuildFlow state DB 1.43 GB; result-cache purge fails (`write failed`) | Low | S | row 54 |
 | 30 | Release checklist for the first tag + image push | Low | S | row 52 |
 | 31 | Public image pull-back ritual; decide whether to cut a `v*` tag | Low | S | row 48 |
@@ -232,10 +235,10 @@ System, BuildFlow's (upstream, the owner's tool):
 | 38 | Confirm PR #9's non-bump content is not wanted anywhere (adopter's call) | Low | S | — |
 | 39 | Delete the scratch smoke clones under `~/.cache/issue-sweep-2026-12-31/` once the evidence is not needed | Low | S | — |
 | 40 | Push `34c9afd` (three doc fixes; local only) | Low | S | owner's tooling |
-| 41 | `.mypy_cache/missing_stubs` test fixture location (go-structure-linter, info) | Low | S | — |
-| 42 | `erraudit` 1 finding and `frame-gate` 2 findings: read and route | Low | S | — |
-| 43 | `branching-flow` 4 findings: read and route | Low | S | — |
-| 44 | `bandit` 1 finding, `nix-checker` 3 findings: read and route | Low | S | — |
+| 41 | `.mypy_cache/missing_stubs` test fixture location (go-structure-linter, info) | Low | S | row 66 |
+| 42 | `erraudit` 1 finding and `frame-gate` 2 findings: read and route | Low | S | row 66 |
+| 43 | `branching-flow` 4 findings: read and route | Low | S | row 66 |
+| 44 | `bandit` 1 finding, `nix-checker` 3 findings: read and route | Low | S | row 66 |
 
 ## g) Questions I can not answer myself
 
