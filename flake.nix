@@ -216,12 +216,38 @@
                       --name-source ${./internal/app/service.go}
                     touch $out
                   '';
+
+              # The CI lint job installs golangci-lint by hand (the v2 binary
+              # does not run under golangci-lint-action), so its pin can drift
+              # from the binary every `nix develop` shell carries: the local
+              # gate went green on 2.16.0 while CI on 2.15.0 reported 33
+              # findings for the same tree (stargazer-log, 2026-12-30). The
+              # check reads the pin back from the workflow and fails unless it
+              # is the locked nixpkgs version.
+              ciLintPin =
+                pkgs.runCommand "ci-lint-pin"
+                  {
+                    workflow = ./.github/workflows/ci.yml;
+                    expected = pkgs.golangci-lint.version;
+                  }
+                  ''
+                    grep -qF "golangci-lint@v$expected" "$workflow" || {
+                      echo "ci.yml must install golangci-lint v$expected, the devShell's binary (found another pin)"
+                      exit 1
+                    }
+                    grep -qF "key: golangci-lint-v$expected" "$workflow" || {
+                      echo "ci.yml's golangci-lint cache key must name v$expected"
+                      exit 1
+                    }
+                    touch $out
+                  '';
             in
             lib.mkMerge [
               { docs-command-smoke = docsCommandSmoke; }
               { logo-drift = logoDrift; }
               { audit-series = auditSeries; }
               { ci-nix-out-links = ciNixOutLinks; }
+              { ci-lint-pin = ciLintPin; }
               (lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
                 systemd-unit-verify = systemdUnitVerify;
                 # The daemonless half of the image smoke: turn the nix2container
