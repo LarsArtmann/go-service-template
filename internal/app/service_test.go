@@ -259,6 +259,7 @@ func TestNewService_OptionReachesThePresetConfig(t *testing.T) {
 // TestServe_RejectsInvalidLogLevelWithoutServing is the rejection path a bad
 // env value takes: Load passes it through and Serve fails before Run.
 func TestServe_RejectsInvalidLogLevelWithoutServing(t *testing.T) {
+	//art-dupl:accept two Serve rejection cases share the setup scaffold but pin distinct classified codes; a table helper would hide the per-case contract
 	pinPresetLegs(t)
 
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
@@ -277,6 +278,7 @@ func TestServe_RejectsInvalidLogLevelWithoutServing(t *testing.T) {
 // TestServe_ReturnsTheListenFailure proves Serve reaches Run and hands back
 // the lifecycle error as-is, on an address that can never bind.
 func TestServe_ReturnsTheListenFailure(t *testing.T) {
+	//art-dupl:accept same rejection scaffold as the log-level case; the listen failure is its own lifecycle contract
 	pinPresetLegs(t)
 
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
@@ -311,6 +313,7 @@ func setStamps(t *testing.T, stamped, toolchain string) {
 // added to the preset joins here (and cmd/app's copy) or an exported switch
 // leaks into the tests.
 func pinPresetLegs(t *testing.T) {
+	//art-dupl:accept cmd/app's copy must stay leg-for-leg identical; the env list is the contract, not shared logic
 	t.Helper()
 
 	t.Setenv("APPKIT_OTEL", "off")

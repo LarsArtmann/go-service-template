@@ -33,6 +33,7 @@ func strictSecurity() presetOption {
 }
 
 func TestLeg_SecurityStandardViaEnvAddsProductionHeaders(t *testing.T) {
+	//art-dupl:accept env-leg tests share the boot/200 scaffold; each leg's observable effect is asserted after it
 	pinPresetLegs(t)
 	t.Setenv("APPKIT_SECURITY", "standard")
 
@@ -118,6 +119,7 @@ func TestLeg_SecurityStrictWithOriginsAllowsListedAndRejectsForeign(t *testing.T
 }
 
 func TestLeg_OTelOnViaEnvBootsWithoutACollector(t *testing.T) {
+	//art-dupl:accept same env-leg boot scaffold; the otel span assertions follow in the same file
 	pinPresetLegs(t)
 	t.Setenv("APPKIT_OTEL", "on")
 
