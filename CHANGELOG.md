@@ -6,6 +6,26 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- 2026-12-31: skills sweep — all 19 requested skills applied and verified.
+  Fixed: the CI golangci-lint pin now matches the dev shell (v2.16.0, the
+  `ci-lint-pin` check is green); `internal/api` and `internal/app` wrap
+  failures with go-error-family codes instead of `fmt.Errorf`; golines and
+  the stream scanner error check are clean; docs-gates annotate/audit-all
+  findings are fixed (9 of 10 gates pass; cadence remains row 41). Bumped
+  ginkgo v2.41.1, gomega v1.47.7, templ-components v1.30.1 and regenerated
+  `vendorHash.nix`; `nix build .#app` succeeds. Added the Ginkgo acceptance
+  suite (`internal/api/api_behavior_test.go`, `api_suite_test.go`), the
+  `art-dupl:accept` rationales for the three intentional test clones, ADR
+  0002 (one Go module, no sub-modules), a templ-components re-audit
+  (score 59 → 71), the 21-report libs dashboard refresh, and the eight
+  review artifacts under `docs/architecture-understanding/`,
+  `docs/reviews/` and `docs/planning/`. `.buildflow.yml` skips the
+  BuildFlow `go-tool-run` false positive (TODO row 45); TODO rows 45-48 and
+  the updated stamp table land here. Verified: `go build ./...`, `go vet
+  ./...`, `go test ./... -race -count=1`, `go test -tags events ./...
+  -race -count=1`, `golangci-lint run ./...` (0), `erraudit lint ./...
+  --type-aware` (0), `docs-gates run .` (9/10), `python3
+  scripts/audit-series.py` (clean).
 - 2026-12-25: `scripts/adopter-smoke.sh`, the adopter smoke ROADMAP section 3
   asked for: it clones the commit into a throwaway directory and walks the
   README's "Start" section (module path, names, package name, command name,

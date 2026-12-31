@@ -8,7 +8,9 @@
 > in [FEATURES.md](FEATURES.md). The current work order is
 > [the Pareto plan](docs/planning/2026-11-24_09-05_fleet-hardening-pareto-plan.md).
 >
-> **Last update:** 2026-12-24 19:30 CET · Crush (targeted: row 44 added; row 43 added, rows
+> **Last update:** 2026-12-31 · Crush (skills sweep: rows 45-48 added, row 44
+> unblocked by templ-components v1.30.1; not a full sweep) · basis: the
+> 19-skill sweep and its verification commands; previous update 2026-12-24 19:30 CET (row 44 added; row 43 added, rows
 > 30 and 42 noted; not a sweep) · basis: nine issues filed from the two
 > 2026-12-22 status reports after a verify pass at each owning repo's HEAD,
 > and `buildflow -s go-structure-linter` against the master binary of that
