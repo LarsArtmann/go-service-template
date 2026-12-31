@@ -15,8 +15,10 @@ the owner's sessions and from appkit train adopters reporting friction.
    buildflow --build-mode dev
    ```
 
-   It runs BuildFlow's pipeline dry by default (repairs report, never write)
-   and wraps the workspace build, race and coverage tests, docs gates,
+   It runs BuildFlow's pipeline dry by default — repair steps report
+   without writing; the generator is the exception: `templ-generate`
+   rewrites the committed `views/*_templ.go` in place even here (TODO row
+   58) — and wraps the workspace build, race and coverage tests, docs gates,
    formatters, the Nix build and flake checks (including the OCI image), and
    golangci-lint. A green dev run is NOT lint proof: golangci-lint findings
    are warning-severity and the default findings gate fails only on error
