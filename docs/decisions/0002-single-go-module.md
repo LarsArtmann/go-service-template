@@ -17,13 +17,13 @@ GitHub modules through the proxy; the flake uses `go-standard`'s default
 
 The go-modularize Unix gates were applied to every candidate boundary:
 
-| Gate       | Finding on this repo                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Purpose    | Each package has one verb, but each is also a layer of one binary, not a standalone domain module                        |
-| Payoff     | No pipe payoff (no external consumer; the only consumer is the binary itself). No committed policy ceiling on root size  |
-| Direction  | Dependencies already run one way: `cmd` → `app` → `api`/`brand`/`views`/`routing`; `internal/` enforces visibility       |
-| Surface    | `routing.Registrar` is the only exported seam; everything else is `internal/`                                            |
-| Solo build | `GOWORK=off go build ./...` and `go test ./... -race` are green; there is only one module to build                       |
+| Gate       | Finding on this repo                                                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Purpose    | Each package has one verb, but each is also a layer of one binary, not a standalone domain module                       |
+| Payoff     | No pipe payoff (no external consumer; the only consumer is the binary itself). No committed policy ceiling on root size |
+| Direction  | Dependencies already run one way: `cmd` → `app` → `api`/`brand`/`views`/`routing`; `internal/` enforces visibility      |
+| Surface    | `routing.Registrar` is the only exported seam; everything else is `internal/`                                           |
+| Solo build | `GOWORK=off go build ./...` and `go test ./... -race` are green; there is only one module to build                      |
 
 Gate 2 fails in both currencies: there is no named consumer outside the
 binary, and there is no committed size or ownership policy the split would
