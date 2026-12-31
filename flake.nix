@@ -219,11 +219,13 @@
 
               # The CI lint job installs golangci-lint by hand (the v2 binary
               # does not run under golangci-lint-action), so its pin can drift
-              # from the binary every `nix develop` shell carries: the local
-              # gate went green on 2.16.0 while CI on 2.15.0 reported 33
-              # findings for the same tree (stargazer-log, 2026-12-30). The
-              # check reads the pin back from the workflow and fails unless it
-              # is the locked nixpkgs version.
+              # from the binary every `nix develop` shell carries. CI's lint
+              # run is the gating one and the local step reports warnings, so
+              # a skew means the two never lint with the same binary
+              # (stargazer-log's first CI run linted on v2.15.0 while the
+              # fleet was on v2.16.0, 2026-12-30). The check reads the pin
+              # back from the workflow and fails unless it is the locked
+              # nixpkgs version.
               ciLintPin =
                 pkgs.runCommand "ci-lint-pin"
                   {
