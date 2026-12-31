@@ -331,7 +331,7 @@ PapDashboard
     item 8).
 27. [PAP, TODO] Confirm AGENTS.md names the SystemNix consumption path
     (`brandAssets`) beside the brand bullet.
-28. [PAP, OWNER] Publish: image push, then the SystemNix deploy.
+28. [PAP, OWNER] Publish: image push, then the SystemNix deploy. <!-- fresh:skip -->
 
 SystemNix
 
