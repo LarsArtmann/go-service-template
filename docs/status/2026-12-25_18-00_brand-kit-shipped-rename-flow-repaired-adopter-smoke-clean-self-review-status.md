@@ -375,9 +375,9 @@ This session's loose ends
     session touches the units again (untouched here).
 44. [SESSION] The intermediate broken flake commit `178120c`: note it in
     the CHANGELOG or leave history as it is.
-45. [SESSION] Keep `~/.cache/tpl-logo/` until the owner has read this
+    ~~45. [SESSION] Keep `~/.cache/tpl-logo/` until the owner has read this~~ **NOT-DO — Session-local cleanup; no project action and no cache deletion implied.**
     report, then trash it.
-46. [SESSION] WONT-DO candidates, listed so they are not rediscovered:
+45. [SESSION] WONT-DO candidates, listed so they are not rediscovered:
     `favicon.ico` (latest browsers only, by policy), a rename helper
     beyond README section 3, an image for every social network.
 

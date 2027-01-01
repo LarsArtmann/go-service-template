@@ -105,13 +105,13 @@
 
 11. Policy call: keep patch-pinned `go 1.27.4` in go.mod (fleet floor ritual) or switch to major.minor (BuildFlow's warning). — Medium/S/Policy (needs Q3)
 12. Add LICENSE file (README says PROPRIETARY; linter flags it missing). — Medium/S/Documentation
-13. README: add installation/quickstart section (clone → nix build → serve). — Medium/S/Documentation
-14. README Verify section: add the image-load/push commands. — Low/S/Documentation
-15. AGENTS.md: document systemd-unit vs container relationship (sd_notify no-op in container). — Low/S/Documentation
-16. AGENTS.md Build & verify: align with fleet doctrine (buildflow commands as primary, raw commands as fallback). — Low/S/Documentation
-17. AGENTS.md gotcha: templ regen ↔ treefmt interplay (committed generated files get formatter-fixed; regen may re-drift). — Low/S/Documentation
-18. CONTRIBUTING.md, .editorconfig, .gitattributes (LF), README installation section — the four go-structure-linter gaps. — Low/S/Documentation
-19. Create ROADMAP.md (multi-arch images, publish automation, smoke checks) or explicitly decide the template keeps none. — Low/S/Documentation
+    ~~13. README: add installation/quickstart section (clone → nix build → serve). — Medium/S/Documentation~~ done at `e3d2670`
+13. README Verify section: add the image-load/push commands. — Low/S/Documentation
+14. AGENTS.md: document systemd-unit vs container relationship (sd_notify no-op in container). — Low/S/Documentation
+15. AGENTS.md Build & verify: align with fleet doctrine (buildflow commands as primary, raw commands as fallback). — Low/S/Documentation
+16. AGENTS.md gotcha: templ regen ↔ treefmt interplay (committed generated files get formatter-fixed; regen may re-drift). — Low/S/Documentation
+17. CONTRIBUTING.md, .editorconfig, .gitattributes (LF), README installation section — the four go-structure-linter gaps. — Low/S/Documentation
+18. Create ROADMAP.md (multi-arch images, publish automation, smoke checks) or explicitly decide the template keeps none. — Low/S/Documentation
     ~~20. Run docs-health HARVEST: route section (f) items into TODO_LIST.md / ROADMAP.md. — Medium/S/Process~~ done at c77027e (the open items are routed rows in TODO_LIST.md and ROADMAP.md; docs-gates routing is green)
 
 **Quality / cleanup:**
@@ -125,17 +125,17 @@
 27. Verify `.gitignore` covers `result`/`result-*` (the `result` symlink in the tree is currently ignored — confirm it's the buildflow-managed block, not luck). — Low/S/Cleanup
 28. Decide `APP_PORT` footgun: if APP_ADDR env changes the port, ExposedPorts stays 8080 — document or lock. — Low/S/Quality
 29. Run `buildflow --build-mode full` (race + coverage) once post-migration. — Medium/M/Quality
-30. CI: cache the `go install golangci-lint` step (from 728228f). — Low/S/Quality
-31. Dependabot: add github-actions/flake ecosystems coverage beyond the existing group. — Low/S/Quality
-32. Pre-commit hook: confirm `buildflow precommit install` state for adopters cloning fresh. — Low/S/Quality
-33. Read `.config/metadata.yaml` (swept into `fb7200c`); confirm content + intent. — Low/S/Cleanup (needs Q1)
-34. Verify the rename checklist end-to-end updates everything image-related (pname → image name `ghcr.io/larsartmann/<new>`). — Low/S/Documentation
-35. Confirm daemon commit hygiene improvement: next session, commit own work before the daemon's 2–3 min tick. — Low/S/Process
-36. Check whether `no-dockerfile` buildflow step (saw it in dry-run) should assert the no-Dockerfile policy (a positive gate: fail if a Dockerfile ever appears). — Low/S/Quality
-37. Sweep `SECURITY.md`, `dprint.json`, `.golangci.yml` (all rewritten mid-session by tooling) for content correctness — read them once as owner. — Low/S/Cleanup
-38. Template stamp block: decide whether the 2026-11-21 "Generated" stamp needs a bump note for this posture change (ritual says bump on appkit trains; this was posture, not preset). — Low/S/Policy
+    ~~30. CI: cache the `go install golangci-lint` step (from 728228f). — Low/S/Quality~~ done at `dc563f2`
+30. Dependabot: add github-actions/flake ecosystems coverage beyond the existing group. — Low/S/Quality
+31. Pre-commit hook: confirm `buildflow precommit install` state for adopters cloning fresh. — Low/S/Quality
+32. Read `.config/metadata.yaml` (swept into `fb7200c`); confirm content + intent. — Low/S/Cleanup (needs Q1)
+33. Verify the rename checklist end-to-end updates everything image-related (pname → image name `ghcr.io/larsartmann/<new>`). — Low/S/Documentation
+34. Confirm daemon commit hygiene improvement: next session, commit own work before the daemon's 2–3 min tick. — Low/S/Process
+35. Check whether `no-dockerfile` buildflow step (saw it in dry-run) should assert the no-Dockerfile policy (a positive gate: fail if a Dockerfile ever appears). — Low/S/Quality
+36. Sweep `SECURITY.md`, `dprint.json`, `.golangci.yml` (all rewritten mid-session by tooling) for content correctness — read them once as owner. — Low/S/Cleanup
+37. Template stamp block: decide whether the 2026-11-21 "Generated" stamp needs a bump note for this posture change (ritual says bump on appkit trains; this was posture, not preset). — Low/S/Policy
     ~~39. Ensure `checks.container-structure` also runs in CI (currently only local). — Low/S/Feature~~ done at 7b7f6f8 (`.github/workflows/ci.yml` nix-image job runs the check)
-39. Explore nix2container `maxLayers`/layer-sharing benefits vs the fleet registry (the module header claims cross-image layer sharing — confirm in practice). — Low/M/Quality
+38. Explore nix2container `maxLayers`/layer-sharing benefits vs the fleet registry (the module header claims cross-image layer sharing — confirm in practice). — Low/M/Quality
 
 **Roadmap fuel (bigger, later):**
 

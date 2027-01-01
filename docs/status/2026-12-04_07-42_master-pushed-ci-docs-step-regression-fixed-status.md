@@ -96,16 +96,16 @@
 8. Row 22: when `preset/v0.1.2` tags, `go get` the tuple, `go tool templ generate`, `buildflow -s nix-hash-fix --fix`, stamp, close PR #2.
 9. Row 30: file the remaining medium go-appkit rows in `UPSTREAM_INTAKE.md` after owner review.
 10. Row 30: decide go-error-family #15 (behavior fix or documented).
-11. File the BuildFlow issue for `golangci-lint version --format` after confirming the version.
-12. Push a throwaway `v*` tag to prove the publish trigger fires (owner decision).
-13. Confirm `ghcr.io/larsartmann/app` is pullable with a `read:packages` token.
-14. Row 34: owner review of the containers/image draft, then file.
-15. Row 29.1: screenshot `docs/review/libs/index.html` on a machine with a browser.
-16. Row 21: install lychee; one `--profile-io` run; `buildflow upgrade`.
-17. Row 21: investigate the 1.24 GB buildflow state DB.
-18. Row 3: run `nix flake check` on a macOS host.
-19. Run the full `buildflow --build-mode dev` gate once host load is under 20; it has still never passed on this session's commits.
-20. Tick the MANUALLY REVIEWED banner on the ten filed issues once reviewed, or trash `docs/drafts/`.
+    ~~11. File the BuildFlow issue for `golangci-lint version --format` after confirming the version.~~ done — BuildFlow #141 filed; 2026-12-06 07:58 status report section a.1 records verification
+11. Push a throwaway `v*` tag to prove the publish trigger fires (owner decision).
+12. Confirm `ghcr.io/larsartmann/app` is pullable with a `read:packages` token.
+13. Row 34: owner review of the containers/image draft, then file.
+14. Row 29.1: screenshot `docs/review/libs/index.html` on a machine with a browser.
+15. Row 21: install lychee; one `--profile-io` run; `buildflow upgrade`.
+16. Row 21: investigate the 1.24 GB buildflow state DB.
+17. Row 3: run `nix flake check` on a macOS host.
+18. Run the full `buildflow --build-mode dev` gate once host load is under 20; it has still never passed on this session's commits.
+19. Tick the MANUALLY REVIEWED banner on the ten filed issues once reviewed, or trash `docs/drafts/`.
 
 ## g) Questions I cannot answer myself
 

@@ -159,12 +159,12 @@ removal of merged worktrees, a closing pass over `docs/review/libs/index.html`.
 19. `ghcr.io/larsartmann/app` naming decision (generic, public): keep, rename via `pname`, or delete (carried over from the previous report).
 20. Remove merged worktrees (`wt/docs`, `wt/tests`, `wt/api`, `wt/series-content`, `wt/decisions`, `wt/publish`, `wt/systemd`, `wt/readme`, `wt/series-gates` after checking they are clean and merged); keep `wt/misc` until step 1 lands.
 21. Daemon commits with heuristic messages: `44bc440`, `fdeab4f` carry real content (the previous report, three issue drafts). Decide whether drafts belong in the repo at all (question 1 touches this).
-22. Closing status report after steps 1-5 and a green local gate.
-23. Roadmap theme 1 (signing, SBOM, attestation) is untouched direction; nothing to do until an owner picks it.
-24. Re-read `docs/review/libs/index.html` end to end once; I only read its diff.
-25. Row 28 will likely surface score-table issues the new gate cannot see (unreadable status cells are counted but bold-wrapped variants pass as canonical); extend the gate if QC finds more.
-26. Consider a `scripts/audit-series.py --strict-citations` mode once reports carry errata notes.
-27. Check whether Dependabot reopens PR #2 after the next templ release regardless of the policy decision; if so, the ignore list in step 5 is the only quiet path.
+    ~~22. Closing status report after steps 1-5 and a green local gate.~~ **Superseded — 2026-12-06 07:58 status report records the green dev gate and remaining work.**
+22. Roadmap theme 1 (signing, SBOM, attestation) is untouched direction; nothing to do until an owner picks it.
+23. Re-read `docs/review/libs/index.html` end to end once; I only read its diff.
+24. Row 28 will likely surface score-table issues the new gate cannot see (unreadable status cells are counted but bold-wrapped variants pass as canonical); extend the gate if QC finds more.
+25. Consider a `scripts/audit-series.py --strict-citations` mode once reports carry errata notes.
+26. Check whether Dependabot reopens PR #2 after the next templ release regardless of the policy decision; if so, the ignore list in step 5 is the only quiet path.
 
 ## g) Questions I cannot answer myself
 
