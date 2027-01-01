@@ -117,15 +117,10 @@ Raw ideas:
 
 ## Open questions (owner decisions)
 
-Three fleet-level calls are blocked on the owner, not on work. They are tracked
-as rows so they cannot disappear, but the question belongs here:
-
-1. **Commit policy under Crush:** the project AGENTS.md says "commit coherent
-   work yourself before the daemon tick"; Crush's harness rule and the
-   status-report skill say never commit manually, the auto-commit daemon picks
-   it up. Three sessions have now blurred attribution in this repo (last:
-   the 2026-11-23 library audit, 22 files in 17 heuristic commits). Which
-   rule wins? Decides whether the AGENTS.md gotcha is rewritten.
+1. **Adopter changes from PR #9:** does any non-dependency change in the
+   closed [PR #9](https://github.com/LarsArtmann/go-service-template/pull/9)
+   belong in the archetype? Keep adopter-specific changes in the adopter;
+   propose a separate template patch only for a change that benefits new services.
 2. **Upstream intake form:** the library audit's upstream findings (issues vs
    TODO_LIST rows in each library repo vs direct fixes). Decides
    [TODO_LIST.md](TODO_LIST.md) row 30.
