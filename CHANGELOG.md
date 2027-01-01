@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Documentation
+
+- Reconciled historical follow-ups with shipped work and routed unresolved
+  decisions to the roadmap. Freshness, full replay, annotation and routing
+  pass; archive cadence remains open in TODO row 41.
+
 ### Added
 
 - 2026-12-31: the issue sweep, six fixes with their proofs.

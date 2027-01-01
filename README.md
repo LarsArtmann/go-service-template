@@ -349,8 +349,10 @@ Each doc has one job, and a fact lives in exactly one of them:
 | `docs/DOMAIN_LANGUAGE.md` | The archetype's vocabulary                    |
 | `docs/status/`            | Point-in-time reports (annotated, not edited) |
 
-Run the docs gates with `docs-gates run .` (freshness, annotate, routing,
-cadence).
+Run `docs-gates run .` before publishing docs changes. Freshness checks
+whether report follow-ups still have an owner; cadence flags when the
+number or age of live reports calls for archive triage. The command inventory also runs as a
+flake check (see [FEATURES.md](FEATURES.md)).
 
 ## Version stamp + refresh ritual (drift control)
 

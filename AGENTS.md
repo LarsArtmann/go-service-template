@@ -206,10 +206,9 @@ has no tags); only the manual dispatch has been observed.
   safety net: a batch inside `min_commit_interval` is deleted, not deferred
   ([pma #357](https://github.com/LarsArtmann/projects-management-automation/issues/357)),
   and its Go build gate fails when `go` must write its cache ([pma #358](https://github.com/LarsArtmann/projects-management-automation/issues/358);
-  starvation: TODO rows 38-39). Commit each verified unit yourself within
-  seconds of the last test; on an unpushed branch fold a daemon commit away
-  with `git reset --soft <last-good>` plus one real commit. More than one
-  session holds the main checkout: stage your own paths only (never
+  starvation: TODO row 38). Commit only on explicit request; never fold
+  another actor's commits without authorization. More than one session can
+  hold the main checkout: stage your own paths only (never
   `git add -A`), `git fetch` + `git status -sb` before any history rewrite,
   and resolve every `done at <hash>` verdict with `git log -S'<phrase>' --
   <path>` — heuristic commits make `HEAD` useless as a citation (8 of 22
