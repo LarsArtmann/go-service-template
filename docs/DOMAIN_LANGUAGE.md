@@ -88,6 +88,10 @@
 | Refresh train                                           | The appkit release sequence (core, httpx, cqrs, preset) that this repo takes in one stamped ritual, never piecemeal                                                                       | `SECURITY.md` ("appkit train ritual"); `docs/review/libs/index.html` ("refresh-train cells") |
 | Work status                                             | The TODO_LIST vocabulary: `TODO`, `IN_PROGRESS`, `BLOCKED`; completed work leaves the file for CHANGELOG                                                                                  | `TODO_LIST.md` legend                                                                        |
 
+**Archive cadence** is the docs-gates count and age check over live status
+reports. It flags when reports need triage; it does not certify that any
+particular report is safe to archive.
+
 ## Bounded contexts
 
 Terms that mean different things depending on where you stand:
